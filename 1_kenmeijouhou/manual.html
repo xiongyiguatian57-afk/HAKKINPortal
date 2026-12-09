@@ -160,7 +160,7 @@
       <div class="tab-card"><i class="fa-solid fa-table-cells"></i><div class="ti">② 需要集計<br>一覧表</div><div class="de">ペット×月の集計表</div></div>
       <div class="tab-card"><i class="fa-solid fa-chart-pie"></i><div class="ti">③ 分析<br>ダッシュボード</div><div class="de">グラフ・KPI</div></div>
       <div class="tab-card"><i class="fa-solid fa-cloud-arrow-up"></i><div class="ti">④ サーバー<br>連携設定</div><div class="de">複数人共有の設定</div></div>
-      <div class="tab-card"><i class="fa-solid fa-screwdriver-wrench"></i><div class="ti">⑤ メンテ<br>ナンス</div><div class="de">マスタ編集・削除</div></div>
+      <div class="tab-card"><i class="fa-solid fa-screwdriver-wrench"></i><div class="ti">⑤ メンテ<br>ナンス</div><div class="de">マスタ編集・削除・取込</div></div>
     </div>
     <div class="ok-box" style="margin-top:20px">
       <p><i class="fa-solid fa-lightbulb"></i> ①②③は同じ検索条件（担当・納入予定月・受注確率・手配状況）で絞り込みができ、同じデータを異なる切り口で確認できます。</p>
@@ -270,9 +270,13 @@
       <tr><td>⇅ 今すぐサーバーへ送信・同期</td><td>ローカルの変更をサーバーへ送信し、サーバー側の最新内容も統合して取得（双方向）</td><td>データを登録・編集したあと</td></tr>
       <tr><td>⬇ サーバーの内容を取得して統合</td><td>ローカルの未送信の変更は残したまま、サーバー側の内容を取り込みマージ</td><td>他の人の更新を取り込みたいとき</td></tr>
       <tr><td>🗑⬇ ローカルを全消去してサーバーから取得</td><td>ローカルを完全に消去し、サーバーの最新データで上書き</td><td>ローカルの状態がおかしくなったとき</td></tr>
+      <tr><td>🗑⬆ サーバーを全消去してローカルから取得</td><td>サーバー側を完全に消去し、このブラウザの内容で上書き（マージしない）</td><td>サーバーをローカルで置き換えたいとき（他利用者に影響）</td></tr>
     </table>
     <div class="note-box">
       <p><i class="fa-solid fa-circle-info"></i> 複数人がほぼ同時刻に同期しても、約4秒後に自動で再確認する「二段階同期」の仕組みにより、他の人の変更の取りこぼしを防いでいます。</p>
+    </div>
+    <div class="ok-box">
+      <p><i class="fa-solid fa-circle-info"></i> 通常の同期ではドロップダウン項目（マスタ）は送信せず、<b>サーバー側の内容が正</b>として扱われます。管理者がマスタを更新した場合は、⑤メンテナンスの「サーバーへ反映（置き換え）」で送信します。</p>
     </div>
   </section>
 
@@ -298,6 +302,9 @@
       <tr><td>⬆ データ取込（マージ）</td><td>既存データは残し、同じ管理IDは「最終更新日時」が新しい方を採用します（新しいIDは追加）。</td></tr>
       <tr><td>♻️ データ取込（置換え）</td><td>現在の件名データを全て削除し、ファイルの内容に完全に置き換えます（マスタ設定・パスワードは変更しません）。</td></tr>
     </table>
+    <div class="ok-box">
+      <p><i class="fa-solid fa-circle-check"></i> 取込時は、納入予定月を <code>YYYY-MM</code>、最終更新日時を <code>YYYY-MM-DD HH:mm:ss</code> に自動で正規化します。Excelの日付セル（シリアル値）や各種の日付表記にも対応しています。</p>
+    </div>
     <div class="note-box">
       <p><i class="fa-solid fa-triangle-exclamation"></i> 置換えは元に戻せません。実行前に「JSON書き出し」等でバックアップを取得してください。取込は管理者パスワードで入室した状態でのみ操作できます。</p>
     </div>
@@ -381,6 +388,11 @@
         <td>登録した件名を削除したい</td>
         <td>①の画面からは削除不可（仕様）</td>
         <td>⑤メンテナンス→「件名データ管理」から削除</td>
+      </tr>
+      <tr>
+        <td>Excelの納入予定月や<br>最終更新日時が日付にならない</td>
+        <td>古い形式で書き出したファイル</td>
+        <td>現行版の「Excel書き出し」で再出力。<br>納入予定月・最終更新日時は日付形式（日付セル）になります</td>
       </tr>
       <tr>
         <td>データが消えてしまった</td>

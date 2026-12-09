@@ -3,371 +3,1041 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>件名情報 登録・管理システム v7 ― 概要・仕組みガイド</title>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/white.css" id="theme">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/highlight/monokai.css">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-
+<title>件名情報 登録・管理システム ― 概要・業務フローガイド</title>
 <style>
-  :root{
-    --accent:#1a56db; --accent2:#3b82f6; --ok:#15803d; --warn:#b45309; --err:#b91c1c;
-    --bg:#f0f4fb; --card:#ffffff; --line:#d7e0ee; --txt:#1f2937; --sub:#6b7280;
-  }
-  * { box-sizing: border-box; }
-  body { font-family: "Noto Sans JP", sans-serif; }
-  .reveal { font-family: "Noto Sans JP", sans-serif; color: var(--txt); }
-  .reveal .slides { text-align: left; }
-  .reveal h1, .reveal h2, .reveal h3, .reveal h4 { font-family: "Noto Sans JP", sans-serif; font-weight: 900; color: var(--accent); text-transform: none; }
-  .reveal h1 { font-size: 2.1em; }
-  .reveal h2 { font-size: 1.5em; border-bottom: 4px solid var(--accent2); padding-bottom: 0.25em; margin-bottom: 0.6em; }
-  .reveal h3 { font-size: 1.05em; color: var(--txt); }
-  .reveal p, .reveal li { font-size: 0.68em; line-height: 1.55; }
-  .reveal ul, .reveal ol { display:block; margin-left: 0.6em; }
-  .reveal section { padding: 20px 10px; }
+:root{
+  --accent:#1a56db; --accent2:#3b82f6; --accent3:#60a5fa;
+  --bg:#eef3fb; --card:#ffffff; --line:#d7e0ee;
+  --txt:#1f2937; --sub:#6b7280;
+  --ok:#15803d; --okbg:#eafaf0;
+  --warn:#92400e; --warnbg:#fff6e8;
+  --err:#b91c1c; --errbg:#fdecec;
+  --violet:#6d28d9; --amber:#f59e0b;
+  --shadow:0 4px 18px rgba(30,60,120,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
+  font-size:15px;line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{line-height:1.35;margin:0}
+p{margin:.5em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{background:#eaf0fb;border:1px solid #dbe6f7;border-radius:4px;padding:1px 6px;font-size:.9em;font-family:Consolas,Menlo,monospace}
 
-  .title-slide { text-align:center; }
-  .title-slide .badge { display:inline-block; background:var(--accent); color:#fff; padding:6px 18px; border-radius:20px; font-size:0.5em; font-weight:700; margin-bottom:20px; letter-spacing:0.05em;}
-  .title-slide h1 { font-size:1.7em; margin-bottom: 0.2em; }
-  .title-slide .sub { color: var(--sub); font-size:0.75em; margin-top: 0.6em; }
-  .title-slide .company { margin-top: 2em; font-size: 0.6em; color: var(--sub); }
+/* ---------- 表紙 ---------- */
+.cover{
+  position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(130deg,#0b2f80 0%,#1447b8 45%,#1d4ed8 75%,#2f6fe0 100%);
+  padding:70px 20px 78px;
+}
+.cover::before{
+  content:"";position:absolute;right:-140px;top:-160px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%);
+}
+.cover::after{
+  content:"";position:absolute;left:-120px;bottom:-220px;width:460px;height:460px;border-radius:50%;
+  border:60px solid rgba(255,255,255,.06);
+}
+.cover .inner{position:relative;max-width:1120px;margin:0 auto}
+.cover .brand{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.cover .mark{
+  width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.18);
+  display:grid;place-items:center;font-size:28px;font-weight:900;border:1px solid rgba(255,255,255,.28)
+}
+.cover .brand small{font-size:13px;opacity:1;letter-spacing:.08em;display:block;text-shadow:0 1px 2px rgba(0,10,40,.35)}
+.cover .brand b{font-size:15px}
+.cover .eyebrow{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.38);
+  padding:5px 16px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.06em;margin-bottom:16px}
+.cover h1{font-size:clamp(28px,4.2vw,44px);font-weight:900;letter-spacing:.01em;margin-bottom:10px}
+.cover .lead{font-size:clamp(14px,1.6vw,17px);max-width:760px;color:#fff;opacity:1;font-weight:500;
+  text-shadow:0 1px 3px rgba(0,10,40,.45);margin:0 0 30px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:13px;opacity:1;text-shadow:0 1px 2px rgba(0,10,40,.4)}
+.cover .meta span{display:inline-flex;align-items:center;gap:8px}
+.cover .meta b{font-weight:700}
 
-  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-  .grid5 { display:grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+/* ---------- ナビ ---------- */
+.topnav{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(30,60,120,.05)
+}
+.topnav .inner{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.topnav a{
+  flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--sub);
+  padding:6px 12px;border-radius:999px;white-space:nowrap;border:1px solid transparent
+}
+.topnav a:hover{background:#eef3fb;color:var(--accent);text-decoration:none}
+.topnav a.active{background:var(--accent);color:#fff}
+.topnav .tag{margin-left:auto;flex:0 0 auto;font-size:11.5px;color:var(--sub);font-weight:700;padding-left:12px}
 
-  .card { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(30,60,120,0.06); }
-  .card h3 { margin-top:0; font-size: 0.95em; display:flex; align-items:center; gap:8px; }
-  .card h3 i { color: var(--accent2); }
-  .card p, .card li { font-size: 0.62em; margin: 0.25em 0; }
+/* ---------- レイアウト ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 90px}
+section{margin:62px 0;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.sec-head .n{
+  flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;box-shadow:0 4px 12px rgba(26,86,219,.25)
+}
+.sec-head h2{font-size:clamp(21px,2.6vw,27px);font-weight:900;color:var(--txt)}
+.sec-head .en{font-size:11px;color:var(--sub);font-weight:700;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:2px}
+.lead{font-size:15px;color:#374151;max-width:900px;margin:10px 0 22px}
+h3.sub{font-size:17px;font-weight:800;color:var(--accent);margin:30px 0 10px;display:flex;align-items:center;gap:9px}
+h3.sub::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--accent2);display:inline-block}
+h4.mini{font-size:14.5px;font-weight:800;margin:16px 0 6px;color:var(--txt)}
 
-  .tab-card { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 12px 8px; text-align:center; min-width:0; }
-  .tab-card .num { font-size: 1.6em; font-weight:900; color: var(--accent); }
-  .tab-card .ti { font-size: 0.62em; font-weight:700; margin: 6px 0 4px; }
-  .tab-card .de { font-size: 0.5em; color: var(--sub); }
-  .tab-card i { font-size: 1.3em; color: var(--accent2); margin-bottom: 6px; display:block; }
+/* ---------- カード ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:900px){.grid2,.grid3,.grid4,.grid5{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.grid2,.grid3,.grid4,.grid5{grid-template-columns:1fr}}
 
-  .pill { display:inline-block; background: #eef3fd; color: var(--accent); border-radius: 999px; padding: 3px 12px; font-size:0.55em; font-weight:700; margin: 2px 4px 2px 0; }
-  .pill.ok { background:#eafaf0; color: var(--ok); }
-  .pill.warn { background:#fff6e8; color: var(--warn); }
-  .pill.err { background:#fdecec; color: var(--err); }
+/* 要点カード */
+.point{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);border-top:4px solid var(--accent2)}
+.point .ic{width:36px;height:36px;border-radius:10px;background:#eaf0fb;color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:16px;margin-bottom:10px}
+.point h4{font-size:15px;font-weight:800;margin-bottom:4px}
+.point p{font-size:13px;color:#4b5563;margin:0}
 
-  .flow { display:flex; align-items:center; justify-content:center; gap: 10px; flex-wrap:wrap; margin: 20px 0; }
-  .flow .box { background: var(--card); border:2px solid var(--accent2); border-radius: 12px; padding: 14px 18px; text-align:center; font-size:0.62em; font-weight:700; min-width: 140px; }
-  .flow .box.srv { border-color: var(--ok); color: var(--ok); }
-  .flow .box.warnbox { border-color: var(--warn); color: var(--warn); }
-  .flow .arrow { font-size: 1.4em; color: var(--sub); }
+/* タブ概要カード */
+.tabcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;box-shadow:var(--shadow);text-align:left}
+.tabcard .num{font-size:22px;font-weight:900;color:var(--accent);line-height:1}
+.tabcard .ti{font-size:13.5px;font-weight:800;margin:6px 0 4px}
+.tabcard .de{font-size:11.5px;color:var(--sub);line-height:1.55}
+.tabcard .pill-mini{position:absolute;top:12px;right:12px;font-size:10px;font-weight:700;color:var(--sub);background:#f3f6fb;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 
-  .note-box { background:#fffbea; border-left:5px solid var(--warn); padding: 10px 16px; border-radius: 6px; margin-top: 14px; }
-  .note-box p { margin:0; font-size:0.58em; color:#78350f; }
+/* ---------- 表 ---------- */
+.tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+table.tbl th{background:#eaf0fb;color:#1e3a8a;text-align:left;padding:11px 14px;font-weight:800;font-size:12.5px;border-bottom:2px solid #d7e4f8;white-space:nowrap}
+table.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tr:nth-child(even) td{background:#f9fbff}
+table.tbl td.c,table.tbl th.c{text-align:center}
+table.tbl td.r,table.tbl th.r{text-align:right}
+.tbl-sm table.tbl{font-size:12.5px;min-width:0}
+.tbl-sm table.tbl th,.tbl-sm table.tbl td{padding:8px 10px}
 
-  .ok-box { background:#f0fdf4; border-left:5px solid var(--ok); padding: 10px 16px; border-radius: 6px; margin-top: 14px; }
-  .ok-box p { margin:0; font-size:0.58em; color:#14532d; }
+/* ---------- 注記ボックス ---------- */
+.box{border-radius:12px;padding:14px 18px;margin:16px 0;font-size:13.5px;line-height:1.75}
+.box p{margin:0}
+.box b{font-weight:800}
+.box.note{background:var(--warnbg);border-left:5px solid var(--warn);color:#78350f}
+.box.ok{background:var(--okbg);border-left:5px solid var(--ok);color:#14532d}
+.box.err{background:var(--errbg);border-left:5px solid var(--err);color:#7f1d1d}
+.box.info{background:#eff6ff;border-left:5px solid var(--accent2);color:#1e3a8a}
+.box .bt{font-weight:900;display:block;margin-bottom:2px;font-size:13px}
 
-  .step { display:flex; gap: 14px; align-items:flex-start; margin: 10px 0; }
-  .step .n { flex-shrink:0; width: 32px; height:32px; border-radius:50%; background: var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:0.65em; }
-  .step .c { font-size:0.62em; padding-top:4px; }
-  .step .c b { color: var(--accent); }
+/* ---------- チップ ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{display:inline-block;font-size:12px;font-weight:800;padding:3px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.chip.受注{background:#dcfce7;color:#15803d}
+.chip.A{background:#dbeafe;color:#1d4ed8}
+.chip.B{background:#ede9fe;color:#6d28d9}
+.chip.C{background:#fef9c3;color:#a16207}
+.chip.失注{background:#fee2e2;color:#b91c1c}
+.chip.納品済{background:#d1fae5;color:#047857}
+.chip.sts{background:#eef3fb;color:#1e3a8a;border-color:#d7e4f8}
+.chip.plain{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
 
-  table.simple { width:100%; border-collapse: collapse; font-size: 0.58em; }
-  table.simple th { background: var(--accent); color:#fff; padding: 8px 10px; text-align:left; }
-  table.simple td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  table.simple tr:nth-child(even) { background: #f7faff; }
+/* ---------- フロー ---------- */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0}
+.flow .node{
+  flex:1 1 128px;min-width:118px;background:var(--card);border:2px solid var(--accent2);
+  border-radius:12px;padding:12px 12px 10px;box-shadow:0 2px 8px rgba(30,60,120,.06);position:relative
+}
+.flow .node .sn{font-size:11px;font-weight:900;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;display:inline-block;margin-bottom:5px}
+.flow .node b{display:block;font-size:13px;font-weight:800;line-height:1.45}
+.flow .node small{display:block;font-size:10.5px;color:var(--sub);margin-top:3px;line-height:1.45}
+.flow .node.alt{border-color:var(--violet)}
+.flow .node.alt .sn{background:var(--violet)}
+.flow .node.ok{border-color:var(--ok)}
+.flow .node.ok .sn{background:var(--ok)}
+.flow .arw{flex:0 0 auto;align-self:center;color:#94a3b8;font-size:20px;font-weight:900;padding:0 1px}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arw{transform:rotate(90deg);align-self:flex-start;margin-left:26px}}
 
-  .footer-mini { position:absolute; bottom:8px; right:18px; font-size:0.4em; color:#9ca3af; }
-  .kicker { font-size:0.55em; color: var(--sub); font-weight:700; letter-spacing:0.05em; margin-bottom:6px; display:block; }
+/* 垂直フロー */
+.vflow{position:relative;margin:14px 0 0 8px;padding-left:34px}
+.vflow::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:3px;background:#dbe6f7;border-radius:3px}
+.vstep{position:relative;padding:0 0 18px}
+.vstep:last-child{padding-bottom:0}
+.vstep::before{content:"";position:absolute;left:-28px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px #cfe0fb}
+.vstep .vt{font-size:14px;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vstep .vd{font-size:12.5px;color:var(--sub);margin-top:2px}
+.actor{font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:#eef3fb;color:#1e3a8a;border:1px solid #d7e4f8}
+.actor.admin{background:#f3e8ff;color:#6d28d9;border-color:#e9d5ff}
 
-  .lock-diagram { display:flex; justify-content:center; gap: 30px; margin: 20px 0; }
-  .lock-diagram .user { text-align:center; font-size:0.6em; }
-  .lock-diagram .user .av { width:50px; height:50px; border-radius:50%; background:var(--accent2); color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:1.2em;}
+/* ---------- アーキテクチャ ---------- */
+.arch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;box-shadow:var(--shadow)}
+.arch-row{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:10px}
+.arch-box{flex:1 1 180px;min-width:160px;border:2px solid var(--accent2);border-radius:12px;padding:14px 16px;text-align:center;background:#fbfdff}
+.arch-box b{display:block;font-size:14px;font-weight:900}
+.arch-box span{display:block;font-size:12px;color:#374151;margin-top:2px}
+.arch-box small{display:block;font-size:10.5px;color:var(--sub);margin-top:4px}
+.arch-box.srv{border-color:var(--ok);background:#f7fdf9}
+.arch-box.drive{border-color:var(--amber);background:#fffdf5}
+.arch-arw{flex:0 0 auto;align-self:center;font-size:22px;color:#94a3b8;font-weight:900}
+.arch-sep{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0;color:var(--sub);font-size:12px;font-weight:800}
+.arch-sep .line{height:1px;background:var(--line);flex:1;max-width:180px}
+@media (max-width:760px){.arch-row{flex-direction:column}.arch-arw{transform:rotate(90deg)}}
 
-  .two-col-img { display:flex; gap: 16px; }
+/* ---------- KPI・グラフ ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:12px;padding:12px 14px}
+.kpi .lb{font-size:10.5px;color:var(--sub);font-weight:800;letter-spacing:.03em}
+.kpi .vl{font-size:24px;font-weight:900;line-height:1.2;color:var(--txt)}
+.kpi .sb{font-size:10px;color:var(--sub)}
+.kpi.k-ok{border-left-color:var(--ok)}
+.kpi.k-warn{border-left-color:var(--amber)}
+.kpi.k-err{border-left-color:var(--err)}
+
+.chartgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.chartgrid{grid-template-columns:1fr}}
+.chartcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.chartcard h4{font-size:13px;font-weight:800;margin:0 0 10px}
+.sample-tag{font-size:10px;color:var(--sub);font-weight:700;border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.donut{
+  width:150px;height:150px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(#15803d 0 30%,#3b82f6 30% 54%,#6d28d9 54% 70%,#f59e0b 70% 84%,#dc2626 84% 94%,#6b7280 94% 100%);
+  position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)
+}
+.donut::after{content:"";position:absolute;inset:32%;background:var(--card);border-radius:50%}
+.legend{font-size:11.5px;color:#374151;display:grid;gap:5px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+
+.bars{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 42px;align-items:center;gap:8px;font-size:11.5px}
+.bar-row .nm{color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:16px;background:#eef3fb;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.bar-row .vv{text-align:right;font-weight:800;color:#1e3a8a}
+
+/* ---------- ミニ集計表 ---------- */
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px;min-width:0}
+.matrix th,.matrix td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+.matrix th{background:#eaf0fb;color:#1e3a8a;font-weight:800;font-size:11.5px}
+.matrix td:first-child{text-align:left;font-weight:700}
+.matrix td.n{text-align:right;font-variant-numeric:tabular-nums}
+.matrix tr.total td{background:#f9fbff;font-weight:900}
+
+/* ---------- ファイル構成 ---------- */
+.filetree{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:18px 22px;font-family:Consolas,Menlo,monospace;font-size:12.5px;line-height:1.85;overflow-x:auto;box-shadow:var(--shadow)}
+.filetree .d{color:#93c5fd}
+.filetree .c{color:#94a3b8}
+
+/* ---------- 付録・用語 ---------- */
+.chips-lg .chip{font-size:13px;padding:5px 14px}
+.footer{text-align:center;color:var(--sub);font-size:12.5px;padding:34px 20px;border-top:1px solid var(--line);margin-top:70px}
+.footer b{color:#374151}
+
+.print-btn{
+  position:fixed;right:22px;bottom:22px;z-index:60;border:none;cursor:pointer;
+  background:var(--accent);color:#fff;font-weight:800;font-size:13px;
+  padding:12px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(26,86,219,.35);
+  display:inline-flex;align-items:center;gap:8px
+}
+.print-btn:hover{background:#1648c0}
+.to-top{position:fixed;right:22px;bottom:76px;z-index:60;width:42px;height:42px;border-radius:50%;
+  background:#fff;border:1px solid var(--line);color:var(--accent);display:grid;place-items:center;
+  text-decoration:none;box-shadow:0 4px 14px rgba(30,60,120,.15);font-size:18px;font-weight:900}
+.to-top:hover{background:#eef3fb;text-decoration:none}
+
+/* ---------- 印刷 ---------- */
+@media print{
+  body{background:#fff;font-size:12px}
+  .topnav,.print-btn,.to-top{display:none!important}
+  .cover{padding:36px 28px 40px;background:#1a56db!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0 8mm}
+  section{margin:26px 0;break-inside:auto}
+  .sec-head{break-after:avoid}
+  h3.sub{break-after:avoid}
+  .card,.point,.tabcard,.tbl-wrap,.arch,.chartcard,.flow,.box,.kpis{break-inside:avoid}
+  .cover .mark,.chip,.kpi,.point .ic,.sec-head .n,.arch-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:var(--txt)}
+  .filetree{background:#0f172a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-<div class="reveal">
-<div class="slides">
 
-  <!-- 1. タイトル -->
-  <section class="title-slide">
-    <div class="badge">伊東電機販売社 様</div>
-    <h1>件名情報 登録・管理システム v7</h1>
-    <p class="sub">はじめての方向け　概要・仕組みガイド</p>
-    <div style="margin-top:40px; font-size:3em; color:var(--accent2);">
-      <i class="fa-solid fa-clipboard-list"></i>
-    </div>
-    <p class="company">件名（案件）情報の登録・需要集計・分析・複数人共有をまとめて行う業務支援ツール<br>版（更新日時）: 202612091716</p>
-  </section>
-
-  <!-- 2. このシステムは何？ -->
-  <section>
-    <h2><i class="fa-solid fa-circle-info"></i> このシステムは何？</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3><i class="fa-solid fa-bullseye"></i> 目的</h3>
-        <ul>
-          <li>営業担当ごとの「件名（案件）」情報を一元管理</li>
-          <li>各件名に紐づく製品明細（ペットネーム・数量・手配状況）を管理</li>
-          <li>需要の集計・受注状況の分析を自動化</li>
-          <li>複数人での情報共有を可能にする（オプション機能）</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-laptop-code"></i> 技術的な特徴</h3>
-        <ul>
-          <li>ブラウザだけで動く「静的Webアプリ」（単一HTMLファイル）</li>
-          <li>サーバー不要・インストール不要、URLを開くだけ</li>
-          <li>通常はブラウザの中にデータを保存（<b>localStorage</b>）</li>
-          <li>必要に応じて Google Apps Script（GAS）と連携し、複数人でデータ共有も可能</li>
-        </ul>
+<!-- ===================== 表紙 ===================== -->
+<header class="cover">
+  <div class="inner">
+    <div class="brand">
+      <div class="mark">件</div>
+      <div>
+        <small>伊東電機販売社 様</small>
+        <b>件名情報 登録・管理システム</b>
       </div>
     </div>
-  </section>
+    <span class="eyebrow">概要・業務フロー・活用ガイド</span>
+    <h1>案件と製品明細を、ひとつの画面で。</h1>
+    <p class="lead">
+      件名（案件）情報と製品明細を一元管理し、需要集計・受注分析・チーム共有までを
+      ブラウザだけで完結させる業務支援ツールです。本資料では、システムの主旨から
+      日々の業務フロー、機能の詳細、運用ルールまでを初めての方にも分かる形で整理しています。
+    </p>
+    <div class="meta">
+      <span>対象版 <b>202612091716</b></span>
+      <span>作成日 <b>2026-12-09</b></span>
+      <span>構成 <b>単一HTML（サーバー不要）</b></span>
+      <span>対象 <b>営業担当・管理者・チーム</b></span>
+    </div>
+  </div>
+</header>
 
-  <!-- 3. 全体構成：5つのタブ -->
-  <section>
-    <h2><i class="fa-solid fa-table-columns"></i> 全体構成：5つのタブ</h2>
-    <div class="grid5">
-      <div class="tab-card"><i class="fa-solid fa-list-check"></i><div class="num">①</div><div class="ti">件名一覧<br>登録/修正</div><div class="de">案件・明細の登録と編集</div></div>
-      <div class="tab-card"><i class="fa-solid fa-table-cells"></i><div class="num">②</div><div class="ti">需要集計<br>一覧表</div><div class="de">ペット×月のクロス集計</div></div>
-      <div class="tab-card"><i class="fa-solid fa-chart-pie"></i><div class="num">③</div><div class="ti">分析<br>ダッシュボード</div><div class="de">グラフ・KPI・要注意リスト</div></div>
-      <div class="tab-card"><i class="fa-solid fa-cloud-arrow-up"></i><div class="num">④</div><div class="ti">サーバー<br>連携設定</div><div class="de">複数人共有（GAS）の設定</div></div>
-      <div class="tab-card"><i class="fa-solid fa-screwdriver-wrench"></i><div class="num">⑤</div><div class="ti">メンテ<br>ナンス</div><div class="de">マスタ編集・削除・管理者設定</div></div>
-    </div>
-    <div class="note-box" style="margin-top:28px;">
-      <p><i class="fa-solid fa-lightbulb"></i> ①②③は同じ検索条件（担当・納入予定月・受注確率・手配状況）で絞り込み可能。同じデータを異なる切り口で見られます。</p>
-    </div>
-  </section>
+<!-- ===================== ナビ ===================== -->
+<nav class="topnav">
+  <div class="inner">
+    <a href="#summary" class="active">概要</a>
+    <a href="#architecture">システム構成</a>
+    <a href="#flow">業務フロー</a>
+    <a href="#features">機能詳細</a>
+    <a href="#master">マスタ・データ</a>
+    <a href="#operation">運用</a>
+    <a href="#notes">注意点</a>
+    <a href="#appendix">付録</a>
+    <span class="tag">版 202612091716</span>
+  </div>
+</nav>
 
-  <!-- 4. ①件名一覧・登録/修正 -->
-  <section>
-    <h2><span class="kicker">TAB ①</span>件名一覧・登録/修正</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3><i class="fa-solid fa-pen-to-square"></i> できること</h3>
-        <ul>
-          <li>件名（案件）の新規登録・修正・一覧表示</li>
-          <li>製品明細（ペットネーム・代表形式・数量・手配状況）を複数行登録</li>
-          <li>キーワード・納入予定月・担当・受注確率などで絞り込み</li>
-          <li>列ヘッダクリックで並び替え</li>
-          <li><b>件名複製</b>：似た案件を複製してから一部だけ修正、手早く新規登録</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-file-csv"></i> 書き出し機能</h3>
-        <ul>
-          <li>JSON書き出し（全件バックアップ）</li>
-          <li>Excel書き出し（.xlsx・明細展開・全件 / 絞込結果のみ）</li>
-          <li>納入予定月は「YYYY-MM」、最終更新日時は「YYYY-MM-DD HH:mm:ss」で出力（Excelでは日付セル）</li>
-          <li>取込（JSON／Excel・マージ／置換え）は⑤メンテナンスへ移動</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+<div class="wrap">
 
-  <!-- 5. ②需要集計一覧表 -->
-  <section>
-    <h2><span class="kicker">TAB ②</span>需要集計一覧表</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3><i class="fa-solid fa-table-cells"></i> 何が見える？</h3>
-        <ul>
-          <li>「ペットネーム × 納入予定月」でのクロス集計表</li>
-          <li>①と同じ絞り込み条件を適用可能</li>
-          <li>年度・半期・月別の切替表示</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-calendar-days"></i> 月ヘッダの工夫</h3>
-        <ul>
-          <li>データが存在する月の<b>最古〜最新まで歯抜けなく</b>連続表示</li>
-          <li>データのない月は「0」を表示（見た目の連続性を確保）</li>
-          <li>CSV出力時も同じ方針＋「yyyy/mm/dd」形式で統一</li>
-        </ul>
-      </div>
+<!-- ===================== 1. 概要 ===================== -->
+<section id="summary">
+  <div class="sec-head">
+    <div class="n">1</div>
+    <div>
+      <span class="en">Overview</span>
+      <h2>主旨・概要</h2>
     </div>
-    <div class="ok-box">
-      <p><i class="fa-solid fa-circle-check"></i> 例：抽出結果が2026年3月と7月のデータしかなくても、3〜7月の5列が表示され、間の4〜6月は「0」として埋まります。</p>
-    </div>
-  </section>
+  </div>
+  <p class="lead">
+    営業案件（件名）と、そこに紐づく製品明細を一か所に集約し、検索・集計・分析・共有を
+    ワンストップで行えるようにしたシステムです。Excel等で分散していた情報をまとめ、
+    受注状況や納品予定を「見える化」することを目的としています。
+  </p>
 
-  <!-- 6. ③分析ダッシュボード -->
-  <section>
-    <h2><span class="kicker">TAB ③</span>分析ダッシュボード</h2>
-    <div class="grid3">
-      <div class="card">
-        <h3><i class="fa-solid fa-gauge-high"></i> KPIカード</h3>
-        <ul><li>件名数・合計数量</li><li>受注済件数・受注率</li><li>納品予定月超過の未納品数 等</li></ul>
-      </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-chart-column"></i> グラフ（ECharts）</h3>
-        <ul><li>受注確度別件名数（ドーナツ）</li><li>担当別数量（積み上げ棒）</li><li>納品予定月別数量推移（棒＋累積折れ線）</li><li>ペットネーム別TOP10 等</li></ul>
-      </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-triangle-exclamation"></i> 要注意リスト</h3>
-        <ul><li>納品予定月を<b>超過</b>している未納品の明細</li><li>対象：受注・A・B・Cのみ（失注・納品済は除外）</li><li>🖨 PDF出力で現在の絞込状態のまま印刷可能</li></ul>
-      </div>
+  <div class="grid3">
+    <div class="point">
+      <div class="ic">1</div>
+      <h4>一元管理</h4>
+      <p>件名（親）と製品明細（子）を同じデータとして保持。検索・絞込・並べ替えで素早く参照できます。</p>
     </div>
-  </section>
+    <div class="point">
+      <div class="ic">2</div>
+      <h4>自動集計・分析</h4>
+      <p>ペットネーム×納入予定月の需要を自動集計し、受注確度・手配状況・納期超過をグラフ化します。</p>
+    </div>
+    <div class="point">
+      <div class="ic">3</div>
+      <h4>ブラウザで完結</h4>
+      <p>サーバー構築・インストール不要。必要に応じてGoogle Apps Scriptで複数人共有も可能です。</p>
+    </div>
+  </div>
 
-  <!-- 7. データはどこに保存される？ -->
-  <section>
-    <h2><i class="fa-solid fa-database"></i> データはどこに保存される？（通常モード）</h2>
-    <div class="flow">
-      <div class="box"><i class="fa-solid fa-desktop"></i><br>ブラウザ操作<br>（登録・編集・削除）</div>
-      <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
-      <div class="box"><i class="fa-solid fa-hard-drive"></i><br>localStorage<br>（このブラウザの中だけ）</div>
-    </div>
-    <div class="note-box">
-      <p><i class="fa-solid fa-triangle-exclamation"></i> <b>重要</b>：localStorageは「ブラウザ＋端末ごと」に独立しています。他の人のパソコンや、別のブラウザからは<b>見えません</b>。複数人で同じデータを共有したい場合は、次ページの「サーバー連携（GAS）」の設定が必要です。</p>
-    </div>
-  </section>
-
-  <!-- 8. 複数人共有の必要性 -->
-  <section>
-    <h2><span class="kicker">TAB ④</span>サーバー連携設定（GAS）とは</h2>
-    <div class="card">
-      <h3><i class="fa-solid fa-users"></i> なぜ必要？</h3>
-      <p>標準の状態では、Aさんが登録した件名はAさんのブラウザにしか無く、Bさんの画面には表示されません。<br>
-      <b>Google Apps Script（GAS）</b>をバックエンドとして設定すると、Googleドライブ上のJSONファイル1つを介して、複数人が同じ件名データ・マスタ設定を参照・更新できるようになります。</p>
-    </div>
-    <div class="flow" style="margin-top:28px;">
-      <div class="box">Aさんのブラウザ<br>（localStorage）</div>
-      <div class="arrow"><i class="fa-solid fa-arrows-left-right"></i></div>
-      <div class="box srv"><i class="fa-brands fa-google"></i><br>GAS + Googleドライブ<br>（共有JSONファイル）</div>
-      <div class="arrow"><i class="fa-solid fa-arrows-left-right"></i></div>
-      <div class="box">Bさんのブラウザ<br>（localStorage）</div>
-    </div>
-  </section>
-
-  <!-- 9. 同期の3ステップ -->
-  <section>
-    <h2><i class="fa-solid fa-rotate"></i> 同期の基本動作</h2>
-    <div class="step"><div class="n">1</div><div class="c"><b>⇅ 今すぐサーバーへ送信・同期</b> — このブラウザの変更をサーバーへ送り、サーバー側の最新内容を統合して取得（双方向）</div></div>
-    <div class="step"><div class="n">2</div><div class="c"><b>⬇ サーバーの内容を取得して統合</b> — ローカルの未送信の変更は残したまま、サーバー側の内容を取り込みマージ</div></div>
-    <div class="step"><div class="n">3</div><div class="c"><b>🗑⬇ ローカルを全消去してサーバーから取得</b> — ローカルを完全に消去し、サーバーの最新データで上書き（マージしない）</div></div>
-    <div class="note-box">
-      <p><i class="fa-solid fa-circle-info"></i> 更新は「日時の新しい方」を優先して自動マージされます。削除は「削除記録（トゥームストーン）」で管理し、古いデータによる復活を防止します。</p>
-    </div>
-  </section>
-
-  <!-- 10. 二段階同期 -->
-  <section>
-    <h2><i class="fa-solid fa-layer-group"></i> こだわりの工夫：二段階同期</h2>
-    <div class="card">
-      <h3><i class="fa-solid fa-bolt"></i> どんな問題を防ぐ？</h3>
-      <p>複数人がほぼ同時刻に同期操作を行うと、通信の遅延により、後から操作した人の変更が先に処理されてしまうことがあります。この「タイミングのズレ」が原因で、片方の端末だけ古い状態のまま取り残されるケースがありました。</p>
-    </div>
-    <div class="lock-diagram">
-      <div class="user"><div class="av"><i class="fa-solid fa-user"></i></div>Aさん：削除操作</div>
-      <div class="user"><div class="av"><i class="fa-solid fa-user"></i></div>Bさん：ほぼ同時に同期</div>
-    </div>
-    <div class="ok-box">
-      <p><i class="fa-solid fa-circle-check"></i> <b>対策</b>：同期が成功した約4秒後に、もう一度静かにサーバー状態を確認・再取得する「確認取得」を自動実行。ほぼ同時の他者の変更も取りこぼしにくくなりました。</p>
-    </div>
-  </section>
-
-  <!-- 11. ⑤メンテナンス -->
-  <section>
-    <h2><span class="kicker">TAB ⑤</span>メンテナンス（管理者機能）</h2>
-    <div class="grid2">
-      <div class="card">
-        <h3><i class="fa-solid fa-lock"></i> アクセス制限</h3>
-        <ul><li>管理者パスワードで保護（初期値あり、半角英数字6〜12文字）</li><li>パスワードはここで変更可能</li></ul>
-      </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-list-ul"></i> 主な機能</h3>
-        <ul>
-          <li>ドロップダウン項目（受注確率・手配状況・担当・ペットネーム対比表 等）の追加・編集・削除</li>
-          <li>件名データの削除（削除はここでのみ可能）・全案件削除</li>
-          <li>データ取込（JSON／Excel・マージ／置換え）</li>
-          <li>サーバー連携（GAS）の設定・同期も、④と同じ内容がここからも操作可能</li>
-        </ul>
-      </div>
-    </div>
-    <div class="note-box">
-      <p><i class="fa-solid fa-circle-exclamation"></i> このパスワード保護はあくまで「誤操作防止」のための簡易的なものです。ブラウザの中で完結する静的サイトのため、本当の意味でのセキュリティ（なりすまし防止等）は提供できません。</p>
-    </div>
-  </section>
-
-  <!-- 12. 導入手順 -->
-  <section>
-    <h2><i class="fa-solid fa-rocket"></i> サーバー連携（GAS）導入の流れ</h2>
-    <div class="step"><div class="n">1</div><div class="c">⑤メンテナンス →「サーバー連携(GAS)」から、GASデプロイ用ファイル（<b>gas/Code.gs</b>）をダウンロード</div></div>
-    <div class="step"><div class="n">2</div><div class="c">Google Apps Scriptでプロジェクトを作成し、Code.gsの内容を貼り付けて<b>ウェブアプリとしてデプロイ</b></div></div>
-    <div class="step"><div class="n">3</div><div class="c">発行された<b>ウェブアプリURL</b>を、④サーバー連携設定の入力欄に貼り付けて「設定を保存」</div></div>
-    <div class="step"><div class="n">4</div><div class="c">「⇅ 今すぐサーバーへ送信・同期」を押して接続確認・初回同期を実施</div></div>
-    <div class="step"><div class="n">5</div><div class="c">他のメンバーにも同じウェブアプリURLを共有し、各自のブラウザで同じ設定を行う</div></div>
-  </section>
-
-  <!-- 13. 注意点・トラブルシューティング -->
-  <section>
-    <h2><i class="fa-solid fa-circle-question"></i> よくあるつまずきポイント</h2>
-    <table class="simple">
-      <tr><th>症状</th><th>よくある原因</th><th>対処</th></tr>
-      <tr>
-        <td>設定保存ボタンを押しても<br>何も起きない</td>
-        <td>公開先に <code>js/gas-sync.js</code> が<br>配置されていない（404）</td>
-        <td>同じ階層構成（js/・data/フォルダ含む）で<br>必要ファイルを漏れなくアップロード</td>
-      </tr>
-      <tr>
-        <td>ファイルをダブルクリックで<br>直接開くと一部機能が不安定</td>
-        <td><code>file://</code>形式はブラウザの<br>セキュリティ制限を受けやすい</td>
-        <td>簡易Webサーバー（http://）や<br>公開済みURLを利用する</td>
-      </tr>
-      <tr>
-        <td>同期したのに他の人の<br>削除が反映されない</td>
-        <td>ほぼ同時刻の同期によるタイミングのズレ</td>
-        <td>二段階同期で自動的に数秒後に再確認<br>（本バージョンで対応済み）</td>
-      </tr>
+  <h3 class="sub">解決する課題と対応</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:46%">よくある課題</th><th>本システムでの対応</th></tr></thead>
+      <tbody>
+        <tr><td>案件情報がExcel・メール・個人メモに分散している</td><td>件名（親）と製品明細（子）を1か所に登録し、キーワード・担当・月・受注確率で横断検索</td></tr>
+        <tr><td>月ごとの需要数量の集計が手作業で時間がかかる</td><td>「ペットネーム × 納入予定月」を自動集計（② 需要集計一覧表）</td></tr>
+        <tr><td>受注状況や納期遅延の全体像が見えにくい</td><td>KPIカード・グラフ・要注意リストで可視化（③ 分析ダッシュボード）</td></tr>
+        <tr><td>担当者ごとの進捗や件数が分からない</td><td>担当・グループ別の絞込と担当別サマリー表</td></tr>
+        <tr><td>複数人で同じデータを参照・更新したい</td><td>GAS連携でGoogleドライブ上のJSONを共有（④ サーバー連携設定）</td></tr>
+        <tr><td>誤登録やマスタの管理を管理者に集約したい</td><td>パスワード保護された⑤メンテナンスで削除・マスタ編集・データ取込</td></tr>
+      </tbody>
     </table>
-  </section>
+  </div>
 
-  <!-- 14. まとめ -->
-  <section class="title-slide">
-    <h2 style="border:none;"><i class="fa-solid fa-flag-checkered"></i> まとめ</h2>
-    <div class="grid2" style="text-align:left; margin-top: 20px;">
-      <div class="card">
-        <h3><i class="fa-solid fa-check"></i> 覚えておきたいこと</h3>
-        <ul>
-          <li>通常はブラウザの<b>localStorage</b>にデータ保存（端末ごとに独立）</li>
-          <li>複数人で共有したい時は<b>④サーバー連携設定（GAS）</b>を使う</li>
-          <li>削除は⑤メンテナンスでのみ可能</li>
-          <li>①②③は同じ条件で絞り込み・横断的に確認できる</li>
-        </ul>
+  <h3 class="sub">5つの画面（タブ）</h3>
+  <div class="grid5">
+    <div class="tabcard"><span class="pill-mini">入力</span><div class="num">01</div><div class="ti">件名一覧・登録/修正</div><div class="de">案件と明細の登録・検索・編集</div></div>
+    <div class="tabcard"><span class="pill-mini">集計</span><div class="num">02</div><div class="ti">需要集計一覧表</div><div class="de">ペット×月の数量マトリクス</div></div>
+    <div class="tabcard"><span class="pill-mini">分析</span><div class="num">03</div><div class="ti">分析ダッシュボード</div><div class="de">KPI・グラフ・要注意リスト</div></div>
+    <div class="tabcard"><span class="pill-mini">共有</span><div class="num">04</div><div class="ti">サーバー連携設定</div><div class="de">GASによる複数人共有</div></div>
+    <div class="tabcard"><span class="pill-mini">保守</span><div class="num">05</div><div class="ti">メンテナンス</div><div class="de">マスタ編集・削除・取込（管理者）</div></div>
+  </div>
+
+  <h3 class="sub">利用者別の使いどころ</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:16%">利用者</th><th style="width:42%">主な操作</th><th>得られる効果</th></tr></thead>
+      <tbody>
+        <tr><td><b>営業担当</b></td><td>①で件名・明細を登録／更新、②で需要を確認、③で進捗を確認</td><td>自分の案件を一元管理でき、集計の作り直しが不要</td></tr>
+        <tr><td><b>管理者</b></td><td>⑤でマスタ保守・件名削除・データ取込、④で共有設定</td><td>データ品質と運用ルールを一括で管理</td></tr>
+        <tr><td><b>チーム</b></td><td>④で同期、③のPDF出力を会議資料に利用</td><td>同じ最新データを全員が参照でき、報告が早くなる</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 2. システム構成 ===================== -->
+<section id="architecture">
+  <div class="sec-head">
+    <div class="n">2</div>
+    <div>
+      <span class="en">System</span>
+      <h2>システム構成</h2>
+    </div>
+  </div>
+  <p class="lead">
+    基本は「ブラウザ内（localStorage）で完結する静的Webアプリ」です。複数人で同じデータを
+    使いたい場合だけ、Google Apps Script（GAS）をバックエンドとして追加します。
+  </p>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box">
+        <b>ブラウザ（アプリ本体）</b>
+        <span>index.html 単一HTML</span>
+        <small>入力・検索・集計・グラフ描画</small>
       </div>
-      <div class="card">
-        <h3><i class="fa-solid fa-circle-info"></i> 困ったときは</h3>
-        <ul>
-          <li>公開先にファイルの配置漏れがないか確認</li>
-          <li><code>file://</code>直接実行ではなく公開URLを利用</li>
-          <li>設定・同期の状況は④・⑤どちらからでも確認可能</li>
-        </ul>
+      <div class="arch-arw">⇄</div>
+      <div class="arch-box">
+        <b>localStorage</b>
+        <span>件名・マスタ・設定</span>
+        <small>端末ごとに保存</small>
       </div>
     </div>
-    <p class="sub" style="margin-top:30px;">ご不明点があれば開発担当までお気軽にお問い合わせください。</p>
-  </section>
+    <div class="arch-sep"><div class="line"></div><span>任意：GAS連携を設定した場合</span><div class="line"></div></div>
+    <div class="arch-row">
+      <div class="arch-box srv">
+        <b>GAS ウェブアプリ</b>
+        <span>gas/Code.gs</span>
+        <small>認証・マージ・保存</small>
+      </div>
+      <div class="arch-arw">⇄</div>
+      <div class="arch-box drive">
+        <b>Googleドライブ</b>
+        <span>共有JSON 1ファイル</span>
+        <small>チームの正データ</small>
+      </div>
+      <div class="arch-arw">⇄</div>
+      <div class="arch-box">
+        <b>他の端末</b>
+        <span>ブラウザ</span>
+        <small>同期して最新を取得</small>
+      </div>
+    </div>
+  </div>
 
-</div>
-</div>
+  <h3 class="sub">技術的な特徴</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:24%">項目</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>形態</b></td><td>単一HTMLのSPA（シングルページアプリ）。サーバー不要・インストール不要</td></tr>
+        <tr><td><b>データ保存</b></td><td>通常は各ブラウザの <code>localStorage</code> に保存（端末ごとに独立）</td></tr>
+        <tr><td><b>グラフ描画</b></td><td>ECharts 5（CDN）。受注確度・手配状況・月別推移・製品ランキングを描画</td></tr>
+        <tr><td><b>Excel入出力</b></td><td>SheetJS（<code>js/xlsx.full.min.js</code>）。.xlsxの書き出し・取込に対応</td></tr>
+        <tr><td><b>共有</b></td><td>Google Apps Script + Googleドライブ上の共有JSON（<code>js/gas-sync.js</code>）</td></tr>
+        <tr><td><b>版管理</b></td><td>画面右上に更新日時（yyyymmddhhmm）を埋込表示。<code>stamp_version.ps1</code> で更新</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/highlight/highlight.js"></script>
+  <h3 class="sub">ファイル構成</h3>
+  <div class="filetree">
+<span class="d">① 件名情報登録・管理/</span>
+├─ <span class="d">index.html</span>                 <span class="c"># アプリ本体（単一HTML）</span>
+├─ manual.html                 <span class="c"># 操作マニュアル</span>
+├─ presentation.html           <span class="c"># 概要スライド</span>
+├─ <span class="d">js/</span>
+│   ├─ xlsx.full.min.js        <span class="c"># Excel入出力ライブラリ</span>
+│   └─ gas-sync.js             <span class="c"># GAS同期モジュール</span>
+├─ <span class="d">gas/</span>
+│   ├─ Code.gs                 <span class="c"># GASバックエンド</span>
+│   ├─ appsscript.json
+│   └─ README_DEPLOY.md
+├─ <span class="d">data/</span>
+│   └─ kenmei_data.json        <span class="c"># 初回起動時の初期データ</span>
+└─ stamp_version.ps1           <span class="c"># 版表示の更新スクリプト</span>
+  </div>
+</section>
+
+<!-- ===================== 3. 業務フロー ===================== -->
+<section id="flow">
+  <div class="sec-head">
+    <div class="n">3</div>
+    <div>
+      <span class="en">Workflow</span>
+      <h2>業務フロー</h2>
+    </div>
+  </div>
+  <p class="lead">
+    日々の登録から集計・分析・共有までの流れを整理します。中心になるのは①の登録・更新で、
+    そこから②の集計、③の分析へとデータがつながります。
+  </p>
+
+  <h3 class="sub">3-1. 日々の業務フロー</h3>
+  <div class="flow">
+    <div class="node"><span class="sn">STEP 1</span><b>引合い・案件発生</b><small>営業</small></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="sn">STEP 2</span><b>件名（親）を登録</b><small>担当・納入予定月・受注確率 など</small></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="sn">STEP 3</span><b>製品明細（子）を登録</b><small>ペットネーム・代表形式・数量</small></div>
+    <div class="arw">→</div>
+    <div class="node alt"><span class="sn">STEP 4</span><b>手配状況を更新</b><small>未手配 → 見込紐付 など</small></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="sn">STEP 5</span><b>需要を集計</b><small>② ペット×月</small></div>
+    <div class="arw">→</div>
+    <div class="node ok"><span class="sn">STEP 6</span><b>分析・報告</b><small>③ KPI・PDF</small></div>
+    <div class="arw">→</div>
+    <div class="node ok"><span class="sn">STEP 7</span><b>共有・保守</b><small>④同期 / ⑤保守</small></div>
+  </div>
+
+  <div class="tbl-wrap tbl-sm">
+    <table class="tbl">
+      <thead><tr><th class="c" style="width:9%">STEP</th><th style="width:26%">作業</th><th style="width:15%">主な担当</th><th>ポイント</th></tr></thead>
+      <tbody>
+        <tr><td class="c">1</td><td>引合い・案件発生</td><td>営業</td><td>顧客・物件・納入時期の情報を整理</td></tr>
+        <tr><td class="c">2</td><td>件名（親）登録</td><td>営業</td><td>件名名称は必須。納入予定月は前3か月〜後18か月の範囲で入力</td></tr>
+        <tr><td class="c">3</td><td>製品明細（子）登録</td><td>営業</td><td>1件名に複数明細。ペットネームと代表形式は連動、数量は1以上</td></tr>
+        <tr><td class="c">4</td><td>手配状況の更新</td><td>営業 / 生産管理</td><td>進捗に合わせて「見込紐付」「見込消化手配」等へ更新</td></tr>
+        <tr><td class="c">5</td><td>需要の集計</td><td>営業 / 管理者</td><td>②で月別・製品別の数量を確認。必要に応じてCSV出力</td></tr>
+        <tr><td class="c">6</td><td>分析・報告</td><td>管理者 / チーム</td><td>③のKPI・グラフ・要注意リストを確認し、PDFで共有</td></tr>
+        <tr><td class="c">7</td><td>共有・保守</td><td>管理者</td><td>④で同期、⑤でマスタ・件名データを保守</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">3-2. データの保存・共有フロー</h3>
+  <div class="vflow">
+    <div class="vstep">
+      <div class="vt">入力・編集 <span class="actor">営業</span></div>
+      <div class="vd">①のフォームで件名・明細を登録。保存するとブラウザの localStorage に即時保存されます。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">自動集計・可視化</div>
+      <div class="vd">同じデータを②の集計表、③のKPI・グラフが参照します。入力のたびに再計算されます。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">書き出し・バックアップ <span class="actor">営業 / 管理者</span></div>
+      <div class="vd">①から Excel（.xlsx）／JSON を出力。Excelは日付セルとして出力され、そのまま集計・加工できます。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">取込・復元 <span class="actor admin">管理者</span></div>
+      <div class="vd">⑤の件名データ管理から JSON／Excel を取り込み。マージ（新しい方を採用）または置換えを選択できます。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">チーム共有 <span class="actor admin">管理者</span></div>
+      <div class="vd">④でGASと同期すると、Googleドライブ上の共有JSONを介して他端末とデータをやり取りします。</div>
+    </div>
+  </div>
+
+  <h3 class="sub">3-3. 受注確率と手配状況の考え方</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 class="mini">受注確率（案件の見込み）</h4>
+      <div class="chips chips-lg">
+        <span class="chip 受注">受注</span>
+        <span class="chip A">A</span>
+        <span class="chip B">B</span>
+        <span class="chip C">C</span>
+        <span class="chip 失注">失注</span>
+        <span class="chip 納品済">納品済</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--sub);margin-top:6px">
+        A・B・Cは「進行中」、受注・失注で結果を管理します。受注後は納品済へ。
+        削除ではなく「失注」で残す運用が基本です。
+      </p>
+    </div>
+    <div class="card">
+      <h4 class="mini">手配状況（明細の進み具合）</h4>
+      <div class="chips">
+        <span class="chip sts">未手配</span>
+        <span class="chip sts">見込紐付</span>
+        <span class="chip sts">仮)見込紐付</span>
+        <span class="chip sts">見込消化手配</span>
+        <span class="chip sts">別手配(消化無)</span>
+        <span class="chip sts">紐付解除</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--sub);margin-top:6px">
+        明細ごとに保持します。マスタで選択肢を追加・変更できます。
+      </p>
+    </div>
+  </div>
+
+  <div class="box info">
+    <span class="bt">概念的な流れ（例）</span>
+    受注確率：A・B・C（進行中） → 受注 または 失注 → 受注は納品済へ。
+    手配状況：未手配 → 見込紐付 → 見込消化手配／別手配(消化無) →（必要に応じて）紐付解除。
+    実際の運用に合わせて、⑤のマスタで選択肢を調整できます。
+  </div>
+
+  <h3 class="sub">3-4. 書き出し・取込の流れ</h3>
+  <div class="flow">
+    <div class="node"><span class="sn">出力</span><b>① Excel／JSON 書き出し</b><small>全件・絞込結果</small></div>
+    <div class="arw">→</div>
+    <div class="node alt"><span class="sn">取込</span><b>⑤ 件名データ管理</b><small>JSON／Excelを自動判別</small></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="sn">選択</span><b>マージ／置換え</b><small>更新日時が新しい方を採用</small></div>
+    <div class="arw">→</div>
+    <div class="node ok"><span class="sn">反映</span><b>一覧・集計・分析へ</b><small>正規化して保存</small></div>
+  </div>
+  <div class="box note">
+    <span class="bt">形式の統一</span>
+    納入予定月は <code>YYYY-MM</code>、最終更新日時は <code>YYYY-MM-DD HH:mm:ss</code> に正規化して入出力します。
+    Excel上では日付セル（日付形式）として書き出されるため、並べ替え・フィルタ・集計がそのまま行えます。
+  </div>
+</section>
+
+<!-- ===================== 4. 機能詳細 ===================== -->
+<section id="features">
+  <div class="sec-head">
+    <div class="n">4</div>
+    <div>
+      <span class="en">Features</span>
+      <h2>機能詳細</h2>
+    </div>
+  </div>
+  <p class="lead">各タブでできることを、画面の役割ごとに整理します。</p>
+
+  <!-- 4-1 -->
+  <h3 class="sub">4-1. ① 件名一覧・登録/修正</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 class="mini">一覧画面</h4>
+      <ul style="margin:0;padding-left:1.2em;font-size:13px">
+        <li>キーワード（件名No.・件名名称・担当）で検索</li>
+        <li>納入予定月（年度・半期・月）／担当（グループ・個人）／受注確率／手配状況で絞込</li>
+        <li>受注確率タブは複数選択（OR条件）</li>
+        <li>営業担当・納入予定月・受注確率・件名No.の列で並べ替え</li>
+        <li>手配状況は明細内訳をタグで表示</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="mini">登録・修正フォーム</h4>
+      <ul style="margin:0;padding-left:1.2em;font-size:13px">
+        <li>案件情報（親）＋納入明細（子）を1画面で入力</li>
+        <li>ペットネームと代表形式は相互に候補を絞込</li>
+        <li>発注予定仕様見込品型番は候補から選択</li>
+        <li>吊具は「選択」または「自由入力」を切替</li>
+        <li>「件名複製」で似た案件を素早く作成</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 class="mini">入力項目</h4>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:12%">区分</th><th style="width:24%">項目</th><th>内容・ルール</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="7"><b>案件情報<br>（親）</b></td><td>営業担当 <span style="color:var(--err);font-weight:800">必須</span></td><td>マスタの担当者から選択</td></tr>
+        <tr><td>納入予定月 <span style="color:var(--err);font-weight:800">必須</span></td><td><code>YYYY-MM</code>。前3か月〜後18か月の範囲のみ登録可</td></tr>
+        <tr><td>受注確率 <span style="color:var(--err);font-weight:800">必須</span></td><td>受注／A／B／C／失注／納品済</td></tr>
+        <tr><td>件名No.</td><td>任意。半角英数字（全角は警告）</td></tr>
+        <tr><td>件名名称 <span style="color:var(--err);font-weight:800">必須</span></td><td>案件名・顧客名・物件名など</td></tr>
+        <tr><td>岩崎営業所手配</td><td>アンダーバー付形式製品などのチェック</td></tr>
+        <tr><td>備考</td><td>任意メモ</td></tr>
+        <tr><td rowspan="6"><b>納入明細<br>（子）</b></td><td>ペットネーム <span style="color:var(--err);font-weight:800">必須</span></td><td>製品の呼称。代表形式と対応</td></tr>
+        <tr><td>代表形式 <span style="color:var(--err);font-weight:800">必須</span></td><td>製品の代表型番</td></tr>
+        <tr><td>数量 <span style="color:var(--err);font-weight:800">必須</span></td><td>1以上の整数</td></tr>
+        <tr><td>手配状況</td><td>未手配／見込紐付 など</td></tr>
+        <tr><td>発注予定仕様見込品型番</td><td>ペットネームに応じた候補から選択</td></tr>
+        <tr><td>吊具</td><td>候補から選択、または自由入力</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4 class="mini">Excel／JSON 書き出し</h4>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:26%">ボタン</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>JSON書き出し（全件）</b></td><td>バックアップ用。件名データとマスタを含むJSON</td></tr>
+        <tr><td><b>Excel書き出し（全件）</b></td><td>1行=1明細・親情報付きの .xlsx。全件を出力</td></tr>
+        <tr><td><b>Excel書き出し（絞込結果のみ）</b></td><td>現在の検索・絞込・並べ替え結果のみを .xlsx で出力</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box info">
+    <span class="bt">Excelの列構成（16列）</span>
+    管理ID／件名名称／件名No.／担当者／受注確率／備考／アンダーバー／最終更新日時／納入予定月／ペットネーム／代表形式／数量／手配状況／発注形式種別／発注予定仕様見込品型番／吊具。
+    最終更新日時と納入予定月は日付セルとして出力されます。
+  </div>
+
+  <!-- 4-2 -->
+  <h3 class="sub">4-2. ② 需要集計一覧表</h3>
+  <p style="font-size:13.5px">
+    ①と同じ絞込条件で、<b>縦＝ペットネーム、横＝納入予定月、値＝数量</b> のクロス集計を表示します。
+    抽出結果に含まれる月の<b>最古〜最新までを連続表示</b>し、データのない月は「0」で埋めます。
+  </p>
+  <div class="tbl-wrap tbl-sm" style="max-width:720px">
+    <table class="matrix">
+      <thead><tr><th>ペットネーム</th><th>2026-04</th><th>2026-05</th><th>2026-06</th><th>総計</th></tr></thead>
+      <tbody>
+        <tr><td>製品A</td><td class="n">10</td><td class="n">0</td><td class="n">5</td><td class="n">15</td></tr>
+        <tr><td>製品B</td><td class="n">0</td><td class="n">8</td><td class="n">0</td><td class="n">8</td></tr>
+        <tr class="total"><td>総計</td><td class="n">10</td><td class="n">8</td><td class="n">5</td><td class="n">23</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:11.5px;color:var(--sub)">※ 表示イメージ（サンプル値）</p>
+  <ul style="font-size:13px">
+    <li>年度・半期・月別の切替で絞り込み</li>
+    <li>「CSV出力（需要集計一覧表）」で現在の集計をCSV保存（月ヘッダは <code>YYYY/MM/01</code> 形式）</li>
+  </ul>
+
+  <!-- 4-3 -->
+  <h3 class="sub">4-3. ③ 分析ダッシュボード</h3>
+  <p style="font-size:13.5px">①と同じ絞込条件で、受注状況・手配状況・納品予定の全体像を可視化します。</p>
+
+  <div class="kpis" style="margin:14px 0">
+    <div class="kpi"><div class="lb">件名数</div><div class="vl">128</div><div class="sb">全受注確度合計</div></div>
+    <div class="kpi k-ok"><div class="lb">製品明細 合計数量</div><div class="vl">4,520</div><div class="sb">全明細行の数量合計</div></div>
+    <div class="kpi"><div class="lb">製品明細 行数</div><div class="vl">312</div><div class="sb">登録済み明細の総行数</div></div>
+    <div class="kpi k-ok"><div class="lb">受注済み件数</div><div class="vl">42</div><div class="sb">受注確度「受注」</div></div>
+    <div class="kpi k-warn"><div class="lb">失注件数</div><div class="vl">9</div><div class="sb">受注確度「失注」</div></div>
+    <div class="kpi"><div class="lb">進行中件名数</div><div class="vl">77</div><div class="sb">受注確度 A / B / C</div></div>
+    <div class="kpi"><div class="lb">受注率</div><div class="vl">82%</div><div class="sb">受注 ÷ (受注+失注)</div></div>
+    <div class="kpi k-err"><div class="lb">納品予定月超過</div><div class="vl">6</div><div class="sb">納期を過ぎて未納品</div></div>
+  </div>
+  <p style="font-size:11.5px;color:var(--sub)">※ KPIカードの表示イメージ（サンプル値）</p>
+
+  <div class="chartgrid">
+    <div class="chartcard">
+      <h4>受注確度別 件名数<span class="sample-tag">イメージ</span></h4>
+      <div class="donut-wrap">
+        <div class="donut"></div>
+        <div class="legend">
+          <span><i style="background:#15803d"></i>受注</span>
+          <span><i style="background:#3b82f6"></i>A</span>
+          <span><i style="background:#6d28d9"></i>B</span>
+          <span><i style="background:#f59e0b"></i>C</span>
+          <span><i style="background:#dc2626"></i>失注</span>
+          <span><i style="background:#6b7280"></i>納品済</span>
+        </div>
+      </div>
+    </div>
+    <div class="chartcard">
+      <h4>ペットネーム別 数量 TOP5<span class="sample-tag">イメージ</span></h4>
+      <div class="bars">
+        <div class="bar-row"><span class="nm">製品A</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="vv">1,200</span></div>
+        <div class="bar-row"><span class="nm">製品B</span><span class="bar-track"><span class="bar-fill" style="width:78%"></span></span><span class="vv">940</span></div>
+        <div class="bar-row"><span class="nm">製品C</span><span class="bar-track"><span class="bar-fill" style="width:61%"></span></span><span class="vv">730</span></div>
+        <div class="bar-row"><span class="nm">製品D</span><span class="bar-track"><span class="bar-fill" style="width:44%"></span></span><span class="vv">530</span></div>
+        <div class="bar-row"><span class="nm">製品E</span><span class="bar-track"><span class="bar-fill" style="width:29%"></span></span><span class="vv">350</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" style="margin-top:14px">
+    <table class="tbl">
+      <thead><tr><th style="width:34%">表示内容</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td>KPIカード（8種）</td><td>件名数・合計数量・明細行数・受注件数・失注件数・進行中件数・受注率・納期超過明細数</td></tr>
+        <tr><td>グラフ</td><td>受注確度別件名数（ドーナツ）／担当別数量（積上げ棒）／手配状況別明細（ローズ）／納品予定月別数量と累積／ペットネームTOP10</td></tr>
+        <tr><td>担当別サマリー</td><td>担当ごとの件名数・進行中・受注・失注・受注率・明細数・合計数量</td></tr>
+        <tr><td>要注意リスト</td><td>納品予定月を過ぎて未納品の明細（受注・A・B・Cのみ）。失注・納品済は除外</td></tr>
+        <tr><td>PDF出力</td><td>現在の絞込条件のまま印刷／PDF保存（条件サマリー付き）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4-4 -->
+  <h3 class="sub">4-4. ④ サーバー連携設定（複数人共有）</h3>
+  <p style="font-size:13.5px">
+    GASのウェブアプリURLを設定すると、Googleドライブ上の共有JSONを介して複数人・複数端末で
+    同じ件名データを参照・更新できます。更新は「日時の新しい方」を優先してマージされます。
+  </p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:34%">操作</th><th>動作</th></tr></thead>
+      <tbody>
+        <tr><td><b>設定を保存／接続テスト</b></td><td>GASのURL・共有シークレット・自動同期の有無を保存し、接続を確認</td></tr>
+        <tr><td><b>今すぐサーバーへ送信・同期</b></td><td>ローカルの変更を送信し、サーバー側の最新内容も統合して取得（双方向）</td></tr>
+        <tr><td><b>サーバーの内容を取得して統合</b></td><td>ローカルの未送信変更を残したまま、サーバー側を取り込んでマージ</td></tr>
+        <tr><td><b>ローカルを全消去してサーバーから取得</b></td><td>ローカルを完全に消去し、サーバーの最新データで上書き（マージしない）</td></tr>
+        <tr><td><b>サーバーを全消去してローカルから取得</b></td><td>サーバー側を完全にローカル内容で置換（他利用者に影響するため要注意）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box ok">
+    <span class="bt">二段階同期</span>
+    同期成功の約4秒後にサーバー状態を静かに再確認・再取得します。ほぼ同時刻の他者の変更も
+    取りこぼしにくくする仕組みです。
+  </div>
+  <div class="box info">
+    <span class="bt">マスタの扱い</span>
+    通常の同期ではドロップダウン項目（マスタ）は送信せず、<b>サーバー側を常に正</b>とします。
+    管理者がマスタを更新したときだけ、⑤の「サーバーへ反映（置き換え）」で送信します。
+  </div>
+
+  <!-- 4-5 -->
+  <h3 class="sub">4-5. ⑤ メンテナンス（管理者機能）</h3>
+  <p style="font-size:13.5px">管理者パスワードで保護された画面です。誤操作を防ぐための簡易的な保護です（後述の注意点を参照）。</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:28%">サブタブ</th><th>できること</th></tr></thead>
+      <tbody>
+        <tr><td><b>ドロップダウン項目メンテ</b></td><td>受注確率・手配状況・担当（グループ）・ペットネーム対比表・発注予定見込品番（吊具）の追加・編集・削除。Excel／JSONで出力・マージ取込・差し替え。サーバーへ反映（置き換え）。初期値に戻す</td></tr>
+        <tr><td><b>件名データ管理</b></td><td>件名の一覧・編集・削除、全案件削除。<b>データ取込（JSON／Excel・マージ／置換え）</b></td></tr>
+        <tr><td><b>管理者パスワード設定</b></td><td>パスワード変更（半角英数字6〜12文字）</td></tr>
+        <tr><td><b>サーバー連携(GAS)</b></td><td>④と同じ設定・同期操作</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box note">
+    <span class="bt">データ取込（2026-12-09 改修）</span>
+    ①から⑤の「件名データ管理」へ移設し、管理者のみ操作可能にしました。JSONとExcelを自動判別し、
+    <b>マージ</b>（既存を残し、同じ管理IDは最終更新日時が新しい方を採用）と
+    <b>置換え</b>（現在の件名データを全削除して置換）を選べます。マスタ設定・パスワードは変更しません。
+  </div>
+</section>
+
+<!-- ===================== 5. マスタ・データ ===================== -->
+<section id="master">
+  <div class="sec-head">
+    <div class="n">5</div>
+    <div>
+      <span class="en">Data &amp; Master</span>
+      <h2>マスタ・データ</h2>
+    </div>
+  </div>
+  <p class="lead">
+    画面の選択肢になる「マスタ」と、保存される「件名データ」の構造を整理します。
+    マスタは⑤で管理し、通常ユーザーの同期では変更されません。
+  </p>
+
+  <h3 class="sub">5-1. ドロップダウン項目（マスタ）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:30%">マスタ</th><th>役割</th></tr></thead>
+      <tbody>
+        <tr><td>営業担当（所属グループ）</td><td>担当者とグループの対応。絞込や担当別集計に使用</td></tr>
+        <tr><td>受注確率</td><td>受注／A／B／C／失注／納品済。件名の進捗区分</td></tr>
+        <tr><td>手配状況</td><td>未手配／見込紐付／仮)見込紐付／見込消化手配／別手配(消化無)／紐付解除</td></tr>
+        <tr><td>グループ</td><td>担当者の所属グループ（絞込・集計用）</td></tr>
+        <tr><td>ペットネーム ⇄ 代表形式</td><td>製品呼称と代表型番の対応。入力時に相互に候補を絞込</td></tr>
+        <tr><td>ペットネーム ⇄ 発注予定見込品番</td><td>ペットネーム・品番・種別・吊具1〜3の対比表。品番・吊具の候補になる</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">5-2. 件名データの構造</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 class="mini">件名（親）</h4>
+      <ul style="margin:0;padding-left:1.2em;font-size:13px">
+        <li>管理ID・件名名称・件名No.</li>
+        <li>営業担当・受注確率・納入予定月</li>
+        <li>備考・岩崎営業所手配（アンダーバー）</li>
+        <li>最終更新日時（日本時間・秒まで）</li>
+        <li>製品明細（子）の配列</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="mini">製品明細（子）</h4>
+      <ul style="margin:0;padding-left:1.2em;font-size:13px">
+        <li>ペットネーム・代表形式</li>
+        <li>数量</li>
+        <li>手配状況</li>
+        <li>発注予定仕様見込品型番</li>
+        <li>吊具</li>
+        <li>発注形式種別（データ項目として保持。画面では非表示）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">5-3. 保存先（localStorage）</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:36%">キー</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>kenmei_master_v7</code></td><td>ドロップダウン項目（マスタ）</td></tr>
+        <tr><td><code>kenmei_cases_v7</code></td><td>件名データ（親＋明細）</td></tr>
+        <tr><td><code>kenmei_pw_v7</code></td><td>管理者パスワード</td></tr>
+        <tr><td><code>kenmei_gas_url_v7</code> / <code>kenmei_gas_token_v7</code> / <code>kenmei_gas_autosync_v7</code></td><td>GAS連携設定（URL・シークレット・自動同期）</td></tr>
+        <tr><td><code>kenmei_deleted_v7</code> / <code>kenmei_master_deleted_v7</code></td><td>削除記録（トゥームストーン）。同期時の復活防止</td></tr>
+        <tr><td><code>kenmei_gas_lastsync_v7</code></td><td>最終同期日時</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="box info">
+    <span class="bt">削除の考え方（トゥームストーン）</span>
+    削除したIDを「削除記録」として保持し、古いデータを持つ他端末と同期しても復活しないようにします。
+    置換え取込でも、消えた案件は削除記録に反映されます。
+  </div>
+</section>
+
+<!-- ===================== 6. 運用 ===================== -->
+<section id="operation">
+  <div class="sec-head">
+    <div class="n">6</div>
+    <div>
+      <span class="en">Operations</span>
+      <h2>運用・管理</h2>
+    </div>
+  </div>
+
+  <h3 class="sub">6-1. 役割分担</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:18%">役割</th><th style="width:44%">担当すること</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td><b>一般ユーザー</b></td><td>件名・明細の登録／更新、検索・集計・分析の閲覧、Excel/JSON書き出し</td><td>削除・マスタ編集・取込は不可</td></tr>
+        <tr><td><b>管理者</b></td><td>マスタ保守、件名削除、データ取込、パスワード管理、サーバーへのマスタ反映</td><td>⑤メンテナンスのパスワードを共有</td></tr>
+        <tr><td><b>共有担当</b></td><td>GASのデプロイ、④のURL設定、同期運用の周知</td><td>複数人利用時のみ</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">6-2. バックアップと復元</h3>
+  <div class="grid3">
+    <div class="point"><div class="ic">B</div><h4>定期バックアップ</h4><p>①の「JSON書き出し」または「Excel書き出し」で定期的に保存。JSONはマスタも含みます。</p></div>
+    <div class="point"><div class="ic">R</div><h4>復元</h4><p>⑤件名データ管理の取込で、JSON／Excelをマージまたは置換え。置換えは不可逆のため事前バックアップを。</p></div>
+    <div class="point"><div class="ic">S</div><h4>共有バックアップ</h4><p>GAS連携時はGoogleドライブの共有JSONが正データ。必要に応じてドライブ側も世代管理。</p></div>
+  </div>
+
+  <h3 class="sub">6-3. 版管理と更新</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:30%">項目</th><th>ルール</th></tr></thead>
+      <tbody>
+        <tr><td>版表示</td><td>画面右上に <code>yyyymmddhhmm</code>（更新日時）を埋込。ファイルのタイムスタンプには依存しません。</td></tr>
+        <tr><td>更新方法</td><td><code>stamp_version.ps1</code> を実行して版表示を更新。manual.html／presentation.html も同じ版・内容に同期</td></tr>
+        <tr><td>現在の版</td><td><b>202612091716</b>（2026-12-09 17:16）</td></tr>
+        <tr><td>再デプロイ</td><td>画面側（HTML/JS）だけの変更はGASの再デプロイ不要。公開URLで配信している場合は更新ファイルの再アップロードと、利用者の再読み込み（Ctrl+F5）が必要</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">6-4. 更新履歴（抜粋）</h3>
+  <div class="vflow">
+    <div class="vstep">
+      <div class="vt">2026-12-09 <span class="actor">現行版 202612091716</span></div>
+      <div class="vd">①のCSV書き出し2種をExcel（.xlsx）書き出しへ変更。Excel上では日付セルとして出力。データ取込を⑤件名データ管理へ移設し、JSON／Excel・マージ／置換えに対応。日付（納入予定月・最終更新日時）の正規化を入出力で統一。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. 注意点 ===================== -->
+<section id="notes">
+  <div class="sec-head">
+    <div class="n">7</div>
+    <div>
+      <span class="en">Notes</span>
+      <h2>注意点・Q&amp;A</h2>
+    </div>
+  </div>
+
+  <h3 class="sub">7-1. 運用上の注意</h3>
+  <div class="box err">
+    <span class="bt">パスワード保護は「誤操作防止」の簡易的なものです</span>
+    ブラウザ内で完結する静的サイトのため、本当の意味でのセキュリティ（なりすまし防止等）は提供できません。
+    重要な情報の保護を目的とした利用は避けてください。
+  </div>
+  <div class="box note">
+    <span class="bt">データは端末ごとに保存されます</span>
+    localStorage は「ブラウザ＋端末ごと」に独立しています。キャッシュ削除やシークレットモードで消える場合があるため、
+    定期的なバックアップと、必要に応じたGAS共有を行ってください。
+  </div>
+  <div class="box note">
+    <span class="bt">file:// での直接実行は不安定な場合があります</span>
+    ローカルファイルを直接開くとブラウザの制限を受けやすいため、簡易Webサーバーや公開URLでの利用を推奨します。
+  </div>
+  <div class="box info">
+    <span class="bt">置換え取込は元に戻せません</span>
+    実行前に「JSON書き出し」等でバックアップを取得してください。マージは既存を残しつつ新しい方を採用します。
+  </div>
+
+  <h3 class="sub">7-2. よくある質問</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:34%">質問</th><th>回答</th></tr></thead>
+      <tbody>
+        <tr><td>登録した件名を削除したい</td><td>①からは削除できません（仕様）。⑤メンテナンス → 件名データ管理から管理者が削除します。通常は受注確率を「失注」にして残します。</td></tr>
+        <tr><td>複数人で同じデータを使いたい</td><td>④サーバー連携設定でGASのURLを全員に設定し、同期操作を行います。</td></tr>
+        <tr><td>CSVではなくExcelで欲しい</td><td>①の「Excel書き出し」を使用してください。明細展開・親情報付きで、日付は日付セルになります。</td></tr>
+        <tr><td>Excelの納入予定月が日付にならない</td><td>現行版では日付セルとして出力します。古いファイルの場合は再出力してください。</td></tr>
+        <tr><td>他の人の変更が反映されない</td><td>同期後、約4秒の二段階同期で再確認します。必要に応じて再同期してください。</td></tr>
+        <tr><td>データが消えた</td><td>JSON／Excelのバックアップから⑤で復元できます。GAS共有時はサーバーから取得できます。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 8. 付録 ===================== -->
+<section id="appendix">
+  <div class="sec-head">
+    <div class="n">8</div>
+    <div>
+      <span class="en">Appendix</span>
+      <h2>付録</h2>
+    </div>
+  </div>
+
+  <h3 class="sub">8-1. 用語集</h3>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th style="width:22%">用語</th><th>意味</th></tr></thead>
+      <tbody>
+        <tr><td><b>件名</b></td><td>営業案件・引き合いの単位。顧客・物件・納入時期などをまとめたもの</td></tr>
+        <tr><td><b>ペットネーム</b></td><td>製品の呼称。代表形式（型番）と対応づけて管理</td></tr>
+        <tr><td><b>代表形式</b></td><td>製品の代表的な型番</td></tr>
+        <tr><td><b>手配状況</b></td><td>明細ごとの手配の進み具合（未手配・見込紐付 など）</td></tr>
+        <tr><td><b>受注確率</b></td><td>案件の受注見込み（A・B・C・受注・失注・納品済）</td></tr>
+        <tr><td><b>見込</b></td><td>受注前の見込みに基づく手配・紐付け</td></tr>
+        <tr><td><b>吊具</b></td><td>製品に付随する吊り具。品番ごとの候補から選択、または自由入力</td></tr>
+        <tr><td><b>トゥームストーン</b></td><td>削除記録。同期時に古いデータで復活しないようにする仕組み</td></tr>
+        <tr><td><b>localStorage</b></td><td>ブラウザ内にデータを保存する仕組み。端末・ブラウザごとに独立</td></tr>
+        <tr><td><b>GAS</b></td><td>Google Apps Script。Googleドライブ上のJSONを介してデータを共有するバックエンド</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">8-2. 本資料について</h3>
+  <div class="card">
+    <p style="font-size:13.5px;margin:0">
+      本資料は「件名情報 登録・管理システム」の概要を、初めて見る方向けに整理したものです。
+      画面イメージ・KPI・グラフの数値は説明用のサンプルであり、実際の登録データではありません。
+      最新の仕様は、実際のアプリ（index.html）および操作マニュアル（manual.html）をご確認ください。
+    </p>
+    <p style="font-size:12.5px;color:var(--sub);margin:8px 0 0">
+      対象版：202612091716 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
+    </p>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer class="footer">
+  <p><b>件名情報 登録・管理システム</b> ― 概要・業務フローガイド<br>
+  版 202612091716 ／ 伊東電機販売社 様<br>
+  ご不明点があれば開発担当までお気軽にお問い合わせください。</p>
+</footer>
+
+<a href="#" class="to-top" title="トップへ戻る">↑</a>
+<button class="print-btn" type="button" onclick="window.print()">印刷 / PDF保存</button>
+
 <script>
-  Reveal.initialize({
-    hash: true,
-    width: 1280,
-    height: 720,
-    margin: 0.06,
-    controls: true,
-    progress: true,
-    center: false,
-    transition: 'slide',
-    plugins: [ RevealNotes, RevealHighlight ]
-  });
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.topnav a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var id = en.target.id;
+        links.forEach(function(a){
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      });
+    }, { rootMargin:'-45% 0px -50% 0px', threshold:0 });
+    sections.forEach(function(s){ obs.observe(s); });
+  }
+})();
 </script>
 </body>
 </html>

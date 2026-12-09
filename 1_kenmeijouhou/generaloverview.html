@@ -98,7 +98,7 @@
     <div style="margin-top:40px; font-size:3em; color:var(--accent2);">
       <i class="fa-solid fa-clipboard-list"></i>
     </div>
-    <p class="company">件名（案件）情報の登録・需要集計・分析・複数人共有をまとめて行う業務支援ツール</p>
+    <p class="company">件名（案件）情報の登録・需要集計・分析・複数人共有をまとめて行う業務支援ツール<br>版（更新日時）: 202612091716</p>
   </section>
 
   <!-- 2. このシステムは何？ -->
@@ -120,6 +120,7 @@
           <li>ブラウザだけで動く「静的Webアプリ」（単一HTMLファイル）</li>
           <li>サーバー不要・インストール不要、URLを開くだけ</li>
           <li>通常はブラウザの中にデータを保存（<b>localStorage</b>）</li>
+          <li>Excel入出力にSheetJS、グラフ描画にEChartsを使用</li>
           <li>必要に応じて Google Apps Script（GAS）と連携し、複数人でデータ共有も可能</li>
         </ul>
       </div>
@@ -158,10 +159,10 @@
       <div class="card">
         <h3><i class="fa-solid fa-file-csv"></i> 書き出し機能</h3>
         <ul>
-          <li>JSON書き出し（全件バックアップ）</li>
-          <li>CSV書き出し（明細展開・全件 / 絞込結果のみ）</li>
-          <li>納入予定月はExcelでも読みやすい「yyyy/mm/dd」形式で出力</li>
-          <li>JSONファイルの取込によるマージ（更新日時が新しい方を優先）</li>
+          <li>JSON書き出し（全件バックアップ／納入予定月・最終更新日時を正規化）</li>
+          <li>Excel書き出し（.xlsx・1行=1明細・全件 / 絞込結果のみ）</li>
+          <li>Excelでは納入予定月「YYYY-MM」・最終更新日時「YYYY-MM-DD HH:mm:ss」を日付セルで出力</li>
+          <li>取込（JSON／Excel・マージ／置換え）は⑤メンテナンスへ移動</li>
         </ul>
       </div>
     </div>
@@ -248,8 +249,9 @@
     <div class="step"><div class="n">1</div><div class="c"><b>⇅ 今すぐサーバーへ送信・同期</b> — このブラウザの変更をサーバーへ送り、サーバー側の最新内容を統合して取得（双方向）</div></div>
     <div class="step"><div class="n">2</div><div class="c"><b>⬇ サーバーの内容を取得して統合</b> — ローカルの未送信の変更は残したまま、サーバー側の内容を取り込みマージ</div></div>
     <div class="step"><div class="n">3</div><div class="c"><b>🗑⬇ ローカルを全消去してサーバーから取得</b> — ローカルを完全に消去し、サーバーの最新データで上書き（マージしない）</div></div>
+    <div class="step"><div class="n">4</div><div class="c"><b>🗑⬆ サーバーを全消去してローカルから取得</b> — サーバー側を完全に消去し、このブラウザの内容で上書き（マージしない・他利用者に影響）</div></div>
     <div class="note-box">
-      <p><i class="fa-solid fa-circle-info"></i> 更新は「日時の新しい方」を優先して自動マージされます。削除は「削除記録（トゥームストーン）」で管理し、古いデータによる復活を防止します。</p>
+      <p><i class="fa-solid fa-circle-info"></i> 更新は「日時の新しい方」を優先して自動マージされます。削除は「削除記録（トゥームストーン）」で管理し、古いデータによる復活を防止します。通常の同期ではドロップダウン項目（マスタ）は送信せず、<b>サーバー側の内容が正</b>として扱います（管理者は⑤から反映）。</p>
     </div>
   </section>
 
@@ -282,12 +284,40 @@
         <ul>
           <li>ドロップダウン項目（受注確率・手配状況・担当・ペットネーム対比表 等）の追加・編集・削除</li>
           <li>件名データの削除（削除はここでのみ可能）・全案件削除</li>
+          <li>データ取込（JSON／Excel・マージ／置換え／管理者のみ）</li>
           <li>サーバー連携（GAS）の設定・同期も、④と同じ内容がここからも操作可能</li>
         </ul>
       </div>
     </div>
     <div class="note-box">
       <p><i class="fa-solid fa-circle-exclamation"></i> このパスワード保護はあくまで「誤操作防止」のための簡易的なものです。ブラウザの中で完結する静的サイトのため、本当の意味でのセキュリティ（なりすまし防止等）は提供できません。</p>
+    </div>
+  </section>
+
+  <!-- 11.5 データの書き出し・取込 -->
+  <section>
+    <h2><i class="fa-solid fa-right-left"></i> データの書き出し・取込</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3><i class="fa-solid fa-file-arrow-up"></i> 書き出し（①）</h3>
+        <ul>
+          <li>Excel（.xlsx）：1行=1明細・親情報付き。全件／絞込結果のみ</li>
+          <li>JSON：件名データ＋マスタのバックアップ</li>
+          <li>納入予定月は「YYYY-MM」、最終更新日時は「YYYY-MM-DD HH:mm:ss」。Excelでは日付セルで出力</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-file-arrow-down"></i> 取込（⑤・管理者のみ）</h3>
+        <ul>
+          <li>JSON／Excelを拡張子で自動判別</li>
+          <li><b>マージ</b>：既存を残し、同じ管理IDは最終更新日時が新しい方を採用</li>
+          <li><b>置換え</b>：件名データを全削除して置換（マスタ・パスワードは不変）</li>
+          <li>取込時に日付を自動正規化（Excelの日付セル・シリアル値にも対応）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note-box">
+      <p><i class="fa-solid fa-triangle-exclamation"></i> 置換えは元に戻せません。実行前にJSON／Excelでバックアップを取得してください。</p>
     </div>
   </section>
 
