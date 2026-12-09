@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>件名情報 登録・管理システム v7</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="js/xlsx.full.min.js"></script>
 <style>
 :root{
   --accent:#1a56db;--accent2:#3b82f6;--bg:#f0f4fb;--card:#fff;--line:#d7e0ee;
@@ -21,6 +22,15 @@ body{margin:0;background:var(--bg);color:var(--txt);font-family:"Hiragino Kaku G
 .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
 .page-header-left h1{font-size:22px;margin:0 0 4px;font-weight:700}
 .page-header-left p{margin:0;font-size:12px;color:var(--sub)}
+/* ======= 版表示（更新日時 yyyymmddhhmm） ======= */
+.app-version-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;
+  margin:0 0 8px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.app-version-bar .avb-item{display:inline-flex;align-items:center;gap:6px;
+  background:#eef3fb;border:1px solid #c6d6ef;border-radius:999px;
+  padding:3px 12px;color:var(--accent);font-weight:700}
+.app-version-bar .avb-label{font-weight:600;font-size:11px;letter-spacing:.04em}
+.app-version-bar .avb-code{font-family:Consolas,Menlo,monospace;font-size:13px;
+  letter-spacing:.08em;font-variant-numeric:tabular-nums}
 /* ======= 親タブ ======= */
 .main-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid var(--line)}
 .main-tabs button{border:none;background:none;padding:10px 24px;font-size:14px;color:var(--sub);
@@ -307,6 +317,16 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 <body>
 <div class="wrap">
 
+  <!-- ★ 版表示: このファイルを「更新した日時」を yyyymmddhhmm 形式で内容として埋め込んで表示する。
+       閲覧時の日時やファイルのタイムスタンプには依存しない（コピー・ダウンロードしても値は変わらない）。
+       更新のたびに、この値を stamp_version.ps1 で書き換える（または下の値を行内で直接更新する）。 -->
+  <div class="app-version-bar">
+    <span class="avb-item" title="このファイルを最後に更新した日時">
+      <span class="avb-label">版（更新日時）</span>
+      <span class="avb-code" id="appVersionCode">202612091716</span>
+    </span>
+  </div>
+
   <!-- ロゴバー -->
   <div class="site-logo-bar">
     <img src="data:image/png;base64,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" alt="HAKKIN 伊東電機販売社 防爆電気機器のパイオニア">
@@ -392,14 +412,12 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
         </div>
         <div class="share-box">
           <button id="btnExportJson" class="ghost">⬇ JSON書き出し（全件）</button>
-          <button id="btnExportCsv" class="ghost">⬇ CSV書き出し（明細展開・全件）</button>
-          <button id="btnExportCsvFiltered" class="ghost">⬇ CSV書き出し（明細展開・絞込結果のみ）</button>
-          <button id="btnImport" class="ghost">⬆ データ取込（マージ）</button>
-          <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+          <button id="btnExportXlsx" class="ghost">⬇ Excel書き出し（明細展開・全件）</button>
+          <button id="btnExportXlsxFiltered" class="ghost">⬇ Excel書き出し（明細展開・絞込結果のみ）</button>
           <span class="share-msg" id="shareMsg"></span>
         </div>
-        <p class="hint">※ データはこのブラウザ内（localStorage）に保存されます。複数人で共有する場合は書き出し／取込で集約してください。<br>
-        ※ 「絞込結果のみ」ボタンは、上の検索ボックス・各ドロップダウン（納入予定月／担当／受注確率／手配状況）・受注確率タブでの絞り込み中の件名のみを対象にCSVを書き出します（列見出しは「全件」と同じ形式です）。</p>
+        <p class="hint">※ データはこのブラウザ内（localStorage）に保存されます。複数人で共有する場合は書き出し／取込で集約してください。データ取込は「⑤ メンテナンス → 件名データ管理」から行えます（管理者のみ）。<br>
+        ※ 「絞込結果のみ」ボタンは、上の検索ボックス・各ドロップダウン（納入予定月／担当／受注確率／手配状況）・受注確率タブでの絞り込み中の件名のみを対象にExcelを書き出します（列見出しは「全件」と同じ形式です）。</p>
       </div>
 
       <!-- 新規登録 / 修正フォーム -->
@@ -703,12 +721,17 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
         <div id="sub-mg-dropdown" class="sub-panel on">
           <div id="mgContainer"></div>
           <div class="mg-io-row">
-            <button id="mgExportBtn" class="secondary">📤 項目リストをファイルに出力</button>
-            <button id="mgImportMergeBtn" class="secondary">🔀 ファイルを読込（マージ）</button>
-            <button id="mgImportReplaceBtn" class="secondary">♻️ ファイルを読込（差し替え）</button>
+            <button id="mgExportXlsxBtn" class="secondary">📗 Excel出力（.xlsx）</button>
+            <button id="mgImportXlsxMergeBtn" class="secondary">🔀 Excel読込（マージ）</button>
+            <button id="mgImportXlsxReplaceBtn" class="secondary">♻️ Excel読込（差し替え）</button>
+            <button id="mgExportBtn" class="secondary">📤 JSON出力</button>
+            <button id="mgImportMergeBtn" class="secondary">🔀 JSON読込（マージ）</button>
+            <button id="mgImportReplaceBtn" class="secondary">♻️ JSON読込（差し替え）</button>
             <input type="file" id="mgImportFile" accept=".json,application/json" style="display:none">
+            <input type="file" id="mgImportXlsxFile" accept=".xlsx,.xls" style="display:none">
           </div>
           <div class="mg-io-hint">
+            <b>📗 Excel出力</b>：項目別シート（担当者／受注確率／手配状況／グループ／ペットネーム⇄代表形式／発注予定見込品番）を持つ .xlsx を出力します。Excelで編集してそのまま読み込めます。<br>
             <b>🔀 マージ</b>：現在のリストにファイルの内容を統合します。既存データは残り、同じ項目（同じペットネーム等）があればファイル側の値で上書きされます。<br>
             <b>♻️ 差し替え</b>：ファイルに含まれる項目を現在のリストと完全に置き換えます（含まれない項目は変更しません）。
           </div>
@@ -751,6 +774,17 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
               <tbody id="mgCaseRows"></tbody>
             </table>
           </div>
+          <div class="mg-io-row" style="margin-top:16px">
+            <button id="mgCasesImportMergeBtn" class="secondary">⬆ データ取込（マージ：JSON / Excel）</button>
+            <button id="mgCasesImportReplaceBtn" class="secondary">♻️ データ取込（置換え：JSON / Excel）</button>
+            <input type="file" id="mgCasesImportFile" accept=".json,application/json,.xlsx,.xls" style="display:none">
+          </div>
+          <div class="mg-io-hint" style="margin-top:6px">
+            <b>対応形式</b>：JSON（①の「JSON書き出し」）／ Excel（①の「Excel書き出し」と同じ列構成）。<br>
+            <b>マージ</b>：既存データは残し、同じ管理IDは最終更新日時が新しい方を採用します（新しいIDは追加）。<br>
+            <b>置換え</b>：現在の件名データを全削除し、ファイルの内容に完全に置き換えます（マスタ設定・パスワードは変更しません）。
+          </div>
+          <div class="mg-io-msg" id="mgCasesIoMsg"></div>
         </div>
 
         <!-- 管理者パスワード設定 -->
@@ -2206,6 +2240,247 @@ function importMasterFromFile(file, mode){
   reader.readAsText(file,"UTF-8");
 }
 
+// ================================================================
+// Excel(.xlsx) 入出力（SheetJS: js/xlsx.full.min.js）
+// ================================================================
+const MG_XLSX_SHEETS = {
+  owners:  { name:"担当者",              head:["営業担当","所属グループ"] },
+  prob:    { name:"受注確率",            head:["受注確率"] },
+  status:  { name:"手配状況",            head:["手配状況"] },
+  groups:  { name:"グループ",            head:["グループ名"] },
+  pairs:   { name:"ペットネーム代表形式", head:["ペットネーム","代表形式"] },
+  formMap: { name:"発注予定見込品番",     head:["ペットネーム","発注予定仕様見込品型番","種別","吊具１","吊具２","吊具３"] },
+};
+
+function xlsxReady(){
+  if(typeof XLSX !== "undefined") return true;
+  mgIoMsg("Excelライブラリ（js/xlsx.full.min.js）が読み込まれていません。ファイルの配置を確認してください。","err");
+  return false;
+}
+
+function dedupeKeepOrder(arr){
+  const seen=new Set(), out=[];
+  (arr||[]).forEach(v=>{
+    const t=String(v==null?"":v).trim();
+    if(t && !seen.has(t)){ seen.add(t); out.push(t); }
+  });
+  return out;
+}
+
+function appendMasterSheet(wb, name, aoa, widths){
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  if(widths) ws["!cols"]=widths.map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws, String(name).slice(0,31));
+}
+
+function exportMasterToXlsx(){
+  if(!xlsxReady()) return;
+  try{
+    const wb=XLSX.utils.book_new();
+
+    appendMasterSheet(wb, MG_XLSX_SHEETS.owners.name,
+      [MG_XLSX_SHEETS.owners.head].concat(
+        (MASTER.owners||[]).filter(Boolean).map(o=>[o, ownerGroupOf(o)])),
+      [22,22]);
+
+    appendMasterSheet(wb, MG_XLSX_SHEETS.prob.name,
+      [MG_XLSX_SHEETS.prob.head].concat((MASTER.prob||[]).filter(Boolean).map(v=>[v])), [22]);
+
+    appendMasterSheet(wb, MG_XLSX_SHEETS.status.name,
+      [MG_XLSX_SHEETS.status.head].concat((MASTER.status||[]).filter(Boolean).map(v=>[v])), [22]);
+
+    appendMasterSheet(wb, MG_XLSX_SHEETS.groups.name,
+      [MG_XLSX_SHEETS.groups.head].concat((MASTER.groups||[]).filter(Boolean).map(v=>[v])), [22]);
+
+    appendMasterSheet(wb, MG_XLSX_SHEETS.pairs.name,
+      [MG_XLSX_SHEETS.pairs.head].concat(
+        (MASTER.pairs||[]).map(p=>[p.pet||"", p.rep||""])),
+      [34,18]);
+
+    appendMasterSheet(wb, MG_XLSX_SHEETS.formMap.name,
+      [MG_XLSX_SHEETS.formMap.head].concat(
+        (MASTER.formMap||[]).map(p=>[p.pet||"", p.form||"", p.type||"", p.tsurigu1||"", p.tsurigu2||"", p.tsurigu3||""])),
+      [34,24,14,18,18,18]);
+
+    const d=new Date();
+    const pad=n=>String(n).padStart(2,"0");
+    const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    XLSX.writeFile(wb, `kenmei_master_dropdown_${stamp}.xlsx`);
+    mgIoMsg("Excel（.xlsx）を出力しました。","ok");
+  }catch(err){
+    mgIoMsg("Excel出力に失敗しました: "+err.message,"err");
+  }
+}
+
+function getSheetAoa(wb, name){
+  const ws=wb.Sheets[name];
+  if(!ws) return null;
+  try{
+    return XLSX.utils.sheet_to_json(ws, {header:1, defval:"", raw:false, blankrows:false});
+  }catch(e){ return null; }
+}
+
+function isMasterHeaderRow(row, spec){
+  if(!row || !row.length) return false;
+  return String(row[0]==null?"":row[0]).trim()===spec.head[0];
+}
+
+function parseMasterWorkbook(wb){
+  const parsed={};
+  let recognized=0;
+
+  // 単純リスト系（受注確率 / 手配状況 / グループ）
+  ["prob","status","groups"].forEach(key=>{
+    const spec=MG_XLSX_SHEETS[key];
+    const aoa=getSheetAoa(wb, spec.name);
+    if(aoa===null) return;
+    recognized++;
+    const vals=[];
+    aoa.forEach((row,i)=>{
+      if(i===0 && isMasterHeaderRow(row,spec)) return;
+      const v=String((row&&row[0])||"").trim();
+      if(v) vals.push(v);
+    });
+    parsed[key]=dedupeKeepOrder(vals);
+  });
+
+  // 担当者（＋所属グループ）
+  {
+    const spec=MG_XLSX_SHEETS.owners;
+    const aoa=getSheetAoa(wb, spec.name);
+    if(aoa!==null){
+      recognized++;
+      const owners=[], ogs=[];
+      aoa.forEach((row,i)=>{
+        if(i===0 && isMasterHeaderRow(row,spec)) return;
+        const o=String((row&&row[0])||"").trim();
+        const g=String((row&&row[1])||"").trim();
+        if(o){ owners.push(o); ogs.push({owner:o, group:g}); }
+      });
+      parsed.owners=dedupeKeepOrder(owners);
+      parsed.ownerGroups=ogs;
+    }
+  }
+
+  // ペットネーム ⇄ 代表形式
+  {
+    const spec=MG_XLSX_SHEETS.pairs;
+    const aoa=getSheetAoa(wb, spec.name);
+    if(aoa!==null){
+      recognized++;
+      const arr=[], idx=Object.create(null);
+      aoa.forEach((row,i)=>{
+        if(i===0 && isMasterHeaderRow(row,spec)) return;
+        const pet=String((row&&row[0])||"").trim();
+        const rep=String((row&&row[1])||"").trim();
+        if(!pet && !rep) return;
+        const item={pet, rep, petN:nk(pet), repN:nk(rep)};
+        if(idx[pet]!==undefined) arr[idx[pet]]=item; else { idx[pet]=arr.length; arr.push(item); }
+      });
+      parsed.pairs=arr;
+    }
+  }
+
+  // 発注予定見込品番（種別・吊具）
+  {
+    const spec=MG_XLSX_SHEETS.formMap;
+    const aoa=getSheetAoa(wb, spec.name);
+    if(aoa!==null){
+      recognized++;
+      const arr=[], idx=Object.create(null);
+      aoa.forEach((row,i)=>{
+        if(i===0 && isMasterHeaderRow(row,spec)) return;
+        const pet=String((row&&row[0])||"").trim();
+        const form=String((row&&row[1])||"").trim();
+        if(!pet && !form) return;
+        const item={
+          pet, form,
+          type:String((row&&row[2])||"").trim(),
+          tsurigu1:String((row&&row[3])||"").trim(),
+          tsurigu2:String((row&&row[4])||"").trim(),
+          tsurigu3:String((row&&row[5])||"").trim(),
+        };
+        const k=pet+"\u0000"+form;
+        if(idx[k]!==undefined) arr[idx[k]]=item; else { idx[k]=arr.length; arr.push(item); }
+      });
+      parsed.formMap=arr;
+    }
+  }
+
+  return recognized ? parsed : null;
+}
+
+function importMasterFromXlsx(file, mode){
+  if(!file) return;
+  if(!xlsxReady()) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    let wb;
+    try{
+      wb=XLSX.read(new Uint8Array(e.target.result), {type:"array"});
+    }catch(err){
+      mgIoMsg("Excelファイルの読み込みに失敗しました（.xlsx / .xls を指定してください）。","err");
+      return;
+    }
+    const parsed=parseMasterWorkbook(wb);
+    if(!parsed){
+      mgIoMsg("インポート失敗: 対象シート（担当者／受注確率／手配状況／グループ／ペットネーム代表形式／発注予定見込品番）が見つかりません。","err");
+      return;
+    }
+    if(parsed.pairs){
+      if(parsed.pairs.some(p=>!p.pet)){ mgIoMsg("インポート失敗: 「ペットネーム代表形式」シートにペットネームが空の行があります。","err"); return; }
+    }
+    if(parsed.formMap){
+      if(parsed.formMap.some(f=>!f.pet)){ mgIoMsg("インポート失敗: 「発注予定見込品番」シートにペットネームが空の行があります。","err"); return; }
+    }
+
+    const isMerge=(mode==="merge");
+    const confirmMsg=isMerge
+      ? "読み込んだExcelの内容を現在のドロップダウン項目リストにマージ（統合）します。\n既存データは残り、同じ項目（同じペットネーム等）はExcel側の値で上書きされます。よろしいですか？"
+      : "読み込んだExcelの内容でドロップダウン項目リストを置き換えます（Excelに含まれるシートのみ）。現在の該当項目の編集内容は失われます。よろしいですか？";
+    if(!confirm(confirmMsg)) return;
+
+    if(isMerge) applyMasterMerge(parsed); else applyMasterReplace(parsed);
+
+    // 担当者の所属グループが「グループ」一覧に無ければ追加（既存グループは消さない）
+    if(Array.isArray(MASTER.ownerGroups)){
+      const set=new Set(MASTER.groups||[]);
+      MASTER.ownerGroups.forEach(x=>{ if(x && x.group) set.add(x.group); });
+      MASTER.groups=[...set];
+    }
+
+    if(typeof window.clearAllMasterDeleted==="function") window.clearAllMasterDeleted();
+    saveMaster(); rebuildAll(); renderMg();
+
+    const c=[];
+    if(parsed.owners) c.push("担当"+parsed.owners.length);
+    if(parsed.prob) c.push("受注確率"+parsed.prob.length);
+    if(parsed.status) c.push("手配状況"+parsed.status.length);
+    if(parsed.groups) c.push("グループ"+parsed.groups.length);
+    if(parsed.pairs) c.push("ペア"+parsed.pairs.length);
+    if(parsed.formMap) c.push("品番"+parsed.formMap.length);
+    mgIoMsg(`Excelを${isMerge?"マージ":"差し替え"}しました（${c.join(" / ")}）。`,"ok");
+  };
+  reader.onerror=function(){ mgIoMsg("Excelファイルの読み込み中にエラーが発生しました。","err"); };
+  reader.readAsArrayBuffer(file);
+}
+
+document.getElementById("mgExportXlsxBtn").addEventListener("click",exportMasterToXlsx);
+let _mgXlsxImportMode="replace";
+document.getElementById("mgImportXlsxMergeBtn").addEventListener("click",()=>{
+  _mgXlsxImportMode="merge";
+  document.getElementById("mgImportXlsxFile").click();
+});
+document.getElementById("mgImportXlsxReplaceBtn").addEventListener("click",()=>{
+  _mgXlsxImportMode="replace";
+  document.getElementById("mgImportXlsxFile").click();
+});
+document.getElementById("mgImportXlsxFile").addEventListener("change",(e)=>{
+  const file=e.target.files&&e.target.files[0];
+  importMasterFromXlsx(file, _mgXlsxImportMode);
+  e.target.value="";
+});
+
 document.getElementById("mgExportBtn").addEventListener("click",exportMasterToFile);
 let _mgImportMode="replace";
 document.getElementById("mgImportMergeBtn").addEventListener("click",()=>{
@@ -2359,11 +2634,22 @@ function _blobDL(content,type,name){
   a.href=url;a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1500);
 }
+// 書き出し用に件名データを正規化（納入予定月=YYYY-MM、最終更新日時=YYYY-MM-DD HH:mm:ss）
+// Excel書き出し・JSON書き出しで同じ形式に揃えるための共通処理。
+function casesForExport(){
+  return (CASES||[]).map(c=>{
+    const o=Object.assign({},c);
+    o.mon = c.mon ? parseMonFromImport(c.mon) : "";
+    o.updatedAt = c.updatedAt ? parseUpdatedAtFromImport(c.updatedAt) : "";
+    return o;
+  });
+}
 function exportAllJson(){
-  const data={app:"kenmei",version:"v7",exportedAt:new Date().toISOString(),cases:CASES,master:MASTER};
+  const exported=casesForExport();
+  const data={app:"kenmei",version:"v7",exportedAt:new Date().toISOString(),cases:exported,master:MASTER};
   _blobDL(JSON.stringify(data,null,2),"application/json","kenmei_export_"+_ts()+".json");
   const m=document.getElementById("shareMsg");
-  m.className="share-msg ok"; m.textContent="JSONを書き出しました（"+CASES.length+"件）。開いてAI Drive等へアップロードしてください。";
+  m.className="share-msg ok"; m.textContent="JSONを書き出しました（"+exported.length+"件）。開いてAI Drive等へアップロードしてください。";
 }
 const csvCell=v=>{const s=String(v==null?"":v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
 // 納入予定月（"YYYY-MM"形式）をCSV出力用に"YYYY/MM/01"形式へ変換する。
@@ -2408,6 +2694,75 @@ function exportFilteredDetailsCsv(){
   m.className="share-msg ok";
   m.textContent="絞り込み結果のCSV（件名"+list.length+"件・明細"+totalDetails+"行）を書き出しました。Excelで開いて集計できます。";
 }
+// ================================================================
+// 件名データの Excel 書き出し（CSV書き出しと同じ「1行=1明細・親情報付き」の列構成）
+// ================================================================
+// 日付パーツ → Excelシリアル値（タイムゾーン非依存で壁時計どおりに変換）
+function datePartsToSerial(p){
+  if(!p) return null;
+  const days=Math.round((Date.UTC(p.y,p.m-1,p.d)-Date.UTC(1899,11,30))/86400000);
+  return days + ((p.h||0)*3600+(p.mi||0)*60+(p.s||0))/86400;
+}
+function casesToDetailsAoa(casesArr){
+  const aoa=[CSV_DETAIL_HEAD.slice()];
+  (casesArr||[]).forEach(c=>{
+    // ★ 納入予定月は「YYYY-MM」、最終更新日時は「YYYY-MM-DD HH:mm:ss」に正規化し、
+    //   Excel上では「文字列」ではなく日付セル（シリアル値＋表示書式）として出力する。
+    const monStr = c.mon ? parseMonFromImport(c.mon) : "";
+    const updStr = c.updatedAt ? parseUpdatedAtFromImport(c.updatedAt) : "";
+    const monSerial = datePartsToSerial(parseDateParts(monStr));
+    const updSerial = datePartsToSerial(parseDateParts(updStr));
+    const base=[
+      c.id, c.kenmei, c.kenmeiNo, c.owner, c.prob, c.memo, c.iwasaki?1:0,
+      updSerial!==null?updSerial:updStr,
+      monSerial!==null?monSerial:monStr
+    ];
+    const arr=(c.details&&c.details.length)?c.details:[{}];
+    arr.forEach(d=>{
+      aoa.push(base.concat([d.pet,d.rep,d.qty,d.sts,d.htyp||"",d.form,d.tsurigu||""]));
+    });
+  });
+  return aoa;
+}
+function exportDetailsXlsx(filtered){
+  const m=document.getElementById("shareMsg");
+  if(typeof XLSX==="undefined"){
+    if(m){ m.className="share-msg err"; m.textContent="Excelライブラリ（js/xlsx.full.min.js）が読み込まれていません。ファイルの配置を確認してください。"; }
+    return;
+  }
+  const list = filtered ? getFilteredSortedCases() : CASES;
+  if(filtered && !list.length){
+    if(m){ m.className="share-msg err"; m.textContent="絞り込み結果が0件のため、書き出す明細がありません。"; }
+    return;
+  }
+  try{
+    const wb=XLSX.utils.book_new();
+    const aoa=casesToDetailsAoa(list);
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"]=[10,30,12,10,8,24,8,20,14,24,18,8,12,12,24,18].map(w=>({wch:w}));
+    // 最終更新日時(c=7) / 納入予定月(c=8) をExcelの「日付」形式（シリアル値＋表示書式）に設定
+    for(let r=1;r<aoa.length;r++){
+      const u=ws[XLSX.utils.encode_cell({r:r,c:7})];
+      if(u && typeof u.v==="number"){ u.t="n"; u.z="yyyy-mm-dd hh:mm:ss"; delete u.w; }
+      const mc=ws[XLSX.utils.encode_cell({r:r,c:8})];
+      if(mc && typeof mc.v==="number"){ mc.t="n"; mc.z="yyyy-mm"; delete mc.w; }
+    }
+    XLSX.utils.book_append_sheet(wb, ws, "件名明細");
+    const d=new Date(); const pad=n=>String(n).padStart(2,"0");
+    const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    XLSX.writeFile(wb, `kenmei_details${filtered?"_filtered":""}_${stamp}.xlsx`);
+    const totalDetails=list.reduce((s,c)=>s+((c.details&&c.details.length)?c.details.length:1),0);
+    if(m){
+      m.className="share-msg ok";
+      m.textContent = filtered
+        ? `絞り込み結果のExcel（件名${list.length}件・明細${totalDetails}行）を書き出しました。`
+        : `Excel（件名${list.length}件・明細${totalDetails}行・1行=1明細）を書き出しました。`;
+    }
+  }catch(err){
+    if(m){ m.className="share-msg err"; m.textContent="Excel出力に失敗しました: "+err.message; }
+  }
+}
+
 function importMergeData(file){
   const reader=new FileReader();
   reader.onload=()=>{
@@ -2474,11 +2829,225 @@ function importMergeData(file){
   reader.readAsText(file);
 }
 document.getElementById("btnExportJson").addEventListener("click",exportAllJson);
-document.getElementById("btnExportCsv").addEventListener("click",exportDetailsCsv);
-document.getElementById("btnExportCsvFiltered").addEventListener("click",exportFilteredDetailsCsv);
-document.getElementById("btnImport").addEventListener("click",()=>document.getElementById("importFile").click());
-document.getElementById("importFile").addEventListener("change",e=>{
-  if(e.target.files&&e.target.files[0])importMergeData(e.target.files[0]);
+document.getElementById("btnExportXlsx").addEventListener("click",()=>exportDetailsXlsx(false));
+document.getElementById("btnExportXlsxFiltered").addEventListener("click",()=>exportDetailsXlsx(true));
+
+// ================================================================
+// ⑤ 件名データ管理：データ取込（JSON / Excel・マージ／置換え）
+//   ①にあった「データ取込（マージ）」を管理者専用のメンテナンスへ移設したもの。
+//   JSON（①のJSON書き出し）と Excel（①のExcel書き出しと同じ列構成）の両方に対応する。
+// ================================================================
+function mgCasesMsg(text, cls){
+  const el=document.getElementById("mgCasesIoMsg");
+  if(!el) return;
+  el.textContent=text||"";
+  el.className="mg-io-msg"+(cls?(" "+cls):"");
+}
+// 日付・日時セルの共通パーサ（Excel日付シリアル / Date / 各種表記文字列に対応）
+function excelSerialToDateParts(n){
+  if(typeof n!=="number" || !isFinite(n) || n<1 || n>2958466) return null;
+  const dt=new Date(Date.UTC(1899,11,30)+Math.round(n*86400000));
+  if(isNaN(dt.getTime())) return null;
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate(),h:dt.getUTCHours(),mi:dt.getUTCMinutes(),s:dt.getUTCSeconds()};
+}
+function parseDateParts(v){
+  if(v instanceof Date){
+    return isNaN(v.getTime())?null:{y:v.getFullYear(),m:v.getMonth()+1,d:v.getDate(),h:v.getHours(),mi:v.getMinutes(),s:v.getSeconds()};
+  }
+  if(typeof v==="number") return excelSerialToDateParts(v);
+  const s=String(v==null?"":v).trim();
+  if(!s) return null;
+  // 数値だけの場合はExcel日付シリアル（実用範囲に限定）として解釈
+  if(/^-?\d+(?:\.\d+)?$/.test(s)){
+    const n=parseFloat(s);
+    if(n>=20000 && n<=80000){ const p=excelSerialToDateParts(n); if(p) return p; }
+  }
+  let m;
+  // 8桁 YYYYMMDD（時刻付きも可）
+  m=/^(\d{4})(\d{2})(\d{2})(?:[ T]?(\d{2})(\d{2})(\d{2})?)?$/.exec(s);
+  if(m) return {y:+m[1],m:+m[2],d:+m[3],h:+(m[4]||0),mi:+(m[5]||0),s:+(m[6]||0)};
+  // 6桁 YYYYMM（月のみ）
+  m=/^(\d{4})(\d{2})$/.exec(s);
+  if(m) return {y:+m[1],m:+m[2],d:1,h:0,mi:0,s:0};
+  // 年始まり: YYYY[/-.年]M([/-.月]D[日])? [時刻]
+  m=/^(\d{4})\s*[\/\-\.年]\s*(\d{1,2})(?:\s*[\/\-\.月]\s*(\d{1,2})\s*日?)?(?:[ T]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(s);
+  if(m) return {y:+m[1],m:+m[2],d:+(m[3]||1),h:+(m[4]||0),mi:+(m[5]||0),s:+(m[6]||0)};
+  // 月/日/年（年が末尾。1つ目が13以上なら日/月と判定）
+  m=/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:[ T]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(s);
+  if(m){
+    const a=+m[1], b=+m[2]; let y=+m[3];
+    if(y<100) y += (y<70?2000:1900);
+    const mo=a>12?b:a, day=a>12?a:b;
+    return {y, m:mo, d:day, h:+(m[4]||0), mi:+(m[5]||0), s:+(m[6]||0)};
+  }
+  return null;
+}
+// 納入予定月の取込用パーサ: 上記いずれの形式もアプリ標準の "YYYY-MM" に正規化
+function parseMonFromImport(v){
+  const p=parseDateParts(v);
+  if(p && p.m>=1 && p.m<=12) return p.y+"-"+String(p.m).padStart(2,"0");
+  const s=String(v==null?"":v).trim();
+  const mm=/^(\d{4})[\/\-年.](\d{1,2})/.exec(s);
+  if(mm) return mm[1]+"-"+String(+mm[2]).padStart(2,"0");
+  return s;
+}
+function parseUnderFlag(v){
+  const s=String(v==null?"":v).trim().toLowerCase();
+  return ["1","true","○","はい","yes","y","on","済"].includes(s);
+}
+// 最終更新日時の取込用パーサ: アプリ標準の "YYYY-MM-DD HH:mm:ss" へ正規化
+function parseUpdatedAtFromImport(v){
+  const p=parseDateParts(v);
+  if(p){
+    const z=n=>String(n).padStart(2,"0");
+    return `${p.y}-${z(p.m)}-${z(p.d)} ${z(p.h)}:${z(p.mi)}:${z(p.s)}`;
+  }
+  const s=String(v==null?"":v).trim();
+  return s || nowJstStr();
+}
+// Excel（1行=1明細）のシートを行配列から件名配列へ変換する（同じ管理IDの行は1件名に集約）
+function parseCasesFromAoa(aoa){
+  let hi=-1, head=null;
+  for(let i=0;i<Math.min((aoa||[]).length,10);i++){
+    const r=(aoa[i]||[]).map(v=>String(v==null?"":v).trim());
+    if(r.includes("管理ID") && r.includes("件名名称")){ hi=i; head=r; break; }
+  }
+  if(hi<0) throw new Error("ヘッダー行（「管理ID」「件名名称」）が見つかりません。①の「Excel書き出し」と同じ列構成のファイルを指定してください。");
+  const idxOf=n=>head.indexOf(n);
+  const I={id:idxOf("管理ID"),ken:idxOf("件名名称"),no:idxOf("件名No."),owner:idxOf("担当者"),prob:idxOf("受注確率"),memo:idxOf("備考"),under:idxOf("アンダーバー"),upd:idxOf("最終更新日時"),mon:idxOf("納入予定月"),pet:idxOf("ペットネーム"),rep:idxOf("代表形式"),qty:idxOf("数量"),sts:idxOf("手配状況"),htyp:idxOf("発注形式種別"),form:idxOf("発注予定仕様見込品型番"),tsu:idxOf("吊具")};
+  const map=new Map(), order=[];
+  for(let r=hi+1;r<aoa.length;r++){
+    const row=aoa[r]||[];
+    const g=k=>{ const i=I[k]; return (i>=0 && i<row.length && row[i]!=null) ? String(row[i]).trim() : ""; };
+    const ken=g("ken"), pet=g("pet"), rep=g("rep"), idRaw=g("id");
+    if(!idRaw && !ken && !pet && !rep && !g("qty") && !g("form")) continue;
+    const id = idRaw || uid();
+    let c=map.get(id);
+    if(!c){
+      c={id, kenmei:ken, kenmeiNo:g("no"), owner:g("owner"), prob:g("prob"), memo:g("memo"),
+         iwasaki:parseUnderFlag(g("under")), mon:parseMonFromImport(g("mon")), updatedAt:parseUpdatedAtFromImport(g("upd")), details:[]};
+      map.set(id,c); order.push(id);
+    } else {
+      if(!c.kenmei && ken) c.kenmei=ken;
+      if(!c.kenmeiNo && g("no")) c.kenmeiNo=g("no");
+      if(!c.owner && g("owner")) c.owner=g("owner");
+      if(!c.prob && g("prob")) c.prob=g("prob");
+      if(!c.memo && g("memo")) c.memo=g("memo");
+      if(!c.mon && g("mon")) c.mon=parseMonFromImport(g("mon"));
+      if(g("upd")) c.updatedAt=parseUpdatedAtFromImport(g("upd"));
+      if(!c.iwasaki && parseUnderFlag(g("under"))) c.iwasaki=true;
+    }
+    if(pet || rep || g("qty") || g("form") || g("tsu") || g("sts")){
+      c.details.push({pet, rep, qty:g("qty"), sts:g("sts"), htyp:g("htyp")||"見込形式", form:g("form"), tsurigu:g("tsu")});
+    }
+  }
+  const arr=order.map(id=>map.get(id));
+  if(!arr.length) throw new Error("取り込める明細行がありません（データ行が空です）。");
+  arr.forEach(c=>{ if(!c.updatedAt) c.updatedAt=nowJstStr(); if(!Array.isArray(c.details)) c.details=[]; });
+  return arr;
+}
+// JSON取込用の正規化（旧形式の明細側monを親monへ引き上げ・updatedAt補完）
+function normalizeImportedCase(rc){
+  if(!rc || typeof rc!=="object") return null;
+  if(!rc.id) rc.id=uid();
+  if(!rc.mon && Array.isArray(rc.details)){
+    const d0=rc.details.find(d=>d&&typeof d.mon==="string"&&d.mon.trim());
+    if(d0) rc.mon=d0.mon.trim();
+  }
+  if(Array.isArray(rc.details)) rc.details.forEach(d=>{ if(d) delete d.mon; });
+  rc.mon=parseMonFromImport(rc.mon);
+  rc.updatedAt=parseUpdatedAtFromImport(rc.updatedAt);
+  return rc;
+}
+function applyCasesImport(imported, mode){
+  const isMerge = mode!=="replace";
+  let add=0,upd=0,same=0,skip=0;
+  if(isMerge){
+    imported.forEach(rc0=>{
+      const rc=normalizeImportedCase(rc0);
+      if(!rc){skip++;return;}
+      const idx=CASES.findIndex(x=>x.id===rc.id);
+      if(idx<0){CASES.push(rc);add++;}
+      else{
+        const a=CASES[idx].updatedAt||"", b=rc.updatedAt||"";
+        if(b>a){CASES[idx]=rc;upd++;}
+        else if(b<a){skip++;}
+        else{same++;}
+      }
+    });
+  } else {
+    const list=imported.map(normalizeImportedCase).filter(Boolean);
+    if(!list.length){ mgCasesMsg("置換え対象のデータが0件のため中止しました。","err"); return; }
+    const keep=new Set(list.map(c=>c.id));
+    const removed=CASES.filter(c=>!keep.has(c.id));
+    if(typeof window.markDeletedAll==="function") window.markDeletedAll(removed);
+    CASES=list;
+    add=list.length;
+  }
+  saveCases();
+  buildFilters();
+  renderList();
+  renderMgCases();
+  initForm();
+  mgCasesMsg(isMerge
+    ? `取込完了（マージ）: 追加${add} / 更新${upd} / 変更なし${same} / スキップ${skip}件（最終更新日時が新しい方を採用）`
+    : `取込完了（置換え）: 件名${add}件に置き換えました（削除記録も更新）`,
+    "ok");
+}
+function confirmCasesImport(n, mode){
+  if(mode==="replace"){
+    return confirm(`現在の件名データ（全${CASES.length}件）を全て削除し、ファイルの${n}件に置き換えます。\nマスタ設定・パスワードは変更されません。\nこの操作は元に戻せません。よろしいですか？`);
+  }
+  return confirm(`ファイルの${n}件を現在の件名データへマージ（統合）します。\n既存データは残り、同じ管理IDは最終更新日時が新しい方を採用します。よろしいですか？`);
+}
+function importCasesFromJsonFile(file, mode){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let imported;
+    try{
+      const obj=JSON.parse(reader.result);
+      imported=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.cases)?obj.cases:null);
+      if(!imported) throw new Error("ケース配列（cases）が見つかりません。①の「JSON書き出し」で出力したファイルを指定してください。");
+    }catch(e){ mgCasesMsg("取込失敗: "+e.message,"err"); return; }
+    if(!confirmCasesImport(imported.length, mode)) return;
+    applyCasesImport(imported, mode);
+  };
+  reader.onerror=()=>mgCasesMsg("ファイルの読み込み中にエラーが発生しました。","err");
+  reader.readAsText(file,"UTF-8");
+}
+function importCasesFromXlsxFile(file, mode){
+  if(typeof XLSX==="undefined"){ mgCasesMsg("Excelライブラリ（js/xlsx.full.min.js）が読み込まれていません。","err"); return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let imported;
+    try{
+      const wb=XLSX.read(new Uint8Array(reader.result),{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      if(!ws) throw new Error("シートが見つかりません。");
+      const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true,blankrows:false});
+      imported=parseCasesFromAoa(aoa);
+    }catch(e){ mgCasesMsg("取込失敗: "+e.message,"err"); return; }
+    if(!confirmCasesImport(imported.length, mode)) return;
+    applyCasesImport(imported, mode);
+  };
+  reader.onerror=()=>mgCasesMsg("ファイルの読み込み中にエラーが発生しました。","err");
+  reader.readAsArrayBuffer(file);
+}
+let _mgCasesImportMode="merge";
+const mgCasesFileEl=document.getElementById("mgCasesImportFile");
+document.getElementById("mgCasesImportMergeBtn").addEventListener("click",()=>{
+  _mgCasesImportMode="merge"; mgCasesFileEl.value=""; mgCasesFileEl.click();
+});
+document.getElementById("mgCasesImportReplaceBtn").addEventListener("click",()=>{
+  _mgCasesImportMode="replace"; mgCasesFileEl.value=""; mgCasesFileEl.click();
+});
+mgCasesFileEl.addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  if(f){
+    const name=(f.name||"").toLowerCase();
+    if(name.endsWith(".xlsx")||name.endsWith(".xls")) importCasesFromXlsxFile(f,_mgCasesImportMode);
+    else importCasesFromJsonFile(f,_mgCasesImportMode);
+  }
   e.target.value="";
 });
 
@@ -3213,7 +3782,15 @@ window.__ks7 = {
   applyMasterMerge,
   applyMasterReplace,
   MG_IO_FIELDS,
+  exportMasterToXlsx,
+  importMasterFromXlsx,
+  parseMasterWorkbook,
+  MG_XLSX_SHEETS,
   casesToDetailsCsvText,
+  casesToDetailsAoa,
+  exportDetailsXlsx,
+  parseCasesFromAoa,
+  applyCasesImport,
   CSV_DETAIL_HEAD,
 };
 </script>
