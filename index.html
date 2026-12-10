@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 最終更新: 202610221440 (yyyymmddhhmm)。index.html を更新した際は、フッター左側の番号とこのコメントを同じ日時(更新日時)に揃えて更新すること。 -->
+<!-- 最終更新: 202612101525 (yyyymmddhhmm)。index.html を更新した際は、フッター左側の番号とこのコメントを同じ日時(更新日時)に揃えて更新すること。 -->
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -288,6 +288,24 @@
   .tile .tile-docs .tile-doc-row { display: flex; align-items: center; gap: 6px; }
   .tile .tile-docs .tile-doc { position: static; top: auto; right: auto; }
 
+  /* 右下に置く正円ボタン（赤地・白文字） */
+  .tile .guide-fab {
+    position: absolute; right: 14px; bottom: 42px; z-index: 6;
+    width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--hl-red); color: #ffffff;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; line-height: 1;
+    text-decoration: none;
+    box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.75);
+    transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .tile .guide-fab:hover {
+    background: #b91c1c;
+    transform: translateY(-1px) scale(1.05);
+    box-shadow: 0 10px 22px -8px rgba(220, 38, 38, 0.90);
+  }
+  .tile .guide-fab:focus-visible { outline: 3px solid rgba(220, 38, 38, 0.55); outline-offset: 3px; }
+
   .tile:hover {
     transform: translateY(-4px) scale(1.012);
     background: var(--glass-strong);
@@ -566,6 +584,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 L17 7 M9 7 H17 V15"/></svg>
           </a>
         </div>
+        <a class="guide-fab" target="_blank" rel="noopener"
+           aria-label="件名ガイドを読む"
+           title="件名ガイドを読む"
+           href="./1_kenmeijouhou/shimei-guide.html">読む</a>
       </div>
 
       <div class="tile" data-keywords="工程計画 検索 全工程 簡易 バナー ホスト">
@@ -867,7 +889,7 @@
 </main>
 
 <footer class="bottom">
-  <div>© 2026 伊東電機株式会社 謹製 — 白金ブランド 製販連携 業務ポータル 202611181821</div>
+  <div>© 2026 伊東電機株式会社 謹製 — 白金ブランド 製販連携 業務ポータル 202612101525</div>
   <div class="doc-links">
     <a href="https://iwasaki365-my.sharepoint.com/:u:/g/personal/ogawa-takumi_eye_co_jp/IQBmgnsefEhkSJ0Mbrsu1kmWAfeFp1R540dQjLEcOqgI7TA?e=JIsx9J" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6 H16 M7 7.6 L11 16.4 M17 7.6 L13 16.4"/></svg>
