@@ -323,7 +323,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   <div class="app-version-bar">
     <span class="avb-item" title="このファイルを最後に更新した日時">
       <span class="avb-label">版（更新日時）</span>
-      <span class="avb-code" id="appVersionCode">202612101525</span>
+      <span class="avb-code" id="appVersionCode">202612111642</span>
     </span>
   </div>
 
@@ -2886,7 +2886,7 @@ function parseDateParts(v){
   m=/^(\d{4})(\d{2})$/.exec(s);
   if(m) return {y:+m[1],m:+m[2],d:1,h:0,mi:0,s:0};
   // 年始まり: YYYY[/-.年]M([/-.月]D[日])? [時刻]
-  m=/^(\d{4})\s*[\/\-\.年]\s*(\d{1,2})(?:\s*[\/\-\.月]\s*(\d{1,2})\s*日?)?(?:[ T]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(s);
+  m=/^(\d{4})\s*[\/\-\.年]\s*(\d{1,2})(?:\s*[\/\-\.月]\s*(\d{1,2})\s*?日?)?(?:[ T]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(s);
   if(m) return {y:+m[1],m:+m[2],d:+(m[3]||1),h:+(m[4]||0),mi:+(m[5]||0),s:+(m[6]||0)};
   // 月/日/年（年が末尾。1つ目が13以上なら日/月と判定）
   m=/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:[ T]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(s);
