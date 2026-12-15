@@ -184,7 +184,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
     </div>
     <div class="navspacer"></div>
     <button class="btn" onclick="window.print()">印刷 / PDF保存</button>
-    <a class="btn primary" href="使い方ガイド.html">操作ガイドへ</a>
+    <a class="btn primary" href="manual.html">操作ガイドへ</a>
   </div>
 </nav>
 
@@ -199,8 +199,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       </ul>
       <div class="covermeta">
         <div>対象読者<br><b>はじめて本システムを見る方・利用部門の責任者</b></div>
-        <div>版数<br><b>Rev.2.27</b></div>
-        <div>更新日<br><b>2026年11月20日</b></div>
+        <div>版数<br><b>Rev.2.35</b></div>
+        <div>更新日<br><b>2026年12月15日</b></div>
       </div>
     </div>
     <div class="heroart">
@@ -254,7 +254,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
     <div class="blockhead">
       <div class="kicker">About this document</div>
       <h2><span class="sectionno">01</span>この資料について</h2>
-      <p class="blocklead">本資料は、「生産実績・工程計画 集計」が何のために存在し、どのような場面で役立つかを説明する概要資料です。具体的なクリック手順は、あわせて用意した<a href="使い方ガイド.html">「使い方ガイド」</a>をご覧ください。</p>
+      <p class="blocklead">本資料は、「生産実績・工程計画 集計」が何のために存在し、どのような場面で役立つかを説明する概要資料です。具体的なクリック手順は、あわせて用意した<a href="manual.html">「使い方ガイド」</a>をご覧ください。</p>
     </div>
     <div class="leadbox">
       <div>
@@ -284,7 +284,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <a href="#environment"><span>09</span>動作環境とデータの取扱い</a>
         <a href="#glossary"><span>10</span>用語集</a>
         <a href="#notes"><span>11</span>注意事項</a>
-        <a href="使い方ガイド.html"><span>12</span>操作ガイド（別冊）</a>
+        <a href="manual.html"><span>12</span>操作ガイド（別冊）</a>
       </div>
     </div>
   </div>
@@ -434,7 +434,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <div class="feature"><div class="tag">VIEW 02</div><h3>一目でわかる<br>ダッシュボード</h3><p>合計・実績・計画・未照合のKPI、月別の積上げ棒グラフ、目標・予算の累計線、構成比、上位10を表示します。</p><div class="out">主な出力：<b>画面・配布用HTML</b></div></div>
       <div class="feature"><div class="tag">VIEW 03</div><h3>生産計画<br>現状集計表</h3><p>数量表と金額表を集計値に連動して自動切替。目標・ブランド別実績・負荷率・前年実績・予算累計・達成率を確認できます。</p><div class="out">主な出力：<b>2シートExcel</b></div></div>
       <div class="feature"><div class="tag">VIEW 04</div><h3>ペットネーム群別<br>の予実管理</h3><p>10の集計区分ごとに、年度の計画数・月別生産数・小計・進捗率を表示。年度・ブランド・計画行の除外を切り替えられます。</p><div class="out">主な出力：<b>集計表・Excel</b></div></div>
-      <div class="feature"><div class="tag">SETTING</div><h3>年度の目標と<br>予算を設定</h3><p>年度ごとの出勤日・非稼働日数・年間生産目標と、ブランド別の月別予算を入力。設定はブラウザ内に保存されます。</p><div class="out">反映先：<b>ダッシュボード・現状集計表</b></div></div>
+      <div class="feature"><div class="tag">SETTING</div><h3>年度の目標と<br>予算を設定</h3><p>年度ごとの出勤日・非稼働日数・年間生産目標と、ブランド別の月別予算を入力。年度を切り替えて年度別に保存でき、前年度からのコピーも可能です。生産数・金額・ペットネーム群をまとめた1ファイル（4シート）でExcel入出力でき、黄色の入力セルだけを取り込んで計算欄は自動計算、出力時は計算結果と生産比率も記載します。</p><div class="out">反映先：<b>ダッシュボード・現状集計表</b></div></div>
       <div class="feature"><div class="tag">OUTPUT</div><h3>そのまま使える<br>配布・出力</h3><p>集計表、明細、現状集計表、ペット群集計をExcelに。ダッシュボードはCSS・グラフを内蔵した単一HTMLとして保存できます。</p><div class="out">主な出力：<b>Excel・HTML</b></div></div>
     </div>
     <div class="table-wrap">
@@ -445,7 +445,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <tr><td><strong>ダッシュボード</strong></td><td>実績と計画の推移、目標・予算に対する位置、構成比、上位品番</td><td>朝会・週次会議・月次報告の冒頭説明</td></tr>
           <tr><td><strong>現状集計表</strong></td><td>数量の負荷率、金額の予算累計・達成率、前年との比較</td><td>経営層への進捗報告、予算との差異説明</td></tr>
           <tr><td><strong>ペットネーム群</strong></td><td>製品群単位の年間計画に対する進捗、ブランド別の状況</td><td>製品群別の戦略確認、計画見直し</td></tr>
-          <tr><td><strong>設定値入力</strong></td><td>年度の生産能力・目標・予算の前提</td><td>期初の計画策定、目標変更時の更新</td></tr>
+          <tr><td><strong>設定値入力</strong></td><td>年度別の生産能力・目標・予算、ペットネーム群の登録・目標。設定全体を1ファイル4シートでExcel入出力、年度を切り替えて保存・前年度コピー</td><td>期初の計画策定、年度別の目標変更</td></tr>
         </tbody>
       </table>
     </div>
@@ -505,8 +505,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <div class="screen-copy">
           <span class="label">KEY VIEW</span>
           <h3>ペットネーム群別：製品群ごとの進捗をそろえる</h3>
-          <p>10の集計区分ごとに、年度の計画数と月別生産数、進捗率を表示します。年度・ブランドを切り替えても、同じルールで比較できます。</p>
-          <ul class="ticks"><li>集計条件とは独立して年度単位で集計</li><li>実績最終日以前の計画行を除外できる</li><li>表示中の内容をExcelに出力</li></ul>
+          <p>10の集計区分ごとに、年度の計画数と月別生産数、進捗率を表示します。年度・ブランドを切り替えても同じルールで比較でき、進捗率の分母は選択した年度の群目標です。</p>
+          <ul class="ticks"><li>集計条件とは独立して年度単位で集計</li><li>実績最終日以前の計画行を除外できる</li><li>表示中の内容をExcelに出力</li><li>配布用HTMLは全社・IWASAKI・HAKKINの3表</li></ul>
         </div>
         <figure class="shot">
           <div class="bar"><i></i><i></i><i></i><b>ペットネーム群別生産計画数予実</b></div>
@@ -518,8 +518,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <div class="screen-copy">
           <span class="label">TAB 03</span>
           <h3>設定値入力：目標と予算の前提を管理する</h3>
-          <p>年度ごとの出勤日・非稼働日数・年間生産目標、ブランド別の月別予算、ペットネーム群の目標を設定します。入力内容はダッシュボードや現状集計表に反映されます。</p>
-          <ul class="ticks"><li>黄色のセルが入力欄。計算欄は自動更新</li><li>生産数・金額・ペットネーム群の3サブタブ</li><li>設定はブラウザ内に保存され、次回も復元</li></ul>
+          <p>年度ごとの出勤日・非稼働日数・年間生産目標、ブランド別の月別予算、ペットネーム群の目標を設定します。年度を切り替えるとその年度の設定が表示され、入力は年度ごとに保存されます。入力内容はダッシュボードや現状集計表に反映されます。</p>
+          <ul class="ticks"><li>黄色のセルが入力欄。計算欄は自動更新</li><li>生産数・金額・ペットネーム群の3サブタブ</li><li>年度ごとに保存。「前年度をコピー」で複製</li><li>Excelは4シート1ファイル。黄色セルのみ取込、生産比率・計算結果付き</li></ul>
         </div>
         <figure class="shot">
           <div class="bar"><i></i><i></i><i></i><b>設定値入力 / 生産数</b></div>
@@ -650,7 +650,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
   <div class="wrap">
     <div class="leadbox" style="grid-template-columns:1fr auto;align-items:center">
       <div><div class="kicker" style="margin-bottom:8px">Next step</div><p class="leadquote" style="font-size:22px">実際の操作は「使い方ガイド」へ</p><p class="small" style="margin:8px 0 0">データ取込からレポート配布まで、画面キャプチャ付きで順を追って説明しています。</p></div>
-      <a class="btn primary" href="使い方ガイド.html" style="padding:13px 20px;font-size:14px">使い方ガイドを開く</a>
+      <a class="btn primary" href="manual.html" style="padding:13px 20px;font-size:14px">使い方ガイドを開く</a>
     </div>
   </div>
 </section>
@@ -658,8 +658,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
 
 <footer class="footer">
   <div class="wrap">
-    <div><strong>生産実績・工程計画 集計</strong><p>システム用途説明 / Rev.2.27 / 2026年11月20日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
-    <div style="text-align:right"><a class="btn" href="使い方ガイド.html">操作ガイド</a><br><a class="backtop" href="#about">▲ ページ上部へ</a></div>
+    <div><strong>生産実績・工程計画 集計</strong><p>システム用途説明 / Rev.2.35 / 2026年12月15日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
+    <div style="text-align:right"><a class="btn" href="manual.html">操作ガイド</a><br><a class="backtop" href="#about">▲ ページ上部へ</a></div>
   </div>
 </footer>
 </body>

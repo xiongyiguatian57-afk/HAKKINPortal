@@ -351,6 +351,7 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
 }
 .settingsbar input { width: 150px; text-align: right; background: #fff59d; border-color: #e0c341; }
 .settingsbar input[readonly] { background: #eef4fd; border-color: var(--line); color: var(--muted); }
+.settingsbar #setRatio { width: 250px; text-align: left; }
 .settingsbar input:focus, .settingsbar select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .settingsbar .mini { align-self: flex-end; }
 .subtabs { display: flex; gap: 4px; margin: 2px 0 14px; border-bottom: 1px solid var(--line); }
@@ -453,6 +454,9 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
 .pettoolbar label.petcheck { flex-direction: row; align-items: center; gap: 7px; padding: 8px 0 1px; font-size: 13px; color: #23324a; cursor: pointer; user-select: none; }
 .pettoolbar label.petcheck input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .pettoolbar select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid #c9d7ea; border-radius: 6px; background: #fff; min-width: 160px; }
+.petiobar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f7fbff; }
+.petiobar .petiotitle { font-size: 13px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+.petiobar .ustatus { margin-left: 2px; }
 .petnote { margin: 0; max-width: 720px; }
 .petaggwrap { max-height: 620px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 .petagg { width: 100%; min-width: 1226px; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
@@ -480,11 +484,18 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sub">受注データ（計画）×生産仕入実績（実績）×型番とペットネーム対比表</div>
   </div>
   <div class="stamp">
-    <span class="rev">Rev.2.27</span>
-    <span class="stampdate">更新: 2026-11-20 10:25</span>
+    <span class="rev">Rev.2.35</span>
+    <span class="stampdate">更新: 2026-12-15 13:49</span>
     <details class="revlog">
       <summary>更新履歴</summary>
       <ul>
+        <li><b>Rev.2.35</b>2026-12-15 配布用HTMLレポートのペットネーム群別3表を、改修前と同じ自動レイアウト（固定列幅なし）に修正。ブランド別1列の計画見出しの崩れを解消</li>
+        <li><b>Rev.2.34</b>2026-12-15 配布用HTMLレポートの「5. ペットネーム群別生産計画数予実」を、ブランド選択に関わらず全社・IWASAKI・HAKKINの3表（この順）で出力。ブランド別の表は年度生産予定台数（計画）の見出し・数値を各ブランドのみに変更</li>
+        <li><b>Rev.2.33</b>2026-12-15 設定値入力の生産数に生産比率（HAKKIN／IWASAKI＝年間目標÷合計）を追加。Excel生産数シートにもD2:E3へ数式（B2/B4・B3/B4）とパーセント書式で出力</li>
+        <li><b>Rev.2.32</b>2026-12-15 設定値入力Excelを添付フォームに合わせて変更。生産数シートは年間目標（HAKKIN／IWASAKI／合計）→出勤・非稼働・実稼働日数→月別生産目標数の構成、金額シートはブランド別予算と合計行の構成。黄色の入力セルのみを取り込み、実稼働日数・月別目標数・合計などは数式と計算結果で出力</li>
+        <li><b>Rev.2.31</b>2026-12-15 設定値入力Excelの「金額」シートの行見出しを「伊東ブランド予算（HAKKIN）」「岩崎ブランド予算（IWASAKI）」に修正し、ブランドと金額の対応を是正。旧見出しのExcelも読み込み可能</li>
+        <li><b>Rev.2.30</b>2026-12-15 設定値入力のExcel入出力を「設定値入力全体で1ファイル」に統合（生産数・金額・集計区分・ペットネームの4シート）。生産数・金額・集計区分（年間目標数）は選択中年度（FY）の値として入出力し、ペットネーム登録は全年度共通で置き換え</li>
+        <li><b>Rev.2.29</b>2026-12-15 設定値入力（生産数・金額・ペットネーム群の登録と年間目標数）を年度（FY）ごとに保存し、年度を切り替えて入力・集計できるように変更。ダッシュボードと現状集計表は表示期間の年度、ペットネーム群別集計は選択した年度の設定を使用。「前年度をコピー」を追加し、設定Excel出力は年度別ファイルに</li>
         <li><b>Rev.2.27</b>2026-11-20 受注データのブランド判定を実績と同じロジック（製造部門コード末尾0／1・ライン№・品目名末尾）に統一。営Ｃ2050による計画ブランド判定を廃止</li>
         <li><b>Rev.2.26</b>2026-11-20 配布用HTMLレポートの「生産計画 現状集計表」をtableタグで囲み、数量表・金額表がダッシュボードと同じ表組で表示されるよう修正</li>
         <li><b>Rev.2.24</b>2026-11-18 ダッシュボードの生産計画 現状集計表を「2. 集計条件」の集計値（生産数／金額）に連動して自動切替（金額時は金額表、それ以外は数量表）。Excel出力は数量・金額の2シートのまま</li>
@@ -728,7 +739,7 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
         </select>
       </label>
       <label class="petcheck"><input type="checkbox" id="petExcludePast" checked> この集計表で実績最終日以前の計画行を除外</label>
-      <p class="sethint petnote">「2. 集計条件」に関わらず、実績＋計画の生産数を年度（FY）単位で集計します（金額は集計しません）。<span id="petNote"></span>進捗率の分母は選択ブランドの年間目標（全社は合計）です。</p>
+      <p class="sethint petnote">「2. 集計条件」に関わらず、実績＋計画の生産数を年度（FY）単位で集計します（金額は集計しません）。<span id="petNote"></span>進捗率の分母は、選択した年度の設定にあるペットネーム群の年間目標（選択ブランド分、全社は合計）です。</p>
     </div>
     <div class="petaggwrap">
       <table class="petagg" id="petAggTable"></table>
@@ -744,7 +755,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
         <label for="setFy">年度（FY）
           <select id="setFy"></select>
         </label>
+        <button type="button" id="btnCopyPrevFy" class="mini" title="前年度の設定（稼働日・目標・予算・ペットネーム群の年間目標）をこの年度にコピー">前年度をコピー</button>
         <button type="button" id="btnSettingsReset" class="mini">初期値に戻す</button>
+        <button type="button" id="btnSetXlsx" class="mini" title="生産数・金額・集計区分・ペットネームを1ファイル（4シート）で出力">設定Excel出力</button>
+        <button type="button" id="btnSetImport" class="mini" title="出力したExcelと同じ形式のファイルで設定値入力全体を置き換えます">設定Excel読込</button>
+        <input type="file" id="fileSet" accept=".xlsx,.xls" hidden>
+        <span class="ustatus" id="setStatus"></span>
       </div>
     </div>
     <div class="subtabs" role="tablist" aria-label="設定項目">
@@ -763,20 +779,23 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
         <label for="setAnnualTotal">年間生産目標数量（合計）
           <input type="number" id="setAnnualTotal" readonly tabindex="-1">
         </label>
+        <label for="setRatio">生産比率（HAKKIN／IWASAKI）
+          <input type="text" id="setRatio" readonly tabindex="-1">
+        </label>
       </div>
-      <p class="sethint">黄色のセルが入力欄です。実稼働日数＝出勤日−非稼働日数、月別生産目標数＝年間生産目標数量×実稼働日数÷年間実稼働日数の合計。月別生産目標数はHAKKIN・IWASAKIそれぞれの年間目標を同じ比率で按分し、合計はその合算です。ダッシュボードの「月別 推移」で生産数を表示しているとき、選択中のブランドの目標を折れ線で重ねます（全社は合算、棒グラフはブランド別の積上げ）。</p>
+      <p class="sethint">黄色のセルが入力欄です。実稼働日数＝出勤日−非稼働日数、月別生産目標数＝年間生産目標数量×実稼働日数÷年間実稼働日数の合計。月別生産目標数はHAKKIN・IWASAKIそれぞれの年間目標を同じ比率で按分し、合計はその合算です。設定は年度（FY）ごとに保存され、年度を切り替えるとその年度の値が表示されます。ダッシュボードの「月別 推移」は、表示期間の年度の目標を折れ線で重ねます（全社は合算、棒グラフはブランド別の積上げ）。生産比率（HAKKIN／IWASAKI＝年間目標÷合計）は画面上部に表示し、Excelの生産数シートにも出力します。生産数・金額・ペットネーム群のExcel入出力は、画面上部の「設定Excel出力／設定Excel読込」から1ファイル（4シート）で行えます。Excelもこの表と同じ並びで、黄色の入力セルのみを取り込み、実稼働日数・月別生産目標数・合計は内部で再計算します。</p>
       <div class="tablewrap">
         <table class="settable" id="setTable"></table>
       </div>
     </div>
     <div class="setpane" data-setpane="amt" hidden>
-      <p class="sethint">単位：千円。黄色のセルが予算の入力欄です。全体生産予算は伊東ブランド（HAKKIN）＋岩崎ブランド（IWASAKI）の月別合計、年間金額はその合計です。</p>
+      <p class="sethint">単位：千円。黄色のセルが予算の入力欄です。全体生産予算は伊東ブランド（HAKKIN）＋岩崎ブランド（IWASAKI）の月別合計、年間金額はその合計です。予算は年度（FY）ごとに保存され、ダッシュボードと現状集計表は表示期間の年度の予算を使います。Excel入出力は画面上部の「設定Excel出力／設定Excel読込」から行え、黄色の予算セルのみを取り込み、年間合計は内部で計算します。</p>
       <div class="tablewrap">
         <table class="settable amttable" id="setTableAmt"></table>
       </div>
     </div>
     <div class="setpane" data-setpane="pet" hidden>
-      <p class="sethint">ペットネームを集計区分に登録し、区分ごとの年度生産目標を設定します。集計結果は「ダッシュボード」タブの下部「5. ペットネーム群別生産計画数予実」に表示されます。</p>
+      <p class="sethint">ペットネームを集計区分に登録し、区分ごとの年度生産目標を設定します。集計結果は「ダッシュボード」タブの下部「5. ペットネーム群別生産計画数予実」に表示されます。ペットネームの登録は全年度共通、集計区分と年間目標数は年度（FY）ごとに保存され、「5.」の集計は選択した年度の設定を使います。Excel入出力は画面上部「設定Excel出力／読込」の1ファイル（生産数・金額・集計区分・ペットネームの4シート）にまとまっています。対象年度: <b id="petSetFy"></b></p>
       <div class="petgrid">
         <div class="petcard">
           <div class="petcardhead">
@@ -1549,66 +1568,204 @@ function defaultPetNames() {
   return PET_NAMES_DEFAULT.map(([name, group]) => ({ name, group }));
 }
 
-function defaultSettings() {
+const FY_BASE = {
+  attendance: [20, 17, 22, 22, 16, 19, 21, 19, 20, 18, 18, 22],
+  nonwork: [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
+  annualHakkin: 81179,
+  annualIwasaki: 0,
+  amountHakkin: [72000, 74000, 72000, 88000, 87000, 96000, 88000, 90000, 88000, 87000, 86000, 90000],
+  amountIwasaki: [190000, 219000, 222000, 223000, 222000, 209000, 237000, 243000, 253000, 243000, 238000, 190000]
+};
+
+function toInt(v) {
+  return Math.max(0, Math.round(+v || 0));
+}
+
+function num12(v) {
+  if (!Array.isArray(v) || v.length !== 12) return null;
+  return v.map((x) => toInt(x));
+}
+
+function defaultPetTargets() {
+  const t = {};
+  for (const g of PET_GROUPS_DEFAULT) t[g.key] = { iwasaki: g.iwasaki, hakkin: g.hakkin };
+  return t;
+}
+
+function blankPetTargets(groups) {
+  const t = {};
+  for (const g of groups) t[g.key] = { iwasaki: 0, hakkin: 0 };
+  return t;
+}
+
+function defaultFyBucket() {
   return {
-    fy: 2026,
-    attendance: [20, 17, 22, 22, 16, 19, 21, 19, 20, 18, 18, 22],
-    nonwork: [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
-    annualHakkin: 81179,
-    annualIwasaki: 0,
-    amountHakkin: [72000, 74000, 72000, 88000, 87000, 96000, 88000, 90000, 88000, 87000, 86000, 90000],
-    amountIwasaki: [190000, 219000, 222000, 223000, 222000, 209000, 237000, 243000, 253000, 243000, 238000, 190000],
-    petExcludePastPlan: true,
-    petGroups: defaultPetGroups(),
-    petNames: defaultPetNames()
+    attendance: FY_BASE.attendance.slice(),
+    nonwork: FY_BASE.nonwork.slice(),
+    annualHakkin: FY_BASE.annualHakkin,
+    annualIwasaki: FY_BASE.annualIwasaki,
+    amountHakkin: FY_BASE.amountHakkin.slice(),
+    amountIwasaki: FY_BASE.amountIwasaki.slice(),
+    targets: {}
   };
+}
+
+function normalizeTargets(src, groups) {
+  const m = {};
+  for (const g of groups) {
+    const t = (src && typeof src === 'object' && src[g.key]) || {};
+    m[g.key] = { iwasaki: toInt(t.iwasaki), hakkin: toInt(t.hakkin) };
+  }
+  return m;
+}
+
+function defaultSettings() {
+  const s = {
+    fy: 2026,
+    fyData: {},
+    petGroups: PET_GROUPS_DEFAULT.map((g) => ({ key: g.key, name: g.name })),
+    petNames: defaultPetNames(),
+    petExcludePastPlan: true
+  };
+  s.fyData['2026'] = defaultFyBucket();
+  s.fyData['2026'].targets = defaultPetTargets();
+  applyFy(s, 2026);
+  return s;
+}
+
+function ensureFyBucket(s, fy) {
+  const key = String(fy);
+  if (!s.fyData[key] || typeof s.fyData[key] !== 'object') {
+    const b = defaultFyBucket();
+    b.targets = blankPetTargets(s.petGroups);
+    s.fyData[key] = b;
+  }
+  const b = s.fyData[key];
+  if (!Array.isArray(b.attendance) || b.attendance.length !== 12) b.attendance = FY_BASE.attendance.slice();
+  if (!Array.isArray(b.nonwork) || b.nonwork.length !== 12) b.nonwork = FY_BASE.nonwork.slice();
+  if (!Array.isArray(b.amountHakkin) || b.amountHakkin.length !== 12) b.amountHakkin = FY_BASE.amountHakkin.slice();
+  if (!Array.isArray(b.amountIwasaki) || b.amountIwasaki.length !== 12) b.amountIwasaki = FY_BASE.amountIwasaki.slice();
+  if (!Number.isFinite(+b.annualHakkin)) b.annualHakkin = 0;
+  if (!Number.isFinite(+b.annualIwasaki)) b.annualIwasaki = 0;
+  if (!b.targets || typeof b.targets !== 'object') b.targets = blankPetTargets(s.petGroups);
+  return b;
+}
+
+function applyFy(s, fy) {
+  const b = ensureFyBucket(s, fy);
+  s.fy = fy;
+  s.attendance = b.attendance;
+  s.nonwork = b.nonwork;
+  s.annualHakkin = b.annualHakkin;
+  s.annualIwasaki = b.annualIwasaki;
+  s.amountHakkin = b.amountHakkin;
+  s.amountIwasaki = b.amountIwasaki;
+  s.petTargets = b.targets;
+}
+
+function activateFy(fy) {
+  const n = Number.isFinite(+fy) && +fy > 0 ? Math.round(+fy) : settings.fy;
+  saveSettings();
+  applyFy(settings, n);
+  saveSettings();
+}
+
+function petTargetsOf(fy = settings.fy) {
+  const n = Math.round(+fy);
+  if (n === settings.fy) return settings.petTargets;
+  const b = settings.fyData[String(n)];
+  return b && b.targets ? b.targets : {};
+}
+
+function groupTarget(g, fy = settings.fy) {
+  const t = petTargetsOf(fy)[g.key];
+  return t || { iwasaki: 0, hakkin: 0 };
 }
 
 function loadSettings() {
   const s = defaultSettings();
+  let o;
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return s;
-    const o = JSON.parse(raw);
-    if (!o || typeof o !== 'object') return s;
-    if (Number.isFinite(+o.fy)) s.fy = Math.round(+o.fy);
-    if (Array.isArray(o.attendance) && o.attendance.length === 12) {
-      s.attendance = o.attendance.map((v) => Math.max(0, Math.round(+v || 0)));
-    }
-    if (Array.isArray(o.nonwork) && o.nonwork.length === 12) {
-      s.nonwork = o.nonwork.map((v) => Math.max(0, Math.round(+v || 0)));
-    }
-    if (Number.isFinite(+o.annualHakkin)) {
-      s.annualHakkin = Math.max(0, Math.round(+o.annualHakkin));
-    } else if (Number.isFinite(+o.annualTarget)) {
-      s.annualHakkin = Math.max(0, Math.round(+o.annualTarget));
-    }
-    if (Number.isFinite(+o.annualIwasaki)) s.annualIwasaki = Math.max(0, Math.round(+o.annualIwasaki));
-    if (Array.isArray(o.amountHakkin) && o.amountHakkin.length === 12) {
-      s.amountHakkin = o.amountHakkin.map((v) => Math.max(0, Math.round(+v || 0)));
-    }
-    if (Array.isArray(o.amountIwasaki) && o.amountIwasaki.length === 12) {
-      s.amountIwasaki = o.amountIwasaki.map((v) => Math.max(0, Math.round(+v || 0)));
-    }
-    if (typeof o.petExcludePastPlan === 'boolean') s.petExcludePastPlan = o.petExcludePastPlan;
-    if (Array.isArray(o.petGroups)) {
-      s.petGroups = o.petGroups
-        .filter((g) => g && typeof g === 'object')
-        .map((g) => ({
-          key: String(g.key == null ? '' : g.key).trim(),
-          name: String(g.name == null ? '' : g.name),
-          iwasaki: Math.max(0, Math.round(+g.iwasaki || 0)),
-          hakkin: Math.max(0, Math.round(+g.hakkin || 0))
-        }));
-    }
-    if (Array.isArray(o.petNames)) {
-      s.petNames = o.petNames
-        .filter((p) => p && typeof p === 'object' && String(p.name || '').trim())
-        .map((p) => ({ name: String(p.name), group: String(p.group == null ? '' : p.group) }));
-    }
+    o = JSON.parse(raw);
   } catch (e) {
-    /* 壊れた保存値は初期値を使う */
+    return s;
   }
+  if (!o || typeof o !== 'object') return s;
+  const fy = Number.isFinite(+o.fy) && +o.fy > 0 ? Math.round(+o.fy) : s.fy;
+
+  let legacyTargets = null;
+  if (Array.isArray(o.petGroups)) {
+    const defs = [];
+    const tg = {};
+    for (const g of o.petGroups) {
+      if (!g || typeof g !== 'object') continue;
+      const key = String(g.key == null ? '' : g.key).trim();
+      if (!key) continue;
+      defs.push({ key, name: String(g.name == null ? '' : g.name) });
+      tg[key] = { iwasaki: toInt(g.iwasaki), hakkin: toInt(g.hakkin) };
+    }
+    s.petGroups = defs;
+    legacyTargets = tg;
+  }
+  if (Array.isArray(o.petNames)) {
+    s.petNames = o.petNames
+      .filter((p) => p && typeof p === 'object' && String(p.name || '').trim())
+      .map((p) => ({ name: String(p.name), group: String(p.group == null ? '' : p.group) }));
+  }
+  if (typeof o.petExcludePastPlan === 'boolean') s.petExcludePastPlan = o.petExcludePastPlan;
+
+  const parseBucket = (src) => {
+    const b = defaultFyBucket();
+    const att = num12(src.attendance);
+    const non = num12(src.nonwork);
+    const ah = num12(src.amountHakkin);
+    const ai = num12(src.amountIwasaki);
+    if (att) b.attendance = att;
+    if (non) b.nonwork = non;
+    if (ah) b.amountHakkin = ah;
+    if (ai) b.amountIwasaki = ai;
+    if (Number.isFinite(+src.annualHakkin)) b.annualHakkin = toInt(src.annualHakkin);
+    if (Number.isFinite(+src.annualIwasaki)) b.annualIwasaki = toInt(src.annualIwasaki);
+    if (src.targets && typeof src.targets === 'object') b.targets = src.targets;
+    return b;
+  };
+
+  const fyData = {};
+  const hasFyData = !!(o.fyData && typeof o.fyData === 'object');
+  if (hasFyData) {
+    for (const k of Object.keys(o.fyData)) {
+      const n = Math.round(+k);
+      if (!Number.isFinite(n) || n <= 0 || !o.fyData[k]) continue;
+      fyData[n] = parseBucket(o.fyData[k]);
+    }
+  } else {
+    const b = defaultFyBucket();
+    const att = num12(o.attendance);
+    const non = num12(o.nonwork);
+    const ah = num12(o.amountHakkin);
+    const ai = num12(o.amountIwasaki);
+    if (att) b.attendance = att;
+    if (non) b.nonwork = non;
+    if (ah) b.amountHakkin = ah;
+    if (ai) b.amountIwasaki = ai;
+    if (Number.isFinite(+o.annualHakkin)) b.annualHakkin = toInt(o.annualHakkin);
+    else if (Number.isFinite(+o.annualTarget)) b.annualHakkin = toInt(o.annualTarget);
+    if (Number.isFinite(+o.annualIwasaki)) b.annualIwasaki = toInt(o.annualIwasaki);
+    if (legacyTargets) b.targets = legacyTargets;
+    fyData[fy] = b;
+  }
+  if (!fyData[fy]) fyData[fy] = defaultFyBucket();
+
+  for (const k of Object.keys(fyData)) {
+    const src = Object.assign({}, fyData[k].targets || {});
+    if (!hasFyData && Math.round(+k) === fy && legacyTargets) Object.assign(src, legacyTargets);
+    fyData[k].targets = normalizeTargets(src, s.petGroups);
+  }
+
+  s.fyData = fyData;
+  applyFy(s, fy);
   return s;
 }
 
@@ -1616,7 +1773,24 @@ let settings = loadSettings();
 
 function saveSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    const b = ensureFyBucket(settings, settings.fy);
+    b.attendance = settings.attendance;
+    b.nonwork = settings.nonwork;
+    b.annualHakkin = settings.annualHakkin;
+    b.annualIwasaki = settings.annualIwasaki;
+    b.amountHakkin = settings.amountHakkin;
+    b.amountIwasaki = settings.amountIwasaki;
+    b.targets = settings.petTargets;
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        fy: settings.fy,
+        fyData: settings.fyData,
+        petGroups: settings.petGroups,
+        petNames: settings.petNames,
+        petExcludePastPlan: settings.petExcludePastPlan
+      })
+    );
   } catch (e) {
     /* 保存できない環境ではそのまま動作する */
   }
@@ -1645,8 +1819,34 @@ function settingsCalc(s = settings) {
   return { months, working, total, hakkin, iwasaki, targets, annualTotal };
 }
 
-function targetMap(brand = '', s = settings) {
-  const c = settingsCalc(s);
+function settingsRatio() {
+  const h = toInt(settings.annualHakkin);
+  const i = toInt(settings.annualIwasaki);
+  const total = h + i;
+  return { hakkin: total ? h / total : 0, iwasaki: total ? i / total : 0, total };
+}
+
+function settingsRatioText() {
+  const r = settingsRatio();
+  if (!r.total) return 'HAKKIN — ／ IWASAKI —';
+  return `HAKKIN ${(r.hakkin * 100).toFixed(1)}% ／ IWASAKI ${(r.iwasaki * 100).toFixed(1)}%`;
+}
+
+function calcForFy(fy = settings.fy) {
+  const n = Math.round(+fy);
+  if (n === settings.fy) return settingsCalc();
+  const b = settings.fyData[String(n)] || defaultFyBucket();
+  return settingsCalc({
+    fy: n,
+    attendance: b.attendance || [],
+    nonwork: b.nonwork || [],
+    annualHakkin: b.annualHakkin || 0,
+    annualIwasaki: b.annualIwasaki || 0
+  });
+}
+
+function targetMap(brand = '', fy = settings.fy) {
+  const c = calcForFy(fy);
   const m = new Map();
   c.months.forEach((mo, i) => {
     const v = brand === 'HAKKIN' ? c.hakkin[i] : brand === 'IWASAKI' ? c.iwasaki[i] : c.targets[i];
@@ -1655,10 +1855,17 @@ function targetMap(brand = '', s = settings) {
   return m;
 }
 
-function amountBudgetMap(brand = '', s = settings) {
-  const c = amountCalc(s);
+function amountForFy(fy = settings.fy) {
+  const n = Math.round(+fy);
+  if (n === settings.fy) return amountCalc();
+  const b = settings.fyData[String(n)] || defaultFyBucket();
+  return amountCalc({ amountHakkin: b.amountHakkin || [], amountIwasaki: b.amountIwasaki || [] });
+}
+
+function amountBudgetMap(brand = '', fy = settings.fy) {
+  const c = amountForFy(fy);
   const m = new Map();
-  fyMonths(s.fy).forEach((mo, i) => {
+  fyMonths(Math.round(+fy)).forEach((mo, i) => {
     const v = brand === 'HAKKIN' ? c.hakkin[i] : brand === 'IWASAKI' ? c.iwasaki[i] : c.total[i];
     if (v) m.set(mo.key, v * 1000);
   });
@@ -1667,7 +1874,7 @@ function amountBudgetMap(brand = '', s = settings) {
 
 function renderSettingsInputs() {
   const fy = $('#setFy');
-  const years = new Set([settings.fy]);
+  const years = new Set([settings.fy, ...Object.keys(settings.fyData).map((k) => Math.round(+k))]);
   const nowY = new Date().getFullYear();
   for (let y = nowY - 3; y <= nowY + 3; y++) years.add(y);
   fy.innerHTML = Array.from(years)
@@ -1677,6 +1884,7 @@ function renderSettingsInputs() {
   $('#setAnnualHakkin').value = settings.annualHakkin;
   $('#setAnnualIwasaki').value = settings.annualIwasaki;
   $('#setAnnualTotal').value = settings.annualHakkin + settings.annualIwasaki;
+  $('#setRatio').value = settingsRatioText();
   renderSettingsTable();
   renderAmountTable();
   renderPetSettings();
@@ -1739,6 +1947,8 @@ function updateSettingsCalcCells() {
   if (t('target')) t('target').textContent = (c.total ? c.annualTotal : 0).toLocaleString('ja-JP');
   const tot = $('#setAnnualTotal');
   if (tot) tot.value = settings.annualHakkin + settings.annualIwasaki;
+  const ratio = $('#setRatio');
+  if (ratio) ratio.value = settingsRatioText();
 }
 
 function amountCalc(s = settings) {
@@ -1829,6 +2039,10 @@ function petFyChoices() {
   const cfy = t.getMonth() >= 3 ? t.getFullYear() : t.getFullYear() - 1;
   for (let y = cfy - 1; y <= cfy + 1; y++) ys.add(y);
   ys.add(settings.fy);
+  for (const k of Object.keys(settings.fyData)) {
+    const n = Math.round(+k);
+    if (Number.isFinite(n) && n > 0) ys.add(n);
+  }
   ys.add(petFyValue());
   return [...ys].sort((a, b) => a - b);
 }
@@ -1905,25 +2119,28 @@ function petRate(total, denom) {
 
 function renderPetSettings() {
   const gs = settings.petGroups;
+  const fyLab = $('#petSetFy');
+  if (fyLab) fyLab.textContent = `${settings.fy}年度`;
   let gHtml =
     '<thead><tr><th class="rowlab">集計区分</th><th class="rowlab">ペットネーム群名称</th><th>IWASAKI</th><th>HAKKIN</th><th class="totalcol">小計</th><th></th></tr></thead><tbody>';
   if (!gs.length) {
     gHtml += '<tr><td colspan="6">集計区分がありません。「区分を追加」で作成してください。</td></tr>';
   }
   gs.forEach((g, gi) => {
+    const t = groupTarget(g, settings.fy);
     gHtml += `<tr>
       <td><input class="gid" type="text" data-group="${gi}" data-gf="key" value="${escapeHtml(g.key)}" aria-label="集計区分"></td>
       <td class="namecell"><input class="gname" type="text" data-group="${gi}" data-gf="name" value="${escapeHtml(g.name)}" title="${escapeHtml(g.name)}" aria-label="ペットネーム群名称"></td>
-      <td><input type="number" min="0" step="1" inputmode="numeric" data-group="${gi}" data-gf="iwasaki" value="${g.iwasaki}" aria-label="年間目標数 IWASAKI"></td>
-      <td><input type="number" min="0" step="1" inputmode="numeric" data-group="${gi}" data-gf="hakkin" value="${g.hakkin}" aria-label="年間目標数 HAKKIN"></td>
-      <td class="total" data-gsub="${gi}">${fmtInt(g.iwasaki + g.hakkin)}</td>
+      <td><input type="number" min="0" step="1" inputmode="numeric" data-group="${gi}" data-gf="iwasaki" value="${t.iwasaki}" aria-label="年間目標数 IWASAKI"></td>
+      <td><input type="number" min="0" step="1" inputmode="numeric" data-group="${gi}" data-gf="hakkin" value="${t.hakkin}" aria-label="年間目標数 HAKKIN"></td>
+      <td class="total" data-gsub="${gi}">${fmtInt(t.iwasaki + t.hakkin)}</td>
       <td class="del"><button type="button" class="delrow" data-delgroup="${gi}" title="この集計区分を削除">×</button></td>
     </tr>`;
   });
   gHtml += '</tbody><tfoot><tr><th class="rowlab">合計</th><th></th>';
-  gHtml += `<td class="total">${fmtInt(gs.reduce((s, g) => s + g.iwasaki, 0))}</td>`;
-  gHtml += `<td class="total">${fmtInt(gs.reduce((s, g) => s + g.hakkin, 0))}</td>`;
-  gHtml += `<td class="total">${fmtInt(gs.reduce((s, g) => s + g.iwasaki + g.hakkin, 0))}</td><td></td></tr></tfoot>`;
+  gHtml += `<td class="total">${fmtInt(gs.reduce((s, g) => s + groupTarget(g, settings.fy).iwasaki, 0))}</td>`;
+  gHtml += `<td class="total">${fmtInt(gs.reduce((s, g) => s + groupTarget(g, settings.fy).hakkin, 0))}</td>`;
+  gHtml += `<td class="total">${fmtInt(gs.reduce((s, g) => s + groupTarget(g, settings.fy).iwasaki + groupTarget(g, settings.fy).hakkin, 0))}</td><td></td></tr></tfoot>`;
   $('#petGroupsTable').innerHTML = gHtml;
 
   let pHtml = '<thead><tr><th class="rowlab">ペットネーム</th><th>集計区分</th><th></th></tr></thead><tbody>';
@@ -1946,14 +2163,73 @@ function renderPetSettings() {
   $('#petNamesTable').innerHTML = pHtml;
 }
 
+function petAggTableHtml(brand, fyVal, data, withColgroup = true) {
+  const gs = settings.petGroups;
+  const months = data.months;
+  const byGroup = data.byGroup;
+  const monthLabels = months.map((m) => Number(m.slice(5)) + '月');
+  const planCols = brand ? 1 : 3;
+  let html = '';
+  if (withColgroup) {
+    html += '<colgroup><col style="width:54px"><col><col style="width:78px">';
+    if (!brand) html += '<col style="width:78px"><col style="width:78px">';
+    html += '<col style="width:50px">'.repeat(12) + '<col style="width:78px"><col style="width:72px"></colgroup>';
+  }
+  html +=
+    '<thead><tr><th rowspan="2">集計区分</th><th rowspan="2">ペットネーム群名称</th>' +
+    `<th colspan="${planCols}" class="mhead">年度生産予定台数（計画）</th>` +
+    '<th colspan="12" class="mhead">月別 生産数（実績／計画）</th>' +
+    '<th rowspan="2">小計</th><th rowspan="2">進捗率</th></tr><tr>' +
+    (brand ? `<th>${brand}</th>` : '<th>IWASAKI</th><th>HAKKIN</th><th>小計</th>') +
+    monthLabels.map((m) => `<th>${m}</th>`).join('') +
+    '</tr></thead><tbody>';
+  const empty = Array(12).fill(0);
+  let sumD = 0;
+  let sumE = 0;
+  const sumMonths = Array(12).fill(0);
+  let sumTotal = 0;
+  for (const g of gs) {
+    const rec = byGroup.get(g.key) || { all: empty, HAKKIN: empty, IWASAKI: empty };
+    const vals = brand ? rec[brand] : rec.all;
+    const total = vals.reduce((s, v) => s + v, 0);
+    const t = groupTarget(g, fyVal);
+    const planD = t.iwasaki;
+    const planE = t.hakkin;
+    const denom = brand === 'HAKKIN' ? planE : brand === 'IWASAKI' ? planD : planD + planE;
+    sumD += planD;
+    sumE += planE;
+    sumTotal += total;
+    vals.forEach((v, i) => {
+      sumMonths[i] += v;
+    });
+    html += `<tr><th>${escapeHtml(g.key)}</th><td class="name">${escapeHtml(g.name)}</td>`;
+    if (brand) {
+      html += `<td>${fmtInt(brand === 'HAKKIN' ? planE : planD)}</td>`;
+    } else {
+      html += `<td>${fmtInt(planD)}</td><td>${fmtInt(planE)}</td><td class="total">${fmtInt(planD + planE)}</td>`;
+    }
+    html += vals.map((v) => `<td${v ? '' : ' class="zero"'}>${v ? fmtQty(v) : '0'}</td>`).join('');
+    html += `<td class="total">${fmtQty(total)}</td><td class="rate">${petRate(total, denom)}</td></tr>`;
+  }
+  const denomAll = brand === 'HAKKIN' ? sumE : brand === 'IWASAKI' ? sumD : sumD + sumE;
+  html += '<tr class="totalrow"><th>合計</th><td class="name"></td>';
+  if (brand) {
+    html += `<td>${fmtInt(brand === 'HAKKIN' ? sumE : sumD)}</td>`;
+  } else {
+    html += `<td>${fmtInt(sumD)}</td><td>${fmtInt(sumE)}</td><td>${fmtInt(sumD + sumE)}</td>`;
+  }
+  html += sumMonths.map((v) => `<td${v ? '' : ' class="zero"'}>${v ? fmtQty(v) : '0'}</td>`).join('');
+  html += `<td>${fmtQty(sumTotal)}</td><td class="rate">${petRate(sumTotal, denomAll)}</td></tr></tbody>`;
+  return html;
+}
+
 function renderPetAgg() {
   const table = $('#petAggTable');
   if (!table) return;
   const brand = petBrandFilter();
-  const gs = settings.petGroups;
   const fyVal = petFyValue();
   syncPetFyOptions(fyVal);
-  const { months, byGroup } = petAggAll();
+  const data = petAggAll();
   const fyLab = $('#petFyLabel');
   if (fyLab) fyLab.textContent = `${fyVal}年度（${fyVal}/04〜${fyVal + 1}/03）`;
   const dt = $('#petDate');
@@ -1966,46 +2242,7 @@ function renderPetAgg() {
       ? '実績最終日以前の計画行も含めます。'
       : '実績最終日以前の計画行は除外。';
   }
-  const monthLabels = months.map((m) => Number(m.slice(5)) + '月');
-  let html =
-    '<colgroup><col style="width:54px"><col><col style="width:78px"><col style="width:78px"><col style="width:78px">' +
-    '<col style="width:50px">'.repeat(12) +
-    '<col style="width:78px"><col style="width:72px"></colgroup>' +
-    '<thead><tr><th rowspan="2">集計区分</th><th rowspan="2">ペットネーム群名称</th>' +
-    '<th colspan="3" class="mhead">年度生産予定台数（計画）</th>' +
-    '<th colspan="12" class="mhead">月別 生産数（実績／計画）</th>' +
-    '<th rowspan="2">小計</th><th rowspan="2">進捗率</th></tr><tr>' +
-    '<th>IWASAKI</th><th>HAKKIN</th><th>小計</th>' +
-    monthLabels.map((m) => `<th>${m}</th>`).join('') +
-    '</tr></thead><tbody>';
-  const empty = Array(12).fill(0);
-  let sumD = 0;
-  let sumE = 0;
-  const sumMonths = Array(12).fill(0);
-  let sumTotal = 0;
-  for (const g of gs) {
-    const rec = byGroup.get(g.key) || { all: empty, HAKKIN: empty, IWASAKI: empty };
-    const vals = brand ? rec[brand] : rec.all;
-    const total = vals.reduce((s, v) => s + v, 0);
-    const denom = brand === 'HAKKIN' ? g.hakkin : brand === 'IWASAKI' ? g.iwasaki : g.iwasaki + g.hakkin;
-    sumD += g.iwasaki;
-    sumE += g.hakkin;
-    sumTotal += total;
-    vals.forEach((v, i) => {
-      sumMonths[i] += v;
-    });
-    html += `<tr><th>${escapeHtml(g.key)}</th><td class="name">${escapeHtml(g.name)}</td>`;
-    html += `<td>${fmtInt(g.iwasaki)}</td><td>${fmtInt(g.hakkin)}</td><td class="total">${fmtInt(g.iwasaki + g.hakkin)}</td>`;
-    html += vals.map((v) => `<td${v ? '' : ' class="zero"'}>${v ? fmtQty(v) : '0'}</td>`).join('');
-    html += `<td class="total">${fmtQty(total)}</td><td class="rate">${petRate(total, denom)}</td></tr>`;
-  }
-  const denomAll = brand === 'HAKKIN' ? sumE : brand === 'IWASAKI' ? sumD : sumD + sumE;
-  html += '<tr class="totalrow"><th>合計</th><td class="name"></td>';
-  html += `<td>${fmtInt(sumD)}</td><td>${fmtInt(sumE)}</td><td>${fmtInt(sumD + sumE)}</td>`;
-  html += sumMonths.map((v) => `<td${v ? '' : ' class="zero"'}>${v ? fmtQty(v) : '0'}</td>`).join('');
-  html += `<td>${fmtQty(sumTotal)}</td><td class="rate">${petRate(sumTotal, denomAll)}</td></tr>`;
-  html += '</tbody>';
-  table.innerHTML = html;
+  table.innerHTML = petAggTableHtml(brand, fyVal, data, true);
 }
 
 let runTimer = null;
@@ -2318,12 +2555,13 @@ function snapData(cond) {
     else if (r.brand === 'IWASAKI') amt.IWASAKI[i] += a;
   }
 
-  const sc = settingsCalc();
+  const snapFy = fyOfYm(months[0]) || settings.fy;
+  const sc = calcForFy(snapFy);
   const tMap = new Map(sc.months.map((m, i) => [m.key, sc.targets[i]]));
   const targets = months.map((k) => tMap.get(k) || 0);
 
-  const ac = amountCalc();
-  const fyKeys = fyMonths(settings.fy).map((m) => m.key);
+  const ac = amountForFy(snapFy);
+  const fyKeys = fyMonths(snapFy).map((m) => m.key);
   const bHMap = new Map(fyKeys.map((k, i) => [k, ac.hakkin[i]]));
   const bIMap = new Map(fyKeys.map((k, i) => [k, ac.iwasaki[i]]));
   const budget = {
@@ -2353,7 +2591,7 @@ function snapData(cond) {
     prev,
     hasPrev: prevRows > 0,
     rowCount,
-    fy: fyOfYm(months[0]),
+    fy: snapFy,
     dateText: snapDateText(),
     from: cond.from,
     to: cond.to
@@ -2493,11 +2731,12 @@ function renderDashboard(cond, agg, un) {
     <div class="kpi">計画<b>${fmt(planT)}</b></div>
     <div class="kpi">明細<b>${agg.count.toLocaleString()}件</b></div>
     <div class="kpi">未照合<b>${un ? un.length : 0}製品</b></div>`;
+  const goalFy = fyOfYm(cond.from) || settings.fy;
   const goal =
     cond.view === 'qty'
-      ? { map: targetMap(cond.brand || ''), name: '目標', cum: '累計目標', legend: '月別目標', fmt: fmtQty }
+      ? { map: targetMap(cond.brand || '', goalFy), name: '目標', cum: '累計目標', legend: '月別目標', fmt: fmtQty }
       : cond.view === 'amt'
-      ? { map: amountBudgetMap(cond.brand || ''), name: '予算', cum: '累計予算', legend: '月別予算', fmt: fmtAmt }
+      ? { map: amountBudgetMap(cond.brand || '', goalFy), name: '予算', cum: '累計予算', legend: '月別予算', fmt: fmtAmt }
       : null;
   const targets = goal ? goal.map : null;
   const hasCum = targets !== null;
@@ -2506,7 +2745,7 @@ function renderDashboard(cond, agg, un) {
   const brandNote = cond.brand ? `（${cond.brand}）` : '';
   $('#dashNote').textContent =
     `${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')} ・ ${viewLabel}` +
-    (hasCum ? ` ・ 累計（右軸）${hasTarget ? `・${goal.cum} FY${settings.fy}${brandNote}` : ''}` : '');
+    (hasCum ? ` ・ 累計（右軸）${hasTarget ? `・${goal.cum} FY${goalFy}${brandNote}` : ''}` : '');
   $('#legendMonthly').innerHTML =
     monthlyLegendHtml(series) +
     (hasCum
@@ -2605,6 +2844,7 @@ section h2 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var
 .petagg tbody th, .petagg td.name { text-align: left; font-weight: 600; word-break: break-word; }
 .petagg tbody tr.totalrow th, .petagg tbody tr.totalrow td { background: #d8e8fc; font-weight: 700; }
 .petagg td.zero { color: #9aa8bb; }
+.petbrandtitle { margin: 14px 0 6px; font-size: 12.5px; font-weight: 700; color: #23324a; }
 .repmeta { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
 footer { margin-top: 18px; color: #7d8aa0; font-size: 11.5px; text-align: right; }
 @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } .kpis { gap: 16px; } }
@@ -2642,9 +2882,19 @@ function buildDashboardReport(cond, t = new Date()) {
   const dt = `${t.getFullYear()}/${pad2(t.getMonth() + 1)}/${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
   const eigyo = cond.eigyo ? Array.from(cond.eigyo).map((v) => v || '（空欄）').join('、') : 'すべて';
   const muki = cond.muki ? Array.from(cond.muki).map((v) => v || '（空欄）').join('、') : 'すべて';
-  const petSel = $('#petBrand');
-  const petBrandLabel = petSel && petSel.selectedOptions[0] ? petSel.selectedOptions[0].textContent.trim() : '全社（すべて）';
   const petFyVal = petFyValue();
+  const petData = petAggAll();
+  const petTables = [
+    ['全社', ''],
+    ['IWASAKI', 'IWASAKI'],
+    ['HAKKIN', 'HAKKIN']
+  ]
+    .map(
+      ([label, brandKey]) =>
+        `<p class="petbrandtitle">${label}</p><div class="petwrap"><table class="petagg">` +
+        `${petAggTableHtml(brandKey, petFyVal, petData, false)}</table></div>`
+    )
+    .join('');
   const snapRep = snapData(cond);
   const rows = [
     ['対象期間', `${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')}`],
@@ -2657,12 +2907,11 @@ function buildDashboardReport(cond, t = new Date()) {
     ['ブランド', cond.brand || '全社（すべて）'],
     ['実績最終日以前の計画行', cond.overlap ? '除外する' : '含める'],
     ['ペットネーム群の年度', `FY${petFyVal}（${petFyVal}/04〜${petFyVal + 1}/03）`],
-    ['ペットネーム群ブランド', petBrandLabel],
+    ['ペットネーム群ブランド', '全社／IWASAKI／HAKKIN（3表）'],
     ['ペットネーム群の実績最終日以前の計画行', settings.petExcludePastPlan === false ? '含める' : '除外する'],
     ['集計日', petToday()]
   ];
   const condTable = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
-  const petTable = inner('#petAggTable').replace(/<colgroup>[\s\S]*?<\/colgroup>/, '');
   const title = '生産実績・工程計画 集計';
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -2708,8 +2957,8 @@ function buildDashboardReport(cond, t = new Date()) {
     <section><h2>上位10 ペットネーム</h2>${inner('#chartTop')}</section>
     <section>
       <h2>5. ペットネーム群別生産計画数予実</h2>
-      <p class="repmeta">FY${petFyVal}（${petFyVal}/04〜${petFyVal + 1}/03）　／　集計日: ${petToday()}　／　ブランド: ${esc(petBrandLabel)}　／　「2. 集計条件」に関わらずFY単位で生産数のみ集計（${settings.petExcludePastPlan === false ? '実績最終日以前の計画行も含む' : '実績最終日以前の計画行は除外'}）</p>
-      <div class="petwrap"><table class="petagg">${petTable}</table></div>
+      <p class="repmeta">FY${petFyVal}（${petFyVal}/04〜${petFyVal + 1}/03）　／　集計日: ${petToday()}　／　ブランド: 全社・IWASAKI・HAKKIN（上から3表）　／　「2. 集計条件」に関わらずFY単位で生産数のみ集計（${settings.petExcludePastPlan === false ? '実績最終日以前の計画行も含む' : '実績最終日以前の計画行は除外'}）</p>
+      ${petTables}
     </section>
   </main>
   <footer>${esc(title)}（${esc(rev)}） ダッシュボード出力</footer>
@@ -3201,9 +3450,10 @@ function buildPetAggWorkbook() {
     const rec = byGroup.get(g.key) || { all: empty, HAKKIN: empty, IWASAKI: empty };
     const vals = brand ? rec[brand] : rec.all;
     const total = vals.reduce((s, v) => s + v, 0);
-    const denom = brand === 'HAKKIN' ? g.hakkin : brand === 'IWASAKI' ? g.iwasaki : g.iwasaki + g.hakkin;
-    sumD += g.iwasaki;
-    sumE += g.hakkin;
+    const t = groupTarget(g, fy);
+    const denom = brand === 'HAKKIN' ? t.hakkin : brand === 'IWASAKI' ? t.iwasaki : t.iwasaki + t.hakkin;
+    sumD += t.iwasaki;
+    sumE += t.hakkin;
     sumTotal += total;
     vals.forEach((v, i) => {
       sumMonths[i] += v;
@@ -3211,9 +3461,9 @@ function buildPetAggWorkbook() {
     aoa.push([
       g.key,
       g.name,
-      g.iwasaki,
-      g.hakkin,
-      g.iwasaki + g.hakkin,
+      t.iwasaki,
+      t.hakkin,
+      t.iwasaki + t.hakkin,
       ...vals,
       total,
       denom > 0 ? total / denom : ''
@@ -3281,6 +3531,539 @@ async function downloadPetAggXlsx() {
     logLine(`ペットネーム群別集計をエクセル出力: ${fy}年度 ${brandLabel} ${count}区分 合計${fmtQty(total)}`);
   } catch (e) {
     logLine('ペットネーム群別集計のExcel出力: ' + (e && e.message ? e.message : e));
+  }
+}
+
+function setSettingsStatus(msg, cls = '') {
+  const el = $('#setStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'ustatus' + (cls ? ' ' + cls : '');
+}
+
+function copyPrevFySettings() {
+  const fromFy = settings.fy - 1;
+  const b = settings.fyData[String(fromFy)];
+  if (!b) {
+    setSettingsStatus(`前年度（FY${fromFy}）の設定がありません`, 'warn');
+    return;
+  }
+  const ok = window.confirm(
+    `FY${fromFy}の設定（出勤日・非稼働日数・年間目標数量・月別予算・ペットネーム群の年間目標数）を` +
+      `FY${settings.fy}にコピーします。現在のFY${settings.fy}の入力値は上書きされます。よろしいですか？`
+  );
+  if (!ok) return;
+  settings.attendance = (num12(b.attendance) || FY_BASE.attendance.slice()).slice();
+  settings.nonwork = (num12(b.nonwork) || FY_BASE.nonwork.slice()).slice();
+  settings.annualHakkin = toInt(b.annualHakkin);
+  settings.annualIwasaki = toInt(b.annualIwasaki);
+  settings.amountHakkin = (num12(b.amountHakkin) || FY_BASE.amountHakkin.slice()).slice();
+  settings.amountIwasaki = (num12(b.amountIwasaki) || FY_BASE.amountIwasaki.slice()).slice();
+  const tg = {};
+  for (const g of settings.petGroups) {
+    const t = b.targets && b.targets[g.key];
+    tg[g.key] = { iwasaki: toInt(t && t.iwasaki), hakkin: toInt(t && t.hakkin) };
+  }
+  settings.petTargets = tg;
+  saveSettings();
+  bumpPetVer();
+  renderSettingsInputs();
+  scheduleRun();
+  setSettingsStatus(`FY${fromFy}の設定をFY${settings.fy}にコピーしました`, 'ok');
+  logLine(`設定値を前年度からコピー: FY${fromFy} → FY${settings.fy}`);
+}
+
+function buildSettingsWorkbook() {
+  const fy = settings.fy;
+  const b = ensureFyBucket(settings, fy);
+  const months = ['4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '1月', '2月', '3月'];
+  const meta = `年度: ${fy}年度（${fy}/04〜${fy + 1}/03）`;
+  const sum = (a) => a.reduce((s, v) => s + toInt(v), 0);
+  const att = b.attendance.map((v) => toInt(v));
+  const nw = b.nonwork.map((v) => toInt(v));
+  const annualH = toInt(b.annualHakkin);
+  const annualI = toInt(b.annualIwasaki);
+  const annualSum = annualH + annualI;
+  const ratioH = annualSum ? annualH / annualSum : 0;
+  const ratioI = annualSum ? annualI / annualSum : 0;
+  const c = settingsCalc({ fy, attendance: att, nonwork: nw, annualHakkin: annualH, annualIwasaki: annualI });
+  const qtyAoa = [
+    [meta],
+    ['年間生産目標数量（HAKKIN）', annualH, '', '生産比率', ratioH],
+    ['年間生産目標数量（IWASAKI）', annualI, '', '', ratioI],
+    ['年間生産目標数量（合計）', annualSum],
+    ['項目', ...months, '年間目標'],
+    ['出勤日数', ...att, sum(att)],
+    ['非稼働日数', ...nw, sum(nw)],
+    ['実稼働日数', ...c.working, c.total],
+    ['月別生産目標数（HAKKIN）', ...c.hakkin, annualH],
+    ['月別生産目標数（IWASAKI）', ...c.iwasaki, annualI],
+    ['月別生産目標数（合計）', ...c.targets, annualH + annualI]
+  ];
+  const amtI = b.amountIwasaki.map((v) => toInt(v));
+  const amtH = b.amountHakkin.map((v) => toInt(v));
+  const amtAoa = [
+    [meta],
+    ['項目', ...months, '年間合計'],
+    ['伊東ブランド予算（HAKKIN）', ...amtH, sum(amtH)],
+    ['岩崎ブランド予算（IWASAKI）', ...amtI, sum(amtI)],
+    ['合計', ...months.map((_, i) => amtI[i] + amtH[i]), sum(amtI) + sum(amtH)]
+  ];
+  const gs = settings.petGroups;
+  const sumD = gs.reduce((s, g) => s + groupTarget(g, fy).iwasaki, 0);
+  const sumE = gs.reduce((s, g) => s + groupTarget(g, fy).hakkin, 0);
+  const gAoa = [
+    [meta],
+    ['集計区分', 'ペットネーム群名称', 'IWASAKI', 'HAKKIN', '小計']
+  ];
+  for (const g of gs) {
+    const t = groupTarget(g, fy);
+    gAoa.push([g.key, g.name, t.iwasaki, t.hakkin, t.iwasaki + t.hakkin]);
+  }
+  gAoa.push(['合計', '', sumD, sumE, sumD + sumE]);
+  const nAoa = [['ペットネーム', '集計区分']];
+  for (const p of settings.petNames) nAoa.push([p.name, p.group]);
+
+  const qws = XLSX.utils.aoa_to_sheet(qtyAoa);
+  qws['!cols'] = [{ wch: 31.6 }, ...Array(12).fill({ wch: 7.4 }), { wch: 12.9 }];
+  qws['!rows'] = [{ hpt: 20 }, {}, {}, {}, { hpt: 22 }];
+  qws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 13 } }, { s: { r: 1, c: 3 }, e: { r: 2, c: 3 } }];
+  const qf = (ref, f) => {
+    const cell = qws[ref];
+    if (cell) {
+      cell.t = 'n';
+      cell.f = f;
+    }
+  };
+  qf('B4', 'SUM(B2:B3)');
+  qf('E2', 'IF(B$4=0,0,B2/B$4)');
+  qf('E3', 'IF(B$4=0,0,B3/B$4)');
+  if (qws.E2) qws.E2.z = '0.0%';
+  if (qws.E3) qws.E3.z = '0.0%';
+  qf('N6', 'SUM(B6:M6)');
+  qf('N7', 'SUM(B7:M7)');
+  qf('N8', 'SUM(B8:M8)');
+  for (let i = 1; i <= 12; i++) {
+    const col = XLSX.utils.encode_col(i);
+    qf(col + '8', `${col}6-${col}7`);
+    qf(col + '9', `$B$2*(${col}$8/$N$8)`);
+    qf(col + '10', `$B$3*(${col}$8/$N$8)`);
+    qf(col + '11', `SUM(${col}9:${col}10)`);
+  }
+  qf('N9', '$B$2');
+  qf('N10', '$B$3');
+  qf('N11', 'SUM(N9:N10)');
+  for (let r = 1; r <= 3; r++) {
+    const cell = qws[XLSX.utils.encode_cell({ r, c: 1 })];
+    if (cell && typeof cell.v === 'number') cell.z = '#,##0';
+  }
+  for (let r = 5; r <= 7; r++) {
+    for (let ci = 1; ci <= 13; ci++) {
+      const cell = qws[XLSX.utils.encode_cell({ r, c: ci })];
+      if (cell && typeof cell.v === 'number') cell.z = '#,##0';
+    }
+  }
+  for (let r = 8; r <= 10; r++) {
+    for (let ci = 1; ci <= 12; ci++) {
+      const cell = qws[XLSX.utils.encode_cell({ r, c: ci })];
+      if (cell && typeof cell.v === 'number') cell.z = '#,##0.0';
+    }
+    const totalCell = qws[XLSX.utils.encode_cell({ r, c: 13 })];
+    if (totalCell && typeof totalCell.v === 'number') totalCell.z = '#,##0';
+  }
+  const aws = XLSX.utils.aoa_to_sheet(amtAoa);
+  aws['!cols'] = [{ wch: 28.9 }, ...Array(12).fill({ wch: 10.9 }), { wch: 13.9 }];
+  aws['!rows'] = [{ hpt: 20 }, { hpt: 22 }];
+  aws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 13 } }];
+  const af = (ref, f) => {
+    const cell = aws[ref];
+    if (cell) {
+      cell.t = 'n';
+      cell.f = f;
+    }
+  };
+  af('N3', 'SUM(B3:M3)');
+  af('N4', 'SUM(B4:M4)');
+  for (let i = 1; i <= 12; i++) {
+    const col = XLSX.utils.encode_col(i);
+    af(col + '5', `SUM(${col}3:${col}4)`);
+  }
+  af('N5', 'SUM(N3:N4)');
+  for (let r = 2; r < amtAoa.length; r++) {
+    for (let ci = 1; ci <= 13; ci++) {
+      const cell = aws[XLSX.utils.encode_cell({ r, c: ci })];
+      if (cell && typeof cell.v === 'number') cell.z = '#,##0';
+    }
+  }
+  const gws = XLSX.utils.aoa_to_sheet(gAoa);
+  gws['!cols'] = [{ wch: 10.9 }, { wch: 36.9 }, { wch: 13.9 }, { wch: 13.9 }, { wch: 13.9 }];
+  gws['!rows'] = [{ hpt: 20 }, { hpt: 22 }];
+  gws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+  for (let r = 2; r < gAoa.length; r++) {
+    for (let c = 2; c <= 4; c++) {
+      const cell = gws[XLSX.utils.encode_cell({ r, c })];
+      if (cell && typeof cell.v === 'number') cell.z = '#,##0';
+    }
+  }
+  const nws = XLSX.utils.aoa_to_sheet(nAoa);
+  nws['!cols'] = [{ wch: 40.9 }, { wch: 12.9 }];
+  nws['!rows'] = [{ hpt: 20 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, qws, '生産数');
+  XLSX.utils.book_append_sheet(wb, aws, '金額');
+  XLSX.utils.book_append_sheet(wb, gws, '集計区分');
+  XLSX.utils.book_append_sheet(wb, nws, 'ペットネーム');
+  return { wb, fy, groupCount: gs.length, nameCount: settings.petNames.length };
+}
+
+async function styleSettingsWorkbook(buf) {
+  if (typeof CompressionStream === 'undefined' || typeof DecompressionStream === 'undefined') return null;
+  const entries = zipRead(buf);
+  for (const e of entries) {
+    if (e.method === 8) e.data = await inflateRaw(e.data);
+    else if (e.method !== 0) return null;
+  }
+  const dec = new TextDecoder();
+  const enc = new TextEncoder();
+  const find = (name) => entries.find((e) => e.name === name);
+  const stylesEntry = find('xl/styles.xml');
+  if (!stylesEntry) return null;
+  let styles = dec.decode(stylesEntry.data);
+  const fontsM = styles.match(/<fonts count="(\d+)">/);
+  const fillsM = styles.match(/<fills count="(\d+)">/);
+  const xfsM = styles.match(/<cellXfs count="(\d+)">/);
+  if (!fontsM || !fillsM || !xfsM) return null;
+  const fontsCount = +fontsM[1];
+  const fillsCount = +fillsM[1];
+  const xfsCount = +xfsM[1];
+  const boldFontId = fontsCount;
+  const blueFillId = fillsCount;
+  const yellowFillId = fillsCount + 1;
+  const hdrXf = xfsCount;
+  const yellowXf = xfsCount + 1;
+  styles = styles
+    .replace('<sz val="12"/>', '<sz val="11"/>')
+    .replace('<name val="Calibri"/><family val="2"/><scheme val="minor"/>', '<name val="游ゴシック"/><family val="2"/>')
+    .replace('</fonts>', '<font><b/><sz val="11"/><color theme="1"/><name val="游ゴシック"/><family val="2"/></font></fonts>')
+    .replace(
+      '</fills>',
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF44B3E1"/><bgColor indexed="64"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>' +
+        '</fills>'
+    )
+    .replace(
+      '</cellXfs>',
+      `<xf numFmtId="0" fontId="${boldFontId}" fillId="${blueFillId}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">` +
+        '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+        `<xf numFmtId="3" fontId="0" fillId="${yellowFillId}" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1" applyAlignment="1">` +
+        '<alignment vertical="center"/></xf></cellXfs>'
+    )
+    .replace(`<fonts count="${fontsCount}">`, `<fonts count="${fontsCount + 1}">`)
+    .replace(`<fills count="${fillsCount}">`, `<fills count="${fillsCount + 2}">`)
+    .replace(`<cellXfs count="${xfsCount}">`, `<cellXfs count="${xfsCount + 2}">`);
+  stylesEntry.data = enc.encode(styles);
+
+  const setStyle = (xml, ref, idx) => {
+    const re = new RegExp(`<c r="${ref}"([^>]*?)(/?)>`);
+    return xml.replace(re, (m, attrs, close) => {
+      const clean = attrs.replace(/\s+s="\d+"/g, '');
+      return `<c r="${ref}"${clean} s="${idx}"${close}>`;
+    });
+  };
+  const colRange = (from, to) => {
+    const out = [];
+    for (let i = from; i <= to; i++) out.push(XLSX.utils.encode_col(i));
+    return out;
+  };
+  const specs = [
+    {
+      path: 'xl/worksheets/sheet1.xml',
+      headerRows: [5],
+      freeze: 'A6',
+      yellow: ['B2', 'B3', ...colRange(1, 12).map((c) => c + '6'), ...colRange(1, 12).map((c) => c + '7')]
+    },
+    {
+      path: 'xl/worksheets/sheet2.xml',
+      headerRows: [2],
+      freeze: 'A3',
+      yellow: [...colRange(1, 12).map((c) => c + '3'), ...colRange(1, 12).map((c) => c + '4')]
+    },
+    { path: 'xl/worksheets/sheet3.xml', headerRows: [2], freeze: 'A3' },
+    { path: 'xl/worksheets/sheet4.xml', headerRows: [1], freeze: 'A2' }
+  ];
+  for (const sp of specs) {
+    const entry = find(sp.path);
+    if (!entry) continue;
+    let sheet = dec.decode(entry.data);
+    sheet = sheet
+      .replace('<sheetView workbookViewId="0"/>', `<sheetView workbookViewId="0">${paneXml(sp.freeze)}</sheetView>`)
+      .replace(/(<sheetViews>[\s\S]*?<\/sheetViews>)/, '$1<sheetFormatPr defaultRowHeight="18.75"/>');
+    for (const hr of sp.headerRows) {
+      const refs = [...sheet.matchAll(new RegExp(`<c r="([A-Z]+)${hr}"`, 'g'))].map((m) => m[1] + hr);
+      for (const ref of refs) sheet = setStyle(sheet, ref, hdrXf);
+    }
+    for (const ref of sp.yellow || []) sheet = setStyle(sheet, ref, yellowXf);
+    entry.data = enc.encode(sheet);
+  }
+  const wbEntry = find('xl/workbook.xml');
+  if (wbEntry) {
+    let wbXml = dec.decode(wbEntry.data);
+    if (/<calcPr[^>]*\/>/.test(wbXml)) {
+      wbXml = wbXml.replace(/<calcPr[^>]*\/>/, '<calcPr calcId="191029" fullCalcOnLoad="1"/>');
+    }
+    wbEntry.data = enc.encode(wbXml);
+  }
+  return zipPack(entries);
+}
+
+async function downloadSettingsXlsx() {
+  if (typeof XLSX === 'undefined') {
+    setSettingsStatus('Excel出力ライブラリが読み込まれていません', 'warn');
+    logLine('設定値入力のExcel出力: Excel出力ライブラリが読み込まれていません');
+    return;
+  }
+  try {
+    const { wb, fy, groupCount, nameCount } = buildSettingsWorkbook();
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array', bookSST: true, compression: true });
+    const styled = await styleSettingsWorkbook(buf);
+    const blob = styled || new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const st = stampText();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `設定値入力_${fy}年度_${st}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setSettingsStatus(`Excel出力しました（FY${fy}・生産数／金額／集計区分 ${groupCount}件／ペットネーム ${nameCount}件）`, 'ok');
+    logLine(`設定値入力をエクセル出力: FY${fy} 集計区分 ${groupCount}件／ペットネーム ${nameCount}件`);
+  } catch (e) {
+    setSettingsStatus('Excel出力に失敗しました: ' + (e && e.message ? e.message : e), 'warn');
+    logLine('設定値入力のExcel出力: ' + (e && e.message ? e.message : e));
+  }
+}
+
+function findPetSetHeader(aoa, labels) {
+  for (let r = 0; r < Math.min(aoa.length, 15); r++) {
+    const row = aoa[r] || [];
+    const cells = row.map((c) => noSpace(c));
+    if (labels.every((lb) => cells.includes(lb))) return { row: r, cells };
+  }
+  return null;
+}
+
+function parsePetGroupsAoa(aoa) {
+  const h = findPetSetHeader(aoa, ['集計区分', 'ペットネーム群名称']);
+  if (!h) return null;
+  const keyC = h.cells.indexOf('集計区分');
+  const nameC = h.cells.indexOf('ペットネーム群名称');
+  const iC = h.cells.indexOf('IWASAKI') >= 0 ? h.cells.indexOf('IWASAKI') : nameC + 1;
+  const hC = h.cells.indexOf('HAKKIN') >= 0 ? h.cells.indexOf('HAKKIN') : nameC + 2;
+  const out = [];
+  const seen = new Set();
+  let dup = 0;
+  for (let r = h.row + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const key = norm(row[keyC]);
+    if (!key || noSpace(key) === '合計') continue;
+    if (seen.has(key)) { dup++; continue; }
+    seen.add(key);
+    out.push({
+      key,
+      name: norm(row[nameC]),
+      iwasaki: Math.max(0, Math.round(num(row[iC]))),
+      hakkin: Math.max(0, Math.round(num(row[hC])))
+    });
+  }
+  return { rows: out, dup };
+}
+
+function parsePetNamesAoa(aoa) {
+  const h = findPetSetHeader(aoa, ['ペットネーム', '集計区分']);
+  if (!h) return null;
+  const nameC = h.cells.indexOf('ペットネーム');
+  const groupC = h.cells.indexOf('集計区分');
+  const out = [];
+  const seen = new Set();
+  let dup = 0;
+  for (let r = h.row + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const name = norm(row[nameC]);
+    if (!name) continue;
+    const k = normKey(name);
+    if (seen.has(k)) { dup++; continue; }
+    seen.add(k);
+    out.push({ name, group: norm(row[groupC]) });
+  }
+  return { rows: out, dup };
+}
+
+function findSetHeader(aoa, firstLabel) {
+  const target = noSpace(firstLabel);
+  for (let r = 0; r < Math.min(aoa.length, 20); r++) {
+    const row = aoa[r] || [];
+    const cells = row.map((c) => noSpace(c));
+    if (cells.includes(target)) return { row: r, cells };
+  }
+  return null;
+}
+
+function readSetMonths(row, monthCol) {
+  const out = [];
+  for (let i = 0; i < 12; i++) {
+    const v = row[monthCol + i];
+    out.push(norm(v) === '' ? 0 : Math.max(0, Math.round(num(v))));
+  }
+  return out;
+}
+
+function setAnnualFromRow(row, monthCol, annualCol) {
+  if (annualCol >= 0 && norm(row[annualCol]) !== '') return Math.max(0, Math.round(num(row[annualCol])));
+  return readSetMonths(row, monthCol).reduce((s, v) => s + v, 0);
+}
+
+function parseProductionAoa(aoa) {
+  const h = findSetHeader(aoa, '4月');
+  if (!h) return null;
+  const monthCol = h.cells.indexOf('4月');
+  const annualCol = h.cells.indexOf('年間目標');
+  let attendance = null;
+  let nonwork = null;
+  let annualIwasaki = null;
+  let annualHakkin = null;
+  for (let r = 0; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const lb = noSpace(row[0]);
+    if (lb === '出勤日数') attendance = readSetMonths(row, monthCol);
+    else if (lb === '非稼働日数') nonwork = readSetMonths(row, monthCol);
+    else if (lb.includes('年間生産目標数量')) {
+      const v = row[monthCol];
+      if (norm(v) === '') continue;
+      if (lb.includes('HAKKIN') || lb.includes('ハッキン')) annualHakkin = Math.max(0, Math.round(num(v)));
+      else if (lb.includes('IWASAKI') || lb.includes('岩崎')) annualIwasaki = Math.max(0, Math.round(num(v)));
+    } else if (lb.includes('生産目標') && lb.includes('伊東')) {
+      annualIwasaki = setAnnualFromRow(row, monthCol, annualCol);
+    } else if (lb.includes('生産目標') && (lb.includes('ハッキン') || lb.includes('HAKKIN'))) {
+      annualHakkin = setAnnualFromRow(row, monthCol, annualCol);
+    }
+  }
+  if (!attendance && !nonwork && annualIwasaki == null && annualHakkin == null) return null;
+  return { attendance, nonwork, annualIwasaki, annualHakkin };
+}
+
+function parseAmountAoa(aoa) {
+  const h = findSetHeader(aoa, '4月');
+  if (!h) return null;
+  const monthCol = h.cells.indexOf('4月');
+  let amountIwasaki = null;
+  let amountHakkin = null;
+  for (let r = h.row + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const lb = noSpace(row[0]);
+    if (lb === '伊東電機') amountIwasaki = readSetMonths(row, monthCol);
+    else if (lb === 'ハッキン' || lb === 'HAKKIN') amountHakkin = readSetMonths(row, monthCol);
+    else if (lb.includes('ブランド予算')) {
+      if (lb.includes('HAKKIN') || lb.includes('伊東')) amountHakkin = readSetMonths(row, monthCol);
+      else if (lb.includes('IWASAKI') || lb.includes('岩崎')) amountIwasaki = readSetMonths(row, monthCol);
+    }
+  }
+  if (!amountIwasaki && !amountHakkin) return null;
+  return { amountIwasaki, amountHakkin };
+}
+
+async function importSettingsFile(file) {
+  if (typeof XLSX === 'undefined') {
+    setSettingsStatus('Excel読込ライブラリが読み込まれていません', 'warn');
+    logLine('設定値入力のExcel読込: Excel読込ライブラリが読み込まれていません');
+    return;
+  }
+  setSettingsStatus('読込中…');
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellText: true, cellDates: false });
+    let qty = null;
+    let amt = null;
+    let gparsed = null;
+    let nparsed = null;
+    for (const sn of wb.SheetNames) {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: '', blankrows: false });
+      if (!qty) qty = parseProductionAoa(aoa);
+      if (!amt) amt = parseAmountAoa(aoa);
+      if (!gparsed) gparsed = parsePetGroupsAoa(aoa);
+      if (!nparsed) nparsed = parsePetNamesAoa(aoa);
+    }
+    if (!qty && !amt && !gparsed && !nparsed) {
+      throw new Error('設定値入力の表（生産数・金額・集計区分・ペットネーム）が見つかりません');
+    }
+    if (gparsed && !gparsed.rows.length) throw new Error('集計区分が1件も読み取れませんでした');
+    const fy = settings.fy;
+    const defs = gparsed ? gparsed.rows.map((g) => ({ key: g.key, name: g.name })) : settings.petGroups;
+    const keys = new Set(defs.map((g) => g.key));
+    const names = nparsed
+      ? nparsed.rows
+      : settings.petNames.map((p) => ({ name: p.name, group: p.group }));
+    let missing = 0;
+    for (const p of names) {
+      if (p.group && !keys.has(p.group)) {
+        p.group = '';
+        missing++;
+      }
+    }
+    const parts = [];
+    if (qty || amt) parts.push(`FY${fy}の生産数・金額`);
+    if (gparsed) parts.push(`集計区分と年間目標数（${defs.length}件）`);
+    if (nparsed) parts.push(`ペットネーム登録（${names.length}件）`);
+    const ok = window.confirm(
+      `Excelの内容で ${parts.join('、')} を置き換えます。\n` +
+        '集計区分とペットネームの登録は全年度共通、生産数・金額・年間目標数は選択中の年度の値として取り込みます。よろしいですか？'
+    );
+    if (!ok) {
+      setSettingsStatus('読込をキャンセルしました');
+      return;
+    }
+    if (gparsed) {
+      const targets = {};
+      for (const g of gparsed.rows) targets[g.key] = { iwasaki: g.iwasaki, hakkin: g.hakkin };
+      settings.petGroups = defs;
+      settings.petTargets = targets;
+      for (const k of Object.keys(settings.fyData)) {
+        const bk = settings.fyData[k];
+        if (!bk || !bk.targets) continue;
+        if (Math.round(+k) === fy) bk.targets = targets;
+        else bk.targets = normalizeTargets(bk.targets, defs);
+      }
+    }
+    if (gparsed || nparsed) settings.petNames = names;
+    const b = ensureFyBucket(settings, fy);
+    if (qty) {
+      if (qty.attendance) b.attendance = qty.attendance.slice();
+      if (qty.nonwork) b.nonwork = qty.nonwork.slice();
+      if (qty.annualIwasaki != null) b.annualIwasaki = qty.annualIwasaki;
+      if (qty.annualHakkin != null) b.annualHakkin = qty.annualHakkin;
+    }
+    if (amt) {
+      if (amt.amountIwasaki) b.amountIwasaki = amt.amountIwasaki.slice();
+      if (amt.amountHakkin) b.amountHakkin = amt.amountHakkin.slice();
+    }
+    applyFy(settings, fy);
+    saveSettings();
+    bumpPetVer();
+    renderSettingsInputs();
+    renderPetSettings();
+    renderPetAgg();
+    scheduleRun();
+    const notes = [];
+    if (gparsed && gparsed.dup) notes.push(`集計区分の重複 ${gparsed.dup}件をスキップ`);
+    if (nparsed && nparsed.dup) notes.push(`ペットネームの重複 ${nparsed.dup}件をスキップ`);
+    if (missing) notes.push(`未登録の集計区分 ${missing}件を未設定に変更`);
+    const bits = [];
+    if (qty) bits.push('生産数');
+    if (amt) bits.push('金額');
+    if (gparsed) bits.push(`集計区分 ${defs.length}件`);
+    if (nparsed) bits.push(`ペットネーム ${names.length}件`);
+    setSettingsStatus(`Excel読込でFY${fy}の設定を更新しました（${bits.join('／')}）`, 'ok');
+    logLine(`設定値入力をExcel読込: FY${fy} ${bits.join('／')}${notes.length ? `（${notes.join('、')}）` : ''}`);
+  } catch (e) {
+    setSettingsStatus('Excel読込に失敗しました: ' + (e && e.message ? e.message : e), 'warn');
+    logLine('設定値入力のExcel読込: ' + (e && e.message ? e.message : e));
   }
 }
 
@@ -3699,12 +4482,24 @@ function wire() {
   if (hashTab) setTab(hashTab);
   renderSettingsInputs();
   $('#setFy').addEventListener('change', () => {
-    settings.fy = Math.round(+$('#setFy').value) || settings.fy;
-    saveSettings();
+    const next = Math.round(+$('#setFy').value);
+    if (!Number.isFinite(next) || next <= 0) {
+      $('#setFy').value = String(settings.fy);
+      return;
+    }
+    if (next === settings.fy) return;
+    activateFy(next);
+    $('#setAnnualHakkin').value = settings.annualHakkin;
+    $('#setAnnualIwasaki').value = settings.annualIwasaki;
+    $('#setAnnualTotal').value = settings.annualHakkin + settings.annualIwasaki;
     renderSettingsTable();
     renderAmountTable();
+    updateSettingsCalcCells();
+    renderPetSettings();
     renderPetAgg();
     scheduleRun();
+    setSettingsStatus(`FY${next}の設定を表示しています`, 'ok');
+    logLine(`設定値の年度を切り替え: FY${next}`);
   });
   for (const [id, key] of [['#setAnnualHakkin', 'annualHakkin'], ['#setAnnualIwasaki', 'annualIwasaki']]) {
     $(id).addEventListener('input', () => {
@@ -3740,12 +4535,17 @@ function wire() {
     inp.value = fmtInt(settings[key][+inp.dataset.idx]);
   });
   $('#btnSettingsReset').addEventListener('click', () => {
+    const ok = window.confirm('すべての年度の設定（生産数・金額・ペットネーム群）を初期値に戻します。よろしいですか？');
+    if (!ok) return;
     settings = defaultSettings();
     saveSettings();
     bumpPetVer();
     renderSettingsInputs();
     scheduleRun();
+    setSettingsStatus('すべての設定を初期値に戻しました', 'ok');
   });
+  const btnCopyPrevFy = $('#btnCopyPrevFy');
+  if (btnCopyPrevFy) btnCopyPrevFy.addEventListener('click', copyPrevFySettings);
   const btnDashReport = $('#btnDashReport');
   if (btnDashReport) btnDashReport.addEventListener('click', downloadDashboardReport);
   const btnSnapXlsx = $('#btnSnapXlsx');
@@ -3763,7 +4563,9 @@ function wire() {
       if (inp) inp.focus();
     });
     $('#btnAddGroup').addEventListener('click', () => {
-      settings.petGroups.push({ key: nextPetKey(settings.petGroups), name: '新規製品群', iwasaki: 0, hakkin: 0 });
+      const key = nextPetKey(settings.petGroups);
+      settings.petGroups.push({ key, name: '新規製品群' });
+      settings.petTargets[key] = { iwasaki: 0, hakkin: 0 };
       saveSettings();
       bumpPetVer();
       renderPetSettings();
@@ -3796,9 +4598,10 @@ function wire() {
       if (gf !== 'iwasaki' && gf !== 'hakkin') return;
       const g = settings.petGroups[+el.dataset.group];
       if (!g) return;
-      g[gf] = Math.max(0, Math.round(+el.value || 0));
+      const gt = settings.petTargets[g.key] || (settings.petTargets[g.key] = { iwasaki: 0, hakkin: 0 });
+      gt[gf] = Math.max(0, Math.round(+el.value || 0));
       const sub = $(`[data-gsub="${el.dataset.group}"]`);
-      if (sub) sub.textContent = fmtInt(g.iwasaki + g.hakkin);
+      if (sub) sub.textContent = fmtInt(gt.iwasaki + gt.hakkin);
       saveSettings();
       renderPetAgg();
     });
@@ -3821,10 +4624,23 @@ function wire() {
         logLine('集計区分は空欄または重複にできません');
         return;
       }
+      const oldKey = g.key;
       settings.petNames.forEach((p) => {
-        if (p.group === g.key) p.group = next;
+        if (p.group === oldKey) p.group = next;
       });
       g.key = next;
+      if (settings.petTargets[oldKey]) {
+        settings.petTargets[next] = settings.petTargets[oldKey];
+        delete settings.petTargets[oldKey];
+      }
+      for (const k of Object.keys(settings.fyData)) {
+        const b = settings.fyData[k];
+        if (!b || !b.targets || b.targets === settings.petTargets) continue;
+        if (b.targets[oldKey]) {
+          b.targets[next] = b.targets[oldKey];
+          delete b.targets[oldKey];
+        }
+      }
       saveSettings();
       bumpPetVer();
       renderPetSettings();
@@ -3835,6 +4651,11 @@ function wire() {
       if (!btn) return;
       const [removed] = settings.petGroups.splice(+btn.dataset.delgroup, 1);
       if (!removed) return;
+      delete settings.petTargets[removed.key];
+      for (const k of Object.keys(settings.fyData)) {
+        const b = settings.fyData[k];
+        if (b && b.targets && b.targets !== settings.petTargets) delete b.targets[removed.key];
+      }
       const fallback = settings.petGroups[0] ? settings.petGroups[0].key : '';
       settings.petNames.forEach((p) => {
         if (p.group === removed.key) p.group = fallback;
@@ -3853,6 +4674,18 @@ function wire() {
     });
     const btnPetXlsx = $('#btnPetXlsx');
     if (btnPetXlsx) btnPetXlsx.addEventListener('click', downloadPetAggXlsx);
+  }
+  const btnSetXlsx = $('#btnSetXlsx');
+  if (btnSetXlsx) btnSetXlsx.addEventListener('click', downloadSettingsXlsx);
+  const btnSetImport = $('#btnSetImport');
+  const fileSet = $('#fileSet');
+  if (btnSetImport && fileSet) {
+    btnSetImport.addEventListener('click', () => fileSet.click());
+    fileSet.addEventListener('change', () => {
+      const f = fileSet.files && fileSet.files[0];
+      fileSet.value = '';
+      if (f) void importSettingsFile(f);
+    });
   }
   bindFile('#filePlan', '#statusPlan', loadPlan);
   bindFile('#fileAct', '#statusAct', loadAct);

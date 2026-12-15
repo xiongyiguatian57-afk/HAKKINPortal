@@ -257,7 +257,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
     </div>
     <div class="navspacer"></div>
     <button class="btn" onclick="window.print()">印刷 / PDF保存</button>
-    <a class="btn primary" href="システム用途説明.html">用途説明へ</a>
+    <a class="btn primary" href="presentation.html">用途説明へ</a>
   </div>
 </nav>
 
@@ -270,8 +270,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <ul class="chips"><li>所要 15分</li><li>画面キャプチャ付き</li><li>コピーして使えるチェックリスト付き</li></ul>
       <div class="covermeta">
         <div>対象<br><b>初めて操作する方・運用担当者</b></div>
-        <div>版数<br><b>Rev.2.27</b></div>
-        <div>更新日<br><b>2026年11月20日</b></div>
+        <div>版数<br><b>Rev.2.35</b></div>
+        <div>更新日<br><b>2026年12月15日</b></div>
       </div>
     </div>
     <div class="coverpanel">
@@ -545,12 +545,12 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <tr><td><strong>年度</strong></td><td>集計する年度（4月〜翌年3月）を選びます。初期値は設定値入力の年度です。</td></tr>
           <tr><td><strong>ブランド</strong></td><td>全社／IWASAKI／HAKKIN。進捗率の分母も選択ブランドの年間目標に変わります。</td></tr>
           <tr><td><strong>計画行の除外</strong></td><td>チェックすると、実績最終日以前の計画行を除いて集計します。設定は保存されます。</td></tr>
-          <tr><td><strong>年度生産予定台数（計画）</strong></td><td>IWASAKI・HAKKIN・小計。設定値入力の群目標が反映されます。</td></tr>
+          <tr><td><strong>年度生産予定台数（計画）</strong></td><td>IWASAKI・HAKKIN・小計。選択した年度の設定値入力にある群目標が反映されます。</td></tr>
           <tr><td><strong>月別生産数（実績／計画）</strong></td><td>4月から3月までの月別値。年間の流れを確認します。</td></tr>
-          <tr><td><strong>小計・進捗率</strong></td><td>小計は年間の実績＋計画。進捗率＝小計 ÷ 選択ブランドの年間目標です。</td></tr>
+          <tr><td><strong>小計・進捗率</strong></td><td>小計は年間の実績＋計画。進捗率＝小計 ÷ 選択した年度・ブランドの年間目標です。</td></tr>
         </tbody>
       </table>
-      <div class="tip"><b>Excel出力：</b>見出し右の「Excel出力」で、表示中の年度・ブランド・除外設定を反映した集計表を保存できます。ファイル名は<code>ペットネーム群別生産計画数予実_年度_ブランド_日時.xlsx</code>です。</div>
+      <div class="tip"><b>Excel出力：</b>見出し右の「Excel出力」で、表示中の年度・ブランド・除外設定を反映した集計表を保存できます。ファイル名は<code>ペットネーム群別生産計画数予実_年度_ブランド_日時.xlsx</code>です。ダッシュボードの「配布用HTMLレポート」では、ブランド選択に関わらず全社・IWASAKI・HAKKINの3表をこの順で掲載し、ブランド別の表は計画列を各ブランドのみにします。</div>
       <div class="tip warn"><b>集計対象外になる場合：</b>ペットネームが設定値入力の「ペットネーム群」に登録されていない、または集計区分が未設定の場合、そのペットネームはこの表に表示されません。マスタ名と設定の表記が一致しているか確認してください。</div>
     </div>
   </div>
@@ -563,7 +563,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <div class="stepno">STEP<b>6</b></div>
         <div><h3>目標・予算・ペットネーム群を設定する</h3><p>「設定値入力」タブでは、年度ごとの生産目標、月別予算、ペットネーム群の目標を管理します。ここで入力した値が、ダッシュボードの目標線や現状集計表に反映されます。</p></div>
       </div>
-      <div class="tip"><b>年度（FY）は共通です：</b>画面右上の年度を切り替えると、生産数・金額・ペットネーム群のすべてが同じ年度の設定に切り替わります。年度を変えた後は、各サブタブの内容を確認してください。</div>
+      <div class="tip"><b>年度（FY）ごとに保存：</b>画面右上の年度を切り替えると、生産数・金額・ペットネーム群のすべてがその年度の設定に切り替わります。入力内容は年度ごとに保存され、他の年度には影響しません。「前年度をコピー」で、前年度の稼働日・年間目標・月別予算・ペットネーム群の年間目標をまとめて複製できます。</div>
 
       <h3 class="subhead">生産数：年間目標と稼働日から月別目標を計算</h3>
       <figure class="shot">
@@ -575,7 +575,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <li>各月の<b>出勤日</b>と<b>非稼働日数</b>を入力します。</li>
         <li>実稼働日数と月別生産目標数が自動計算されます。合計欄は読み取り専用です。</li>
       </ol>
-      <div class="tip"><b>計算式：</b>実稼働日数＝出勤日−非稼働日数。月別生産目標数＝年間生産目標数量×実稼働日数÷年間実稼働日数の合計。HAKKINとIWASAKIは同じ稼働日数の比率で按分し、月別の合計は両ブランドの合算です。</div>
+      <div class="tip"><b>計算式：</b>実稼働日数＝出勤日−非稼働日数。月別生産目標数＝年間生産目標数量×実稼働日数÷年間実稼働日数の合計。HAKKINとIWASAKIは同じ稼働日数の比率で按分し、月別の合計は両ブランドの合算です。この表の値は選択中の年度（FY）の設定として保存されます。生産比率（HAKKIN／IWASAKI）は年間目標÷合計で自動計算し、画面上部とExcelの生産数シート（D2:E3、B2/B4・B3/B4の数式）に表示します。</div>
 
       <h3 class="subhead">金額：ブランド別の月別予算</h3>
       <figure class="shot">
@@ -586,6 +586,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <li>伊東ブランド（HAKKIN）と岩崎ブランド（IWASAKI）の<b>月別予算</b>を千円単位で入力します。</li>
         <li>全体生産予算は両ブランドの月別合計、年間金額はその合計として自動計算されます。</li>
         <li>この予算は、金額表示のダッシュボードと現状集計表の予算線・達成率に反映されます。</li>
+        <li>予算は選択中の年度（FY）の設定として保存され、ダッシュボード／現状集計表は表示期間の年度の予算を使います。</li>
       </ol>
 
       <h3 class="subhead">ペットネーム群：製品群の登録と目標</h3>
@@ -595,10 +596,12 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       </figure>
       <ol class="do-list">
         <li>左側で、<b>ペットネーム</b>と所属する<b>集計区分</b>を登録します。「行を追加」で行を増やせます。</li>
-        <li>右側で、集計区分ごとの<b>製品群名称</b>と<b>年間生産目標数</b>（IWASAKI／HAKKIN）を入力します。</li>
+        <li>右側で、選択中の年度の集計区分ごとの<b>製品群名称</b>と<b>年間生産目標数</b>（IWASAKI／HAKKIN）を入力します。</li>
         <li>「区分を追加」で新しい集計区分を作成できます。不要な行は右端の「×」で削除します。</li>
+        <li>画面上部の「設定Excel出力」で、生産数・金額・集計区分・ペットネームの4シートを1ファイルに保存し、「設定Excel読込」で同じ形式のExcelから設定を置き換えられます。生産数・金額シートは黄色の入力セルだけを取り込み、計算欄は内部で再計算します。</li>
       </ol>
-      <div class="tip"><b>設定は自動保存：</b>入力した内容はブラウザ内（localStorage）に保存され、次回起動時に復元されます。「初期値に戻す」を押すと、生産数・金額・ペットネーム群の設定がすべて初期値に戻るため、実行前に確認してください。</div>
+      <div class="tip"><b>設定Excelの使い回し：</b>画面上部の「設定Excel出力」は、生産数／金額／集計区分／ペットネームの4シートを1ファイルにまとめます。生産数シートは年間生産目標数量（HAKKIN／IWASAKI／合計）→出勤日数・非稼働日数→実稼働日数→月別生産目標数の順、金額シートはブランド別予算と合計行の構成です。黄色の入力セル（年間目標、出勤日数、非稼働日数、ブランド別予算）だけを取り込み、実稼働日数・月別生産目標数・合計などは内部で再計算します。出力時は計算結果も数式付きで記載し、生産数シートには生産比率（HAKKIN／IWASAKI）をD2:E3にパーセント書式で出力します。ファイル名は<code>設定値入力_年度_日時.xlsx</code>で、生産数・金額・年間目標数は選択中の年度（FY）の値です。編集後に「設定Excel読込」を押すと、生産数・金額・年間目標数は選択中の年度に取り込み、集計区分とペットネームの登録は置き換えます（実行前に確認のダイアログが出ます）。集計区分は空欄・重複不可で、未登録の区分を指定したペットネームは「未設定」として取り込みます。</div>
+      <div class="tip"><b>設定は自動保存：</b>入力した内容は年度ごとにブラウザ内（localStorage）へ保存され、次回起動時に復元されます。「初期値に戻す」を押すと、すべての年度の生産数・金額・ペットネーム群の設定が初期値に戻るため、実行前に確認してください。</div>
     </div>
   </div>
 </section>
@@ -656,7 +659,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <tr><td>明細 Excel</td><td>集計条件の「集計データ詳細出力」</td><td><code>(集計出力)防爆製品生産計画(実績)現状yyyymmddhhmm.xlsx</code></td><td>条件に合う明細27列。実績行と計画行を入庫日順に収録。</td></tr>
           <tr><td>現状集計 Excel</td><td>現状集計表の「Excel出力」</td><td><code>生産計画_現状集計_年度_日時.xlsx</code><br>2シート</td><td>生産数量計画現状／生産予算金額状況。</td></tr>
           <tr><td>ペット群 Excel</td><td>ペット群集計の「Excel出力」</td><td><code>ペットネーム群別生産計画数予実_年度_ブランド_日時.xlsx</code></td><td>年度計画・月別生産数・小計・進捗率。2段ヘッダー。</td></tr>
-          <tr><td>配布用HTML</td><td>ダッシュボードの「配布用HTMLレポート」</td><td><code>ダッシュボード_集計値_区分_種別_ブランド_期間_日時.html</code></td><td>CSS・グラフSVG・数量表／金額表（表組）を内蔵した単一HTML。印刷・PDF化可能。</td></tr>
+          <tr><td>設定値入力 Excel</td><td>設定値入力の「設定Excel出力」</td><td><code>設定値入力_年度_yyyymmddhhmm.xlsx</code><br>4シート：<code>生産数</code>／<code>金額</code>／<code>集計区分</code>／<code>ペットネーム</code></td><td>生産数は年間目標→稼働日→実稼働→月別目標、金額は予算と合計のフォーム。生産比率付き。黄色セルのみ取込、計算欄は数式・計算結果付き。選択中年度の値と全年度共通のペットネーム登録。</td></tr>
+          <tr><td>配布用HTML</td><td>ダッシュボードの「配布用HTMLレポート」</td><td><code>ダッシュボード_集計値_区分_種別_ブランド_期間_日時.html</code></td><td>CSS・グラフSVG・数量表／金額表（表組）を内蔵した単一HTML。印刷・PDF化可能。ペットネーム群別は全社・IWASAKI・HAKKINの3表。</td></tr>
           <tr><td>未照合CSV</td><td>集計条件の「未照合リストCSV」</td><td><code>mishoui_開始-終了.csv</code></td><td>製品名ごとの件数・数量・初回／最終入庫日。</td></tr>
         </tbody>
       </table>
@@ -682,7 +686,9 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <div class="faq"><div class="q"><span>Q</span>昨日のデータが出てきません。</div><p class="a">保存データは同じPC・同じブラウザに限られます。別PC、別ブラウザ、シークレットモードでは復元されません。必要なら3ファイルを再取込してください。</p></div>
       <div class="faq"><div class="q"><span>Q</span>ペット群の表に製品が出ません。</div><p class="a">設定値入力の「ペットネーム群」に、マスタと同じペットネームが登録されているか確認してください。未登録のペットネームは集計対象外です。年度・ブランドの選択も確認します。</p></div>
       <div class="faq"><div class="q"><span>Q</span>配布HTMLのグラフが動きません。</div><p class="a">配布用HTMLは出力時点の静止スナップショットです。ホバーや再集計はできません。最新の数字が必要な場合は、アプリで再出力してください。</p></div>
-      <div class="faq"><div class="q"><span>Q</span>設定を初期化したいです。</div><p class="a">設定値入力右上の「初期値に戻す」を押します。生産数・金額・ペットネーム群の設定がすべて初期値に戻ります。取込済データは削除されません。</p></div>
+      <div class="faq"><div class="q"><span>Q</span>設定を初期化したいです。</div><p class="a">設定値入力右上の「初期値に戻す」を押します。すべての年度の生産数・金額・ペットネーム群の設定が初期値に戻ります。取込済データは削除されません。</p></div>
+      <div class="faq"><div class="q"><span>Q</span>年度ごとに目標や予算を持てますか。</div><p class="a">はい。設定値入力の年度（FY）を切り替えると、その年度の生産数・金額・ペットネーム群の設定が表示され、入力は年度ごとに保存されます。「前年度をコピー」で前年度の値をまとめて複製できます。ダッシュボードと現状集計表は表示期間の年度、ペットネーム群別集計は選択した年度の設定を使います。</p></div>
+      <div class="faq"><div class="q"><span>Q</span>設定をExcelで配りたい／まとめて入れ替えたい。</div><p class="a">設定値入力の上部にある「設定Excel出力」を押すと、生産数・金額・集計区分・ペットネームの4シートを1ファイルで出力します。生産数・金額シートは黄色の入力セルだけを取り込み、実稼働日数・月別目標・合計は内部で再計算します。編集後に「設定Excel読込」で読み込むと、生産数・金額・年間目標数は選択中の年度の値として取り込み、集計区分とペットネーム登録は置き換えます（確認ダイアログあり）。集計区分は空欄・重複不可、未登録の区分は「未設定」として取り込みます。</p></div>
     </div>
   </div>
 </section>
@@ -707,7 +713,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
   <div class="wrap">
     <div class="leadbox" style="grid-template-columns:1fr auto;align-items:center">
       <div><div class="kicker" style="margin-bottom:8px">Companion guide</div><p class="leadquote" style="font-size:22px">「何のために使うか」は用途説明へ</p><p class="small" style="margin:8px 0 0">システムの背景・機能・利用シーン・動作環境を、図表付きでまとめています。</p></div>
-      <a class="btn primary" href="システム用途説明.html" style="padding:13px 20px;font-size:14px">用途説明を開く</a>
+      <a class="btn primary" href="presentation.html" style="padding:13px 20px;font-size:14px">用途説明を開く</a>
     </div>
   </div>
 </section>
@@ -715,8 +721,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
 
 <footer class="footer">
   <div class="wrap">
-    <div><strong>生産実績・工程計画 集計</strong><p>使い方ガイド / Rev.2.27 / 2026年11月20日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
-    <div style="text-align:right"><a class="btn" href="システム用途説明.html">用途説明</a><br><a class="backtop" href="#prepare">▲ ページ上部へ</a></div>
+    <div><strong>生産実績・工程計画 集計</strong><p>使い方ガイド / Rev.2.35 / 2026年12月15日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
+    <div style="text-align:right"><a class="btn" href="presentation.html">用途説明</a><br><a class="backtop" href="#prepare">▲ ページ上部へ</a></div>
   </div>
 </footer>
 </body>
