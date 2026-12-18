@@ -323,7 +323,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   <div class="app-version-bar">
     <span class="avb-item" title="このファイルを最後に更新した日時">
       <span class="avb-label">版（更新日時）</span>
-      <span class="avb-code" id="appVersionCode">202612111642</span>
+      <span class="avb-code" id="appVersionCode">202612181525</span>
     </span>
   </div>
 
@@ -922,11 +922,12 @@ function loadMaster(){
     if(!Array.isArray(m.prob)) m.prob=[].concat(MASTER_INIT.prob||[]);
     if(!m.prob.includes("納品済")) m.prob.push("納品済");
     if(Array.isArray(m.status)) m.status=m.status.filter(x=>x!=="納品済");
+    sanitizeMasterData(m);
     return m;
   }catch(e){} }
-  return JSON.parse(JSON.stringify(MASTER_INIT));
+  return sanitizeMasterData(JSON.parse(JSON.stringify(MASTER_INIT)));
 }
-function saveMaster(){ localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER)); if(typeof window.afterLocalSave==="function") window.afterLocalSave(); }
+function saveMaster(){ sanitizeMasterData(MASTER); localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER)); if(typeof window.afterLocalSave==="function") window.afterLocalSave(); }
 function loadCases(){
   const raw = localStorage.getItem(CASES_KEY);
   if(raw){ try{
@@ -945,11 +946,13 @@ function loadCases(){
         c.mon="";
       }
     });
+    sanitizeCasesData(arr);
     return arr;
   }catch(e){} }
   return [];
 }
 function saveCases(){
+  sanitizeCasesData(CASES);
   localStorage.setItem(CASES_KEY, JSON.stringify(CASES));
   localStorage.setItem(SEEDED_KEY, "1");
   if(typeof window.afterLocalSave==="function") window.afterLocalSave();
@@ -1005,7 +1008,43 @@ function nowJstStr(){
 // UTILITIES
 // ================================================================
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
-function nk(s){ return s?s.normalize("NFKC").trim():""; }
+function nk(s){ return s?String(s).normalize("NFKC").replace(/[\r\n]+/g,"").trim():""; }
+// マスタ・明細のペットネーム／代表形式などにExcel由来の改行が混入した場合、
+// 正式表記（例: "SRXLL<改行>4080" → "SRXLL4080"）に合わせて改行を除去する。
+function stripNewlines(s){ return String(s==null?"":s).replace(/[\r\n]+/g,""); }
+function sanitizeMasterData(m){
+  if(!m) return m;
+  if(Array.isArray(m.pairs)){
+    m.pairs.forEach(p=>{
+      if(!p) return;
+      if(typeof p.pet==="string") p.pet=stripNewlines(p.pet);
+      if(typeof p.rep==="string") p.rep=stripNewlines(p.rep);
+      p.petN=nk(p.pet||""); p.repN=nk(p.rep||"");
+    });
+  }
+  if(Array.isArray(m.formMap)){
+    m.formMap.forEach(p=>{
+      if(!p) return;
+      ["pet","form","type","tsurigu1","tsurigu2","tsurigu3"].forEach(k=>{
+        if(typeof p[k]==="string") p[k]=stripNewlines(p[k]);
+      });
+    });
+  }
+  return m;
+}
+function sanitizeCasesData(arr){
+  if(!Array.isArray(arr)) return arr;
+  arr.forEach(c=>{
+    if(!c || !Array.isArray(c.details)) return;
+    c.details.forEach(d=>{
+      if(!d) return;
+      ["pet","rep","form","tsurigu"].forEach(k=>{
+        if(typeof d[k]==="string") d[k]=stripNewlines(d[k]);
+      });
+    });
+  });
+  return arr;
+}
 
 function fillSelect(sel,arr,cur){
   if(!sel)return;
@@ -1172,15 +1211,16 @@ function ownerGroupOf(o){
   return f?f.group:"";
 }
 function uniq(arr){ return [...new Set((arr||[]).filter(Boolean))]; }
-function allPetValues(){ return uniq(MASTER.pairs.map(p=>p.pet)); }
-function allRepValues(){ return uniq(MASTER.pairs.map(p=>p.rep)); }
-function repsForPetVal(v){ const nv=nk(v); if(!nv) return []; return uniq(MASTER.pairs.filter(p=>nk(p.pet)===nv).map(p=>p.rep)); }
-function petsForRepVal(v){ const nv=nk(v); if(!nv) return []; return uniq(MASTER.pairs.filter(p=>nk(p.rep)===nv).map(p=>p.pet)); }
+function allPetValues(){ return uniq(MASTER.pairs.map(p=>stripNewlines(p.pet))); }
+function allRepValues(){ return uniq(MASTER.pairs.map(p=>stripNewlines(p.rep))); }
+function repsForPetVal(v){ const nv=nk(v); if(!nv) return []; return uniq(MASTER.pairs.filter(p=>nk(p.pet)===nv).map(p=>stripNewlines(p.rep))); }
+function petsForRepVal(v){ const nv=nk(v); if(!nv) return []; return uniq(MASTER.pairs.filter(p=>nk(p.rep)===nv).map(p=>stripNewlines(p.pet))); }
 function buildPetRepOptHTML(arr, selVal){
-  const list = (arr||[]).slice();
-  if(selVal && !list.includes(selVal)) list.push(selVal); // 旧データの未登録値を保持表示
+  const sv = stripNewlines(selVal||"");
+  const list = uniq((arr||[]).map(v=>stripNewlines(v)));
+  if(sv && !list.includes(sv)) list.push(sv); // 旧データの未登録値を保持表示
   return '<option value="">-- 選択してください --</option>' +
-    list.map(v=>`<option value="${esc(v)}"${v===selVal?' selected':''}>${esc(v)}</option>`).join("");
+    list.map(v=>`<option value="${esc(v)}"${v===sv?' selected':''}>${esc(v)}</option>`).join("");
 }
 function newRow(d){
   const id="r"+(++rowSeq);
@@ -1192,8 +1232,8 @@ function newRow(d){
   // ★ プロトタイプ変更: 発注形式種別のUIは非表示とし、常に「見込形式」として保存する
   //   （データ項目としては残すが、ユーザーが選択できる操作UIは無くす）
   const htypVal=d?(d.htyp||"見込形式"):"見込形式";
-  const formVal=d?(d.form||""):"";
-  const tsuriguVal=d?(d.tsurigu||""):"";
+  const formVal=stripNewlines(d?(d.form||""):"");
+  const tsuriguVal=stripNewlines(d?(d.tsurigu||""):"");
 
   const tr=document.createElement("tr");
   tr.dataset.id=id;
@@ -1271,9 +1311,16 @@ function newRow(d){
     tsuriguEl.innerHTML = '<option value="">-- 選択なし --</option>' +
       cands.map(v=>`<option value="${esc(v)}"${v===selVal?' selected':''}>${esc(v)}</option>`).join("");
   }
+  // 改行混入などで未登録扱い（黄地）になっているかを両方向とも同じ基準で判定する
+  function updateUnreg(){
+    const pv=petEl.value, rv=repEl.value;
+    const pnv=nk(pv), rnv=nk(rv);
+    petEl.classList.toggle("unreg", !!pv && !allPetValues().some(x=>nk(x)===pnv));
+    repEl.classList.toggle("unreg", !!rv && !allRepValues().some(x=>nk(x)===rnv));
+  }
   // 初期表示：保存済みの相手値があればそれに応じて候補を絞り込み、未登録値も保持
-  const initPet=d?(d.pet||''):'';
-  const initRep=d?(d.rep||''):'';
+  const initPet=stripNewlines(d?(d.pet||''):'');
+  const initRep=stripNewlines(d?(d.rep||''):'');
   {
     const repCands=initPet?repsForPetVal(initPet):[];
     setRepList(repCands.length?repCands:allRepValues(), initRep);
@@ -1286,25 +1333,25 @@ function newRow(d){
   repEl.addEventListener("mousedown",()=>{ setRepList(allRepValues(),repEl.value); });
   petEl.addEventListener("change",()=>{
     const v=petEl.value;
-    petEl.classList.toggle("unreg", v && !allPetValues().includes(v));
     if(v){
       const reps=repsForPetVal(v);
       if(reps.length){
-        setRepList(reps, reps.includes(repEl.value)?repEl.value:reps[0]);
+        setRepList(reps, reps.some(r=>nk(r)===nk(repEl.value))?repEl.value:reps[0]);
       }
     }
     syncFormCands();
+    updateUnreg();
   });
   repEl.addEventListener("change",()=>{
     const v=repEl.value;
-    repEl.classList.toggle("unreg", v && !allRepValues().includes(v));
     if(v){
       const pets=petsForRepVal(v);
       if(pets.length){
-        setPetList(pets, pets.includes(petEl.value)?petEl.value:pets[0]);
+        setPetList(pets, pets.some(p=>nk(p)===nk(petEl.value))?petEl.value:pets[0]);
       }
     }
     syncFormCands();
+    updateUnreg();
   });
   formEl.addEventListener("input",syncFormCands);
   // ★ 修正: <input list="..."> はブラウザの標準仕様として、入力欄に既に値がある状態で
@@ -1345,8 +1392,10 @@ function newRow(d){
     setRepList(repCands.length?repCands:allRepValues(), rv);
     const petCands=rv?petsForRepVal(rv):[];
     setPetList(petCands.length?petCands:allPetValues(), pv);
+    updateUnreg();
   };
   syncFormCands();
+  updateUnreg();
   return tr;
 }
 function updateCount(){
@@ -2049,12 +2098,12 @@ function renderPairGroup(){
         <td><button data-up title="上へ">↑</button> <button data-down title="下へ">↓</button></td>
         <td><button data-del title="削除">✕</button></td>`;
       tr.querySelector(".pair-pet").addEventListener("input",e=>{
-        MASTER.pairs[i].pet=e.target.value; MASTER.pairs[i].petN=nk(e.target.value);
-        if(typeof window.clearMasterDeleted==="function") window.clearMasterDeleted("pairs", e.target.value);
+        MASTER.pairs[i].pet=stripNewlines(e.target.value); MASTER.pairs[i].petN=nk(e.target.value);
+        if(typeof window.clearMasterDeleted==="function") window.clearMasterDeleted("pairs", stripNewlines(e.target.value));
         saveMaster(); rebuildAll();
       });
       tr.querySelector(".pair-rep").addEventListener("input",e=>{
-        MASTER.pairs[i].rep=e.target.value; MASTER.pairs[i].repN=nk(e.target.value);
+        MASTER.pairs[i].rep=stripNewlines(e.target.value); MASTER.pairs[i].repN=nk(e.target.value);
         saveMaster(); rebuildAll();
       });
       tr.querySelector("[data-del]").addEventListener("click",()=>{
@@ -2384,8 +2433,8 @@ function parseMasterWorkbook(wb){
       const arr=[], idx=Object.create(null);
       aoa.forEach((row,i)=>{
         if(i===0 && isMasterHeaderRow(row,spec)) return;
-        const pet=String((row&&row[0])||"").trim();
-        const rep=String((row&&row[1])||"").trim();
+        const pet=stripNewlines(String((row&&row[0])||"").trim());
+        const rep=stripNewlines(String((row&&row[1])||"").trim());
         if(!pet && !rep) return;
         const item={pet, rep, petN:nk(pet), repN:nk(rep)};
         if(idx[pet]!==undefined) arr[idx[pet]]=item; else { idx[pet]=arr.length; arr.push(item); }
@@ -2403,15 +2452,15 @@ function parseMasterWorkbook(wb){
       const arr=[], idx=Object.create(null);
       aoa.forEach((row,i)=>{
         if(i===0 && isMasterHeaderRow(row,spec)) return;
-        const pet=String((row&&row[0])||"").trim();
-        const form=String((row&&row[1])||"").trim();
+        const pet=stripNewlines(String((row&&row[0])||"").trim());
+        const form=stripNewlines(String((row&&row[1])||"").trim());
         if(!pet && !form) return;
         const item={
           pet, form,
-          type:String((row&&row[2])||"").trim(),
-          tsurigu1:String((row&&row[3])||"").trim(),
-          tsurigu2:String((row&&row[4])||"").trim(),
-          tsurigu3:String((row&&row[5])||"").trim(),
+          type:stripNewlines(String((row&&row[2])||"").trim()),
+          tsurigu1:stripNewlines(String((row&&row[3])||"").trim()),
+          tsurigu2:stripNewlines(String((row&&row[4])||"").trim()),
+          tsurigu3:stripNewlines(String((row&&row[5])||"").trim()),
         };
         const k=pet+"\u0000"+form;
         if(idx[k]!==undefined) arr[idx[k]]=item; else { idx[k]=arr.length; arr.push(item); }
@@ -2970,7 +3019,11 @@ function normalizeImportedCase(rc){
     const d0=rc.details.find(d=>d&&typeof d.mon==="string"&&d.mon.trim());
     if(d0) rc.mon=d0.mon.trim();
   }
-  if(Array.isArray(rc.details)) rc.details.forEach(d=>{ if(d) delete d.mon; });
+  if(Array.isArray(rc.details)) rc.details.forEach(d=>{
+    if(!d) return;
+    delete d.mon;
+    ["pet","rep","form","tsurigu"].forEach(k=>{ if(typeof d[k]==="string") d[k]=stripNewlines(d[k]); });
+  });
   rc.mon=parseMonFromImport(rc.mon);
   rc.updatedAt=parseUpdatedAtFromImport(rc.updatedAt);
   return rc;

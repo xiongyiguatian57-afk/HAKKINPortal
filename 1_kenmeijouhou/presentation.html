@@ -286,7 +286,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       日々の業務フロー、機能の詳細、運用ルールまでを初めての方にも分かる形で整理しています。
     </p>
     <div class="meta">
-      <span>対象版 <b>202612111642</b></span>
+      <span>対象版 <b>202612181525</b></span>
       <span>作成日 <b>2026-12-09</b></span>
       <span>構成 <b>単一HTML（サーバー不要）</b></span>
       <span>対象 <b>営業担当・管理者・チーム</b></span>
@@ -305,7 +305,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
     <a href="#operation">運用</a>
     <a href="#notes">注意点</a>
     <a href="#appendix">付録</a>
-    <span class="tag">版 202612111642</span>
+    <span class="tag">版 202612181525</span>
   </div>
 </nav>
 
@@ -620,7 +620,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <h4 class="mini">登録・修正フォーム</h4>
       <ul style="margin:0;padding-left:1.2em;font-size:13px">
         <li>案件情報（親）＋納入明細（子）を1画面で入力</li>
-        <li>ペットネームと代表形式は相互に候補を絞込</li>
+        <li>ペットネームと代表形式は相互に候補を絞込（代表形式を選ぶと対応するペットネームも自動選択）</li>
         <li>発注予定仕様見込品型番は候補から選択</li>
         <li>吊具は「選択」または「自由入力」を切替</li>
         <li>「件名複製」で似た案件を素早く作成</li>
@@ -665,6 +665,12 @@ table.tbl td.r,table.tbl th.r{text-align:right}
     <span class="bt">Excelの列構成（16列）</span>
     管理ID／件名名称／件名No.／担当者／受注確率／備考／アンダーバー／最終更新日時／納入予定月／ペットネーム／代表形式／数量／手配状況／発注形式種別／発注予定仕様見込品型番／吊具。
     最終更新日時と納入予定月は日付セルとして出力されます。
+  </div>
+  <div class="box ok">
+    <span class="bt">代表形式とペットネームの相互連携（2026-12-18 改修）</span>
+    ペットネームを選ぶと対応する代表形式が絞り込まれ、代表形式を選ぶと対応するペットネームが自動選択されます。
+    マスタや取込データに含まれる改行は正式表記に合わせて除去（例：<code>SRXLL&lt;改行&gt;4080</code> → <code>SRXLL4080</code>）し、
+    未登録扱い（黄色地）や片方向だけ連携しない状態にならないよう正規化します。
   </div>
 
   <!-- 4-2 -->
@@ -819,7 +825,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
         <tr><td>受注確率</td><td>受注／A／B／C／失注／納品済。件名の進捗区分</td></tr>
         <tr><td>手配状況</td><td>未手配／見込紐付／仮)見込紐付／見込消化手配／別手配(消化無)／紐付解除</td></tr>
         <tr><td>グループ</td><td>担当者の所属グループ（絞込・集計用）</td></tr>
-        <tr><td>ペットネーム ⇄ 代表形式</td><td>製品呼称と代表型番の対応。入力時に相互に候補を絞込</td></tr>
+        <tr><td>ペットネーム ⇄ 代表形式</td><td>製品呼称と代表型番の対応。入力時に相互に候補を絞込。値に含まれる改行は正式表記へ正規化（例：<code>SRXLL4080</code>）</td></tr>
         <tr><td>ペットネーム ⇄ 発注予定見込品番</td><td>ペットネーム・品番・種別・吊具1〜3の対比表。品番・吊具の候補になる</td></tr>
       </tbody>
     </table>
@@ -907,7 +913,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <tbody>
         <tr><td>版表示</td><td>画面右上に <code>yyyymmddhhmm</code>（更新日時）を埋込。ファイルのタイムスタンプには依存しません。</td></tr>
         <tr><td>更新方法</td><td><code>stamp_version.ps1</code> を実行して版表示を更新。manual.html／presentation.html も同じ版・内容に同期</td></tr>
-        <tr><td>現在の版</td><td><b>202612111642</b>（2026-12-11 16:42）</td></tr>
+        <tr><td>現在の版</td><td><b>202612181525</b>（2026-12-18 15:25）</td></tr>
         <tr><td>再デプロイ</td><td>画面側（HTML/JS）だけの変更はGASの再デプロイ不要。公開URLで配信している場合は更新ファイルの再アップロードと、利用者の再読み込み（Ctrl+F5）が必要</td></tr>
       </tbody>
     </table>
@@ -916,7 +922,11 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <h3 class="sub">6-4. 更新履歴（抜粋）</h3>
   <div class="vflow">
     <div class="vstep">
-      <div class="vt">2026-12-11 <span class="actor">現行版 202612111642</span></div>
+      <div class="vt">2026-12-18 <span class="actor">現行版 202612181525</span></div>
+      <div class="vd">代表形式のマスタ値に含まれる改行（CRLF）が原因で、代表形式を選ぶと対応するペットネームが自動入力されず、ドロップダウンが黄色地（未登録扱い）になる不具合を修正。マスタ・既存明細・選択肢・照合のすべてで改行を除去する正規化を追加し、例「SRXLL（改行）4080」は正式表記「SRXLL4080」に統一。黄色判定も初期表示・自動連携後を含め両方向で同じ基準に統一。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">2026-12-11 <span class="actor">202612111642</span></div>
       <div class="vd">日時パーサの不具合により、Excel／JSON出力・Excel／JSON取込時に最終更新日時の hh:mm:ss が 00:00:00 に落ちる問題を修正。Excel出力・取込とも秒まで保持することを確認。GAS同期のマージ判定は updatedAt の完全な文字列（秒まで）で比較しており、削除トゥームストーンのみ日付精度で判定する仕様であることを確認。</div>
     </div>
     <div class="vstep">
@@ -1013,7 +1023,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       最新の仕様は、実際のアプリ（index.html）および操作マニュアル（manual.html）をご確認ください。
     </p>
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0 0">
-      対象版：202612111642 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
+      対象版：202612181525 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
     </p>
   </div>
 </section>
@@ -1022,7 +1032,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
 
 <footer class="footer">
   <p><b>件名情報 登録・管理システム</b> ― 概要・業務フローガイド<br>
-  版 202612111642 ／ 伊東電機販売社 様<br>
+  版 202612181525 ／ 伊東電機販売社 様<br>
   ご不明点があれば開発担当までお気軽にお問い合わせください。</p>
 </footer>
 
