@@ -286,7 +286,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       日々の業務フロー、機能の詳細、運用ルールまでを初めての方にも分かる形で整理しています。
     </p>
     <div class="meta">
-      <span>対象版 <b>202612181525</b></span>
+      <span>対象版 <b>202612211127</b></span>
       <span>作成日 <b>2026-12-09</b></span>
       <span>構成 <b>単一HTML（サーバー不要）</b></span>
       <span>対象 <b>営業担当・管理者・チーム</b></span>
@@ -305,7 +305,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
     <a href="#operation">運用</a>
     <a href="#notes">注意点</a>
     <a href="#appendix">付録</a>
-    <span class="tag">版 202612181525</span>
+    <span class="tag">版 202612211127</span>
   </div>
 </nav>
 
@@ -624,6 +624,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
         <li>発注予定仕様見込品型番は候補から選択</li>
         <li>吊具は「選択」または「自由入力」を切替</li>
         <li>「件名複製」で似た案件を素早く作成</li>
+        <li>登録（保存）後は自動で「修正（上書き保存）」状態に切替（連打しても件名は増えない）</li>
       </ul>
     </div>
   </div>
@@ -913,7 +914,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <tbody>
         <tr><td>版表示</td><td>画面右上に <code>yyyymmddhhmm</code>（更新日時）を埋込。ファイルのタイムスタンプには依存しません。</td></tr>
         <tr><td>更新方法</td><td><code>stamp_version.ps1</code> を実行して版表示を更新。manual.html／presentation.html も同じ版・内容に同期</td></tr>
-        <tr><td>現在の版</td><td><b>202612181525</b>（2026-12-18 15:25）</td></tr>
+        <tr><td>現在の版</td><td><b>202612211127</b>（2026-12-21 11:27）</td></tr>
         <tr><td>再デプロイ</td><td>画面側（HTML/JS）だけの変更はGASの再デプロイ不要。公開URLで配信している場合は更新ファイルの再アップロードと、利用者の再読み込み（Ctrl+F5）が必要</td></tr>
       </tbody>
     </table>
@@ -922,7 +923,11 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <h3 class="sub">6-4. 更新履歴（抜粋）</h3>
   <div class="vflow">
     <div class="vstep">
-      <div class="vt">2026-12-18 <span class="actor">現行版 202612181525</span></div>
+      <div class="vt">2026-12-21 <span class="actor">現行版 202612211127</span></div>
+      <div class="vd">件名の保存まわりの増殖不具合を修正。新規登録・件名複製・編集対象IDが削除／置換取込／同期で消失した場合のいずれでも、保存で新規作成された直後に同じ件名の「修正（上書き保存）」状態へ切り替わるようにし、「登録（保存）」を続けて押しても件名が増えないようにした。新規登録の連続登録は廃止し、続けて別の件名を登録する場合は「＋ 新規件名を登録」から行う。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">2026-12-18 <span class="actor">202612181525</span></div>
       <div class="vd">代表形式のマスタ値に含まれる改行（CRLF）が原因で、代表形式を選ぶと対応するペットネームが自動入力されず、ドロップダウンが黄色地（未登録扱い）になる不具合を修正。マスタ・既存明細・選択肢・照合のすべてで改行を除去する正規化を追加し、例「SRXLL（改行）4080」は正式表記「SRXLL4080」に統一。黄色判定も初期表示・自動連携後を含め両方向で同じ基準に統一。</div>
     </div>
     <div class="vstep">
@@ -1023,7 +1028,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       最新の仕様は、実際のアプリ（index.html）および操作マニュアル（manual.html）をご確認ください。
     </p>
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0 0">
-      対象版：202612181525 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
+      対象版：202612211127 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
     </p>
   </div>
 </section>
@@ -1032,7 +1037,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
 
 <footer class="footer">
   <p><b>件名情報 登録・管理システム</b> ― 概要・業務フローガイド<br>
-  版 202612181525 ／ 伊東電機販売社 様<br>
+  版 202612211127 ／ 伊東電機販売社 様<br>
   ご不明点があれば開発担当までお気軽にお問い合わせください。</p>
 </footer>
 

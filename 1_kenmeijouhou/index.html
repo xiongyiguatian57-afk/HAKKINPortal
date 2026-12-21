@@ -323,7 +323,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   <div class="app-version-bar">
     <span class="avb-item" title="このファイルを最後に更新した日時">
       <span class="avb-label">版（更新日時）</span>
-      <span class="avb-code" id="appVersionCode">202612181525</span>
+      <span class="avb-code" id="appVersionCode">202612211127</span>
     </span>
   </div>
 
@@ -1628,7 +1628,6 @@ document.getElementById("btnSave").addEventListener("click",()=>{
   }
   const c=collectCase();
   const eid=document.getElementById("editingId").value;
-  const wasDuplicateSave = isDuplicateSave;   // 保存処理の前に退避（この後すぐリセットするため）
   let newId = null;
   if(eid){
     const idx=CASES.findIndex(x=>x.id===eid);
@@ -1640,21 +1639,22 @@ document.getElementById("btnSave").addEventListener("click",()=>{
   saveCases();
   buildFilters();
   // 「＋ 新規件名を登録」画面はそのまま保持する（一覧画面へは切り替えない）。
-  // 一覧画面へは、サブタブ「件名一覧/修正」を押したときにのみ移動する。
   // ①案件情報（親）・②納入明細（子）の入力内容はクリアせずそのまま保持する。
   //
-  // ※「件名複製」ボタン経由で新規作成された場合のみ、保存後に editingId を新しいIDにセットして
-  // 「修正中」状態に切り替える（通常の件名修正と同じように、以降は同じIDを上書き保存するだけになる）。
-  // これにより、複製後に何度も「登録（保存）」を押しても別レコードが増え続けることはない。
-  // 一方、通常の「＋ 新規件名を登録」フォーム（複製経由でない新規作成）では、editingIdを
-  // 空のまま保持し、従来通り連続して新規登録できる仕様を維持する。
-  if(wasDuplicateSave && newId){
+  // 保存で新規レコードが作成された場合（「＋ 新規件名を登録」・「件名複製」・編集対象IDが
+  // 見つからなかった場合のすべて）は、保存直後に editingId を新しいIDへ切り替えて
+  // 「修正中」状態にする。これにより、同じ画面で「登録（保存）」を続けて押しても
+  // 別レコードが増え続けることはなく、常に同じ件名の上書き保存になる。
+  // 続けて別の件名を新規登録する場合は「＋ 新規件名を登録」を押してフォームを初期化する。
+  if(newId){
     document.getElementById("editingId").value = newId;
     document.getElementById("formTitle").textContent = "修正："+c.kenmei;
     document.getElementById("btnDuplicate").style.display = "";
     isDuplicateSave = false;
   }
-  msg.className="ok"; msg.textContent="保存しました（"+c.kenmei+"）";
+  msg.className="ok";
+  msg.textContent = "保存しました（"+c.kenmei+"）" +
+    (newId ? "／続けて別の件名を登録する場合は「＋ 新規件名を登録」を押してください" : "");
 });
 
 document.getElementById("btnDuplicate").addEventListener("click",()=>{
