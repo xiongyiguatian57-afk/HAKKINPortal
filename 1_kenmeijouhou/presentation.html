@@ -286,7 +286,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       日々の業務フロー、機能の詳細、運用ルールまでを初めての方にも分かる形で整理しています。
     </p>
     <div class="meta">
-      <span>対象版 <b>202612211127</b></span>
+      <span>対象版 <b>202612241849</b></span>
       <span>作成日 <b>2026-12-09</b></span>
       <span>構成 <b>単一HTML（サーバー不要）</b></span>
       <span>対象 <b>営業担当・管理者・チーム</b></span>
@@ -305,7 +305,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
     <a href="#operation">運用</a>
     <a href="#notes">注意点</a>
     <a href="#appendix">付録</a>
-    <span class="tag">版 202612211127</span>
+    <span class="tag">版 202612241849</span>
   </div>
 </nav>
 
@@ -610,7 +610,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <h4 class="mini">一覧画面</h4>
       <ul style="margin:0;padding-left:1.2em;font-size:13px">
         <li>キーワード（件名No.・件名名称・担当）で検索</li>
-        <li>納入予定月（年度・半期・月）／担当（グループ・個人）／受注確率／手配状況で絞込</li>
+        <li>納入予定月（年度・半期・月、または開始月〜終了月の範囲指定）／担当（グループ・個人、チェックリストで複数選択）／受注確率／手配状況で絞込</li>
         <li>受注確率タブは複数選択（OR条件）</li>
         <li>営業担当・納入予定月・受注確率・件名No.の列で並べ替え</li>
         <li>手配状況は明細内訳をタグで表示</li>
@@ -627,6 +627,10 @@ table.tbl td.r,table.tbl th.r{text-align:right}
         <li>登録（保存）後は自動で「修正（上書き保存）」状態に切替（連打しても件名は増えない）</li>
       </ul>
     </div>
+  </div>
+  <div class="box ok">
+    <span class="bt">絞り込みの拡張（2026-12-24 追加）</span>
+    納入予定月はドロップダウン（年度・半期・月別）に加えて「範囲」（開始月〜終了月）を指定できます（片側のみも可。範囲指定中はドロップダウンより優先）。担当はチェックリストでグループ・担当者を複数選択できます（OR条件）。いずれも①②③共通で、①の「Excel書き出し（絞込結果のみ）」・②のCSV出力・③のPDF条件表示にも反映されます。
   </div>
 
   <h4 class="mini">入力項目</h4>
@@ -679,6 +683,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <p style="font-size:13.5px">
     ①と同じ絞込条件で、<b>縦＝ペットネーム、横＝納入予定月、値＝数量</b> のクロス集計を表示します。
     抽出結果に含まれる月の<b>最古〜最新までを連続表示</b>し、データのない月は「0」で埋めます。
+    納入予定月の「範囲」を指定した場合は、指定範囲全体を連続表示します。
   </p>
   <div class="tbl-wrap tbl-sm" style="max-width:720px">
     <table class="matrix">
@@ -692,13 +697,14 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   </div>
   <p style="font-size:11.5px;color:var(--sub)">※ 表示イメージ（サンプル値）</p>
   <ul style="font-size:13px">
-    <li>年度・半期・月別の切替で絞り込み</li>
+    <li>年度・半期・月別の切替、または開始月〜終了月の範囲指定で絞り込み（範囲指定時は指定範囲全体を月軸に表示）</li>
+    <li>担当はチェックリストで複数選択（OR条件）</li>
     <li>「CSV出力（需要集計一覧表）」で現在の集計をCSV保存（月ヘッダは <code>YYYY/MM/01</code> 形式）</li>
   </ul>
 
   <!-- 4-3 -->
   <h3 class="sub">4-3. ③ 分析ダッシュボード</h3>
-  <p style="font-size:13.5px">①と同じ絞込条件で、受注状況・手配状況・納品予定の全体像を可視化します。</p>
+  <p style="font-size:13.5px">①と同じ絞込条件（納入予定月の範囲指定・担当の複数選択を含む）で、受注状況・手配状況・納品予定の全体像を可視化します。</p>
 
   <div class="kpis" style="margin:14px 0">
     <div class="kpi"><div class="lb">件名数</div><div class="vl">128</div><div class="sb">全受注確度合計</div></div>
@@ -914,7 +920,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <tbody>
         <tr><td>版表示</td><td>画面右上に <code>yyyymmddhhmm</code>（更新日時）を埋込。ファイルのタイムスタンプには依存しません。</td></tr>
         <tr><td>更新方法</td><td><code>stamp_version.ps1</code> を実行して版表示を更新。manual.html／presentation.html も同じ版・内容に同期</td></tr>
-        <tr><td>現在の版</td><td><b>202612211127</b>（2026-12-21 11:27）</td></tr>
+        <tr><td>現在の版</td><td><b>202612241849</b>（2026-12-24 18:49）</td></tr>
         <tr><td>再デプロイ</td><td>画面側（HTML/JS）だけの変更はGASの再デプロイ不要。公開URLで配信している場合は更新ファイルの再アップロードと、利用者の再読み込み（Ctrl+F5）が必要</td></tr>
       </tbody>
     </table>
@@ -923,7 +929,11 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <h3 class="sub">6-4. 更新履歴（抜粋）</h3>
   <div class="vflow">
     <div class="vstep">
-      <div class="vt">2026-12-21 <span class="actor">現行版 202612211127</span></div>
+      <div class="vt">2026-12-24 <span class="actor">現行版 202612241849</span></div>
+      <div class="vd">納入予定月の範囲指定（開始月〜終了月）と担当の複数選択（チェックリスト式・グループ／担当者・OR条件）を①件名一覧・登録/修正、②需要集計一覧表、③分析ダッシュボードの絞り込みに追加。範囲指定時は②の月軸を指定範囲全体（データのない月は0）とし、CSV出力・①の「Excel書き出し（絞込結果のみ）」・③のPDF条件表示にも反映。GAS再デプロイ不要。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">2026-12-21 <span class="actor">202612211127</span></div>
       <div class="vd">件名の保存まわりの増殖不具合を修正。新規登録・件名複製・編集対象IDが削除／置換取込／同期で消失した場合のいずれでも、保存で新規作成された直後に同じ件名の「修正（上書き保存）」状態へ切り替わるようにし、「登録（保存）」を続けて押しても件名が増えないようにした。新規登録の連続登録は廃止し、続けて別の件名を登録する場合は「＋ 新規件名を登録」から行う。</div>
     </div>
     <div class="vstep">
@@ -1028,7 +1038,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       最新の仕様は、実際のアプリ（index.html）および操作マニュアル（manual.html）をご確認ください。
     </p>
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0 0">
-      対象版：202612211127 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
+      対象版：202612241849 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
     </p>
   </div>
 </section>
@@ -1037,7 +1047,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
 
 <footer class="footer">
   <p><b>件名情報 登録・管理システム</b> ― 概要・業務フローガイド<br>
-  版 202612211127 ／ 伊東電機販売社 様<br>
+  版 202612241849 ／ 伊東電機販売社 様<br>
   ご不明点があれば開発担当までお気軽にお問い合わせください。</p>
 </footer>
 

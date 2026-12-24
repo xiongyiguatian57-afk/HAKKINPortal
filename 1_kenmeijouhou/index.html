@@ -64,6 +64,33 @@ body{margin:0;background:var(--bg);color:var(--txt);font-family:"Hiragino Kaku G
 .search-row .s-input::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px}
 .search-row select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;
   background:#fff;min-width:120px}
+/* ======= 納入予定月 範囲指定（開始〜終了） ======= */
+.mon-range{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:2px 8px}
+.mon-range .mon-range-lbl{font-size:11px;color:var(--sub);white-space:nowrap}
+.mon-range input[type="month"]{padding:5px 6px;border:1px solid var(--line);border-radius:6px;
+  font-size:12px;width:124px;min-width:0}
+.mon-range .tilde{font-size:12px;color:var(--sub)}
+/* ======= 担当 複数選択（チェックリスト式ドロップダウン） ======= */
+.ms{position:relative;display:inline-block}
+.ms-btn{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;
+  background:#fff;min-width:120px;max-width:260px;text-align:left;cursor:pointer;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.ms-btn:hover,.ms.open .ms-btn{border-color:var(--accent2)}
+.ms-caret{font-size:10px;color:var(--sub);margin-left:2px}
+.ms-panel{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:240px;background:#fff;
+  border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:6px}
+.ms-panel[hidden]{display:none}
+.ms-list{display:flex;flex-direction:column;gap:1px;max-height:320px;overflow:auto}
+.ms-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 6px;
+  border-bottom:1px solid var(--line);margin-bottom:4px}
+.ms-clear{border:1px solid var(--line);background:#f3f6fb;border-radius:6px;font-size:11px;
+  padding:3px 8px;cursor:pointer;color:var(--txt)}
+.ms-sec{font-size:11px;font-weight:700;color:var(--sub);padding:4px 4px 2px}
+.ms-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer;
+  font-size:13px;white-space:nowrap}
+.ms-item:hover{background:#eef3fb}
+.ms-item small{color:var(--sub);font-size:11px}
 
 /* ======= 絞り込みタブバッジ ======= */
 .prob-tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
@@ -323,7 +350,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   <div class="app-version-bar">
     <span class="avb-item" title="このファイルを最後に更新した日時">
       <span class="avb-label">版（更新日時）</span>
-      <span class="avb-code" id="appVersionCode">202612211127</span>
+      <span class="avb-code" id="appVersionCode">202612241849</span>
     </span>
   </div>
 
@@ -372,7 +399,16 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
               <input id="search" placeholder="件名No.・件名名称・担当で検索...">
             </div>
             <select id="filterMon"><option value="">納入予定月: すべて</option></select>
-            <select id="filterOwner"><option value="">担当: すべて</option></select>
+            <span class="mon-range" title="納入予定月を開始月〜終了月で範囲指定（範囲指定中は左のドロップダウンより優先）">
+              <span class="mon-range-lbl">範囲</span>
+              <input type="month" id="filterMonFrom" aria-label="納入予定月（開始）">
+              <span class="tilde">〜</span>
+              <input type="month" id="filterMonTo" aria-label="納入予定月（終了）">
+            </span>
+            <div class="ms" id="filterOwnerWrap">
+              <button type="button" class="ms-btn" id="filterOwnerBtn" aria-haspopup="true" aria-expanded="false">担当: すべて<span class="ms-caret">▾</span></button>
+              <div class="ms-panel" id="filterOwnerPanel" hidden><div class="ms-list" id="filterOwnerList"></div></div>
+            </div>
             <select id="filterProb"><option value="">受注確率: すべて</option></select>
             <select id="filterSts"><option value="">手配状況: すべて</option></select>
           </div>
@@ -417,7 +453,8 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
           <span class="share-msg" id="shareMsg"></span>
         </div>
         <p class="hint">※ データはこのブラウザ内（localStorage）に保存されます。複数人で共有する場合は書き出し／取込で集約してください。データ取込は「⑤ メンテナンス → 件名データ管理」から行えます（管理者のみ）。<br>
-        ※ 「絞込結果のみ」ボタンは、上の検索ボックス・各ドロップダウン（納入予定月／担当／受注確率／手配状況）・受注確率タブでの絞り込み中の件名のみを対象にExcelを書き出します（列見出しは「全件」と同じ形式です）。</p>
+        ※ 「絞込結果のみ」ボタンは、上の検索ボックス・各ドロップダウン（納入予定月／担当／受注確率／手配状況）・受注確率タブでの絞り込み中の件名のみを対象にExcelを書き出します（列見出しは「全件」と同じ形式です）。<br>
+        ※ 納入予定月は「範囲」（開始〜終了）でも絞り込めます（範囲指定中はドロップダウンより優先）。担当はボタン内のチェックリストで複数選択できます。</p>
       </div>
 
       <!-- 新規登録 / 修正フォーム -->
@@ -530,7 +567,16 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
             <input id="demSearch" placeholder="件名No.・件名名称・担当で検索...">
           </div>
           <select id="demFilterMon"><option value="">納入予定月: すべて</option></select>
-          <select id="demFilterOwner"><option value="">担当: すべて</option></select>
+          <span class="mon-range" title="納入予定月を開始月〜終了月で範囲指定（範囲指定中は左のドロップダウンより優先）">
+            <span class="mon-range-lbl">範囲</span>
+            <input type="month" id="demFilterMonFrom" aria-label="納入予定月（開始）">
+            <span class="tilde">〜</span>
+            <input type="month" id="demFilterMonTo" aria-label="納入予定月（終了）">
+          </span>
+          <div class="ms" id="demFilterOwnerWrap">
+            <button type="button" class="ms-btn" id="demFilterOwnerBtn" aria-haspopup="true" aria-expanded="false">担当: すべて<span class="ms-caret">▾</span></button>
+            <div class="ms-panel" id="demFilterOwnerPanel" hidden><div class="ms-list" id="demFilterOwnerList"></div></div>
+          </div>
           <select id="demFilterProb"><option value="">受注確率: すべて</option></select>
           <select id="demFilterSts"><option value="">手配状況: すべて</option></select>
         </div>
@@ -576,7 +622,16 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
             <input id="analySearch" placeholder="件名No.・件名名称・担当で検索...">
           </div>
           <select id="analyFilterMon"><option value="">納入予定月: すべて</option></select>
-          <select id="analyFilterOwner"><option value="">担当: すべて</option></select>
+          <span class="mon-range" title="納入予定月を開始月〜終了月で範囲指定（範囲指定中は左のドロップダウンより優先）">
+            <span class="mon-range-lbl">範囲</span>
+            <input type="month" id="analyFilterMonFrom" aria-label="納入予定月（開始）">
+            <span class="tilde">〜</span>
+            <input type="month" id="analyFilterMonTo" aria-label="納入予定月（終了）">
+          </span>
+          <div class="ms" id="analyFilterOwnerWrap">
+            <button type="button" class="ms-btn" id="analyFilterOwnerBtn" aria-haspopup="true" aria-expanded="false">担当: すべて<span class="ms-caret">▾</span></button>
+            <div class="ms-panel" id="analyFilterOwnerPanel" hidden><div class="ms-list" id="analyFilterOwnerList"></div></div>
+          </div>
           <select id="analyFilterProb"><option value="">受注確率: すべて</option></select>
           <select id="analyFilterSts"><option value="">手配状況: すべて</option></select>
         </div>
@@ -1085,21 +1140,7 @@ function rebuildAll(){
 
 // 検索・絞り込み用ドロップダウン（「すべて」+ プルダウンシート選択肢）
 function buildFilters(){
-  const fo=document.getElementById("filterOwner");
-  if(fo){
-    const cv=fo.value;
-    const gOpts=(MASTER.groups||[]).filter(Boolean)
-      .map(g=>`<option value="g:${esc(g)}">${esc(g)}</option>`).join("");
-    fo.innerHTML='<option value="">担当: すべて</option>'+
-      (gOpts?`<optgroup label="グループ">${gOpts}</optgroup>`:"")+
-      '<optgroup label="担当者">'+
-      MASTER.owners.filter(Boolean).map(o=>{
-        const g=ownerGroupOf(o);
-        return `<option value="${esc(o)}">${esc(o)}${g?'（'+esc(g)+'）':''}</option>`;
-      }).join("")+
-      "</optgroup>";
-    fo.value=cv;
-  }
+  buildOwnerMs("filterOwner", listOwnerFilters, renderList);
   const fp=document.getElementById("filterProb");
   if(fp){
     const cv=fp.value;
@@ -1700,6 +1741,113 @@ document.getElementById("subBtnForm").addEventListener("click",()=>{
 // 件名一覧レンダリング
 // ================================================================
 let probFilters = [];                    // 受注確率 複数選択（内部は OR）
+// ---- 納入予定月 範囲指定（開始〜終了） ----
+function monInRange(mon, from, to){
+  if(!from && !to) return true;
+  if(!/^\d{4}-\d{2}$/.test(mon||"")) return false;
+  if(from && mon < from) return false;
+  if(to && mon > to) return false;
+  return true;
+}
+function monRangeLabel(from, to){
+  if(!from && !to) return "";
+  return (from||"")+"〜"+(to||"");
+}
+// ---- 担当 複数選択（担当者 / グループの OR 条件） ----
+let listOwnerFilters  = [];
+let demOwnerFilters   = [];
+let analyOwnerFilters = [];
+function ownerMatch(owner, vals){
+  if(!vals || !vals.length) return true;
+  return vals.some(v => v.indexOf("g:")===0 ? ownerGroupOf(owner)===v.slice(2) : owner===v);
+}
+function ownerValLabel(v){
+  if(!v) return "";
+  return v.indexOf("g:")===0 ? v.slice(2)+"（グループ）" : v;
+}
+function ownerFilterShort(vals){
+  if(!vals || !vals.length) return "すべて";
+  if(vals.length===1) return ownerValLabel(vals[0]);
+  return vals.length+"件選択";
+}
+function ownerFilterFull(vals){
+  if(!vals || !vals.length) return "すべて";
+  return vals.map(ownerValLabel).join("・");
+}
+function closeOwnerMsAll(){
+  ["filterOwner","demFilterOwner","analyFilterOwner"].forEach(function(p){
+    const panel=document.getElementById(p+"Panel");
+    const btn=document.getElementById(p+"Btn");
+    const wrap=document.getElementById(p+"Wrap");
+    if(panel) panel.hidden=true;
+    if(btn) btn.setAttribute("aria-expanded","false");
+    if(wrap) wrap.classList.remove("open");
+  });
+}
+function setupOwnerMs(prefix){
+  const wrap=document.getElementById(prefix+"Wrap");
+  const btn=document.getElementById(prefix+"Btn");
+  const panel=document.getElementById(prefix+"Panel");
+  if(!wrap || !btn || !panel) return;
+  btn.addEventListener("click",function(e){
+    e.stopPropagation();
+    const wasOpen=!panel.hidden;
+    closeOwnerMsAll();
+    if(!wasOpen){ panel.hidden=false; btn.setAttribute("aria-expanded","true"); wrap.classList.add("open"); }
+  });
+  panel.addEventListener("click",function(e){ e.stopPropagation(); });
+  document.addEventListener("click",function(){
+    if(!panel.hidden){ panel.hidden=true; btn.setAttribute("aria-expanded","false"); wrap.classList.remove("open"); }
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && !panel.hidden){ panel.hidden=true; btn.setAttribute("aria-expanded","false"); wrap.classList.remove("open"); }
+  });
+}
+function updateOwnerMsLabel(prefix, vals){
+  const btn=document.getElementById(prefix+"Btn");
+  if(!btn) return;
+  btn.innerHTML="担当: "+esc(ownerFilterShort(vals))+'<span class="ms-caret">▾</span>';
+  btn.title="担当: "+ownerFilterFull(vals);
+}
+function buildOwnerMs(prefix, vals, onChange){
+  const list=document.getElementById(prefix+"List");
+  if(!list) return;
+  updateOwnerMsLabel(prefix, vals);
+  const scroll=list.scrollTop;
+  const groups=(MASTER.groups||[]).filter(Boolean);
+  const owners=(MASTER.owners||[]).filter(Boolean);
+  let html='<div class="ms-head"><button type="button" class="ms-clear">すべて解除</button><small class="note">複数選択可</small></div>';
+  if(groups.length){
+    html+='<div class="ms-sec">グループ</div>'+groups.map(function(g){
+      const v="g:"+g;
+      return '<label class="ms-item"><input type="checkbox" value="'+esc(v)+'"'+(vals.indexOf(v)>=0?" checked":"")+'><span>'+esc(g)+'</span></label>';
+    }).join("");
+  }
+  html+='<div class="ms-sec">担当者</div>'+owners.map(function(o){
+    const g=ownerGroupOf(o);
+    return '<label class="ms-item"><input type="checkbox" value="'+esc(o)+'"'+(vals.indexOf(o)>=0?" checked":"")+'><span>'+esc(o)+(g?'<small>（'+esc(g)+'）</small>':'')+'</span></label>';
+  }).join("");
+  list.innerHTML=html;
+  list.scrollTop=scroll;
+  const clr=list.querySelector(".ms-clear");
+  if(clr) clr.addEventListener("click",function(){
+    vals.length=0;
+    list.querySelectorAll('input[type="checkbox"]').forEach(function(c){ c.checked=false; });
+    updateOwnerMsLabel(prefix, vals);
+    onChange();
+  });
+  list.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+    cb.addEventListener("change",function(){
+      const v=cb.value;
+      const i=vals.indexOf(v);
+      if(cb.checked){ if(i<0) vals.push(v); }
+      else if(i>=0){ vals.splice(i,1); }
+      updateOwnerMsLabel(prefix, vals);
+      onChange();
+    });
+  });
+}
+["filterOwner","demFilterOwner","analyFilterOwner"].forEach(function(p){ setupOwnerMs(p); });
 let sortState   = { key:"", dir:"" };   // ヘッダソート state（key: owner/mon/prob/kenmei, dir: asc/desc）
 const SC_COLL = new Intl.Collator("ja", { numeric:true });   // 日本語並び（NFKC + Collator で非推移性を回避）
 function cmpJa(a,b){
@@ -1775,10 +1923,21 @@ function updateSortIcons(){
   });
 }
 document.getElementById("search").addEventListener("input",renderList);
-document.getElementById("filterOwner").addEventListener("change",renderList);
 document.getElementById("filterProb").addEventListener("change",renderList);
 document.getElementById("filterSts").addEventListener("change",renderList);
-document.getElementById("filterMon").addEventListener("change",renderList);
+document.getElementById("filterMon").addEventListener("change",function(){
+  ["filterMonFrom","filterMonTo"].forEach(function(id){ const el=document.getElementById(id); if(el) el.value=""; });
+  renderList();
+});
+["filterMonFrom","filterMonTo"].forEach(function(id){
+  const el=document.getElementById(id);
+  if(el) el.addEventListener("change",function(){
+    const from=(document.getElementById("filterMonFrom")||{value:""}).value;
+    const to  =(document.getElementById("filterMonTo")||{value:""}).value;
+    if(from || to){ const fm=document.getElementById("filterMon"); if(fm) fm.value=""; }
+    renderList();
+  });
+});
 
 function stsCssClass(s){
   if(!s) return "";
@@ -1794,23 +1953,21 @@ function stsCssClass(s){
 // ①一覧画面の現在の検索・絞り込み・ソート条件を適用した件名配列を返す（画面描画・CSV書き出し共用）
 function getFilteredSortedCases(){
   const q    = (document.getElementById("search")||{value:""}).value.toLowerCase();
-  const fOwn = (document.getElementById("filterOwner")||{value:""}).value;
   const fProb= (document.getElementById("filterProb")||{value:""}).value;
   const fSts = (document.getElementById("filterSts")||{value:""}).value;
   const fMon = (document.getElementById("filterMon")||{value:""}).value;
+  const mFrom= (document.getElementById("filterMonFrom")||{value:""}).value;
+  const mTo  = (document.getElementById("filterMonTo")||{value:""}).value;
   const fSort= (document.getElementById("filterSort")||{value:"new"}).value;
 
   let list = CASES.filter(c=>{
     if(q && ![c.kenmei,c.kenmeiNo,c.owner].some(f=>(f||"").toLowerCase().includes(q))) return false;
-    if(fOwn){
-      if(fOwn.startsWith("g:")){
-        if(ownerGroupOf(c.owner)!==fOwn.slice(2)) return false;
-      } else if(c.owner !== fOwn) return false;
-    }
+    if(!ownerMatch(c.owner, listOwnerFilters)) return false;
     if(fProb && c.prob !== fProb) return false;
     if(probFilters.length && !probFilters.includes(c.prob)) return false;
     if(fSts && !(c.details||[]).some(d=>d.sts===fSts)) return false;
-    if(!monMatch(c.mon,fMon)) return false;
+    if(mFrom || mTo){ if(!monInRange(c.mon, mFrom, mTo)) return false; }
+    else if(!monMatch(c.mon,fMon)) return false;
     return true;
   });
 
@@ -3180,21 +3337,7 @@ function monMatch(mon, f){
 
 // ②需要集計用ドロップダウンの生成（①と同じ構成）
 function buildDemandFilters(){
-  const fo=document.getElementById("demFilterOwner");
-  if(fo){
-    const cv=fo.value;
-    const gOpts=(MASTER.groups||[]).filter(Boolean)
-      .map(g=>`<option value="g:${esc(g)}">${esc(g)}</option>`).join("");
-    fo.innerHTML='<option value="">担当: すべて</option>'+
-      (gOpts?`<optgroup label="グループ">${gOpts}</optgroup>`:"")+
-      '<optgroup label="担当者">'+
-      MASTER.owners.filter(Boolean).map(o=>{
-        const g=ownerGroupOf(o);
-        return `<option value="${esc(o)}">${esc(o)}${g?'（'+esc(g)+'）':''}</option>`;
-      }).join("")+
-      "</optgroup>";
-    fo.value=cv;
-  }
+  buildOwnerMs("demFilterOwner", demOwnerFilters, renderDemand);
   const fp=document.getElementById("demFilterProb");
   if(fp){
     const cv=fp.value;
@@ -3220,21 +3363,20 @@ function buildDemandFilters(){
 // ②集計データ算出（①と同じ絞り込み条件を適用し、横軸月も抽出後から決定）
 function demandData(){
   const q  = (document.getElementById("demSearch")||{value:""}).value.toLowerCase();
-  const fOwn=(document.getElementById("demFilterOwner")||{value:""}).value;
   const fProb=(document.getElementById("demFilterProb")||{value:""}).value;
   const fSts= (document.getElementById("demFilterSts")||{value:""}).value;
   const fMon= (document.getElementById("demFilterMon")||{value:""}).value;
+  const mFrom=(document.getElementById("demFilterMonFrom")||{value:""}).value;
+  const mTo  =(document.getElementById("demFilterMonTo")||{value:""}).value;
   const sel = demandProbFilters;
   const list = CASES.filter(c=>{
     if(q && ![c.kenmei,c.kenmeiNo,c.owner].some(f=>(f||"").toLowerCase().includes(q))) return false;
-    if(fOwn){
-      if(fOwn.startsWith("g:")){ if(ownerGroupOf(c.owner)!==fOwn.slice(2)) return false; }
-      else if(c.owner!==fOwn) return false;
-    }
+    if(!ownerMatch(c.owner, demOwnerFilters)) return false;
     if(fProb && c.prob!==fProb) return false;
     if(sel.length && !sel.includes(c.prob)) return false;
     if(fSts && !(c.details||[]).some(d=>d.sts===fSts)) return false;
-    if(!monMatch(c.mon,fMon)) return false;
+    if(mFrom || mTo){ if(!monInRange(c.mon, mFrom, mTo)) return false; }
+    else if(!monMatch(c.mon,fMon)) return false;
     return true;
   });
   // 横軸 = 抽出された案件に存在する納入予定月（昇順）
@@ -3255,7 +3397,7 @@ function demandData(){
     });
   });
   const pets=Object.keys(grid).sort((a,b)=>cmpJa(a,b));
-  return { months:monArr, grid, petTotal, monTotal, grand, pets, sel };
+  return { months:monArr, grid, petTotal, monTotal, grand, pets, sel, rangeFrom:mFrom, rangeTo:mTo };
 }
 
 // 受注確率チェックボタン（マスタ実値から生成）
@@ -3300,10 +3442,10 @@ function renderDemand(){
   const infoEl = document.getElementById("demandInfo");
   if(!headEl || !bodyEl) return;
 
-  const { months: rawMonths, grid, petTotal, monTotal, grand, pets, sel } = demandData();
+  const { months: rawMonths, grid, petTotal, monTotal, grand, pets, sel, rangeFrom, rangeTo } = demandData();
   // 横軸 = 抽出後案件の納入予定月の「最古月～最新月」まで歯抜けなく連続した月レンジ
-  // （画面表示・CSV出力ともに同じ方針に統一。データが無い月は0で表示）
-  const months = fillMonthRange(rawMonths);
+  // （範囲指定がある場合は指定範囲全体。データが無い月は0で表示）
+  const months = demandMonths(rawMonths, rangeFrom, rangeTo);
   // 見出し
   headEl.innerHTML = "<tr><th>ペットネーム</th>" +
     months.map(m=>`<th>${esc(m)}</th>`).join("") +
@@ -3342,12 +3484,22 @@ function fillMonthRange(monArr){
   return result;
 }
 
+// 需要集計の横軸月配列。範囲指定がある場合は指定範囲全体（データが無い月は0表示）を返す
+function demandMonths(rawMonths, from, to){
+  if(!from && !to) return fillMonthRange(rawMonths);
+  const valid=(rawMonths||[]).filter(m=>/^\d{4}-\d{2}$/.test(m)).sort();
+  const start=from || (valid.length?valid[0]:null);
+  const end  =to   || (valid.length?valid[valid.length-1]:null);
+  if(!start || !end || start>end) return [];
+  return fillMonthRange([start,end]);
+}
+
 // 需要集計一覧表のCSV出力（UTF-8 BOM付き・画面と同じ絞り込み。
 // ただし納入予定月ヘッダは「最古月～最新月」まで抜け無く連続表示し、
 // データが存在しない月は 0 を記載する）
 function exportDemandCsv(){
-  const { months, grid, petTotal, monTotal, grand, pets } = demandData();
-  const fullMonths = fillMonthRange(months);   // ★ CSVヘッダ用に連続した月レンジへ変換
+  const { months, grid, petTotal, monTotal, grand, pets, rangeFrom, rangeTo } = demandData();
+  const fullMonths = demandMonths(months, rangeFrom, rangeTo);   // ★ CSVヘッダ用に連続した月レンジへ変換（範囲指定を反映）
   const csvCell = v => { const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
   // ★ 納入予定月ヘッダ（"YYYY-MM"）をそのままCSVに書き込むとExcelが日付と自動解釈し、
   //   「Apr-26」のような英語月表記に変わってしまうため、①のCSV出力と同じ方針で
@@ -3366,9 +3518,22 @@ function exportDemandCsv(){
 }
 
 document.getElementById("btnExportDemandCsv").addEventListener("click",exportDemandCsv);
-["demSearch","demFilterMon","demFilterOwner","demFilterProb","demFilterSts"].forEach(id=>{
+["demSearch","demFilterProb","demFilterSts"].forEach(id=>{
   const el=document.getElementById(id);
   if(el) el.addEventListener(id==="demSearch"?"input":"change", renderDemand);
+});
+document.getElementById("demFilterMon").addEventListener("change",function(){
+  ["demFilterMonFrom","demFilterMonTo"].forEach(function(id){ const el=document.getElementById(id); if(el) el.value=""; });
+  renderDemand();
+});
+["demFilterMonFrom","demFilterMonTo"].forEach(function(id){
+  const el=document.getElementById(id);
+  if(el) el.addEventListener("change",function(){
+    const from=(document.getElementById("demFilterMonFrom")||{value:""}).value;
+    const to  =(document.getElementById("demFilterMonTo")||{value:""}).value;
+    if(from || to){ const fm=document.getElementById("demFilterMon"); if(fm) fm.value=""; }
+    renderDemand();
+  });
 });
 
 // ========================================================
@@ -3384,21 +3549,20 @@ let analyProbFilters = [];   // ③分析ダッシュボード：受注確率 �
 
 function analyCases(){
   const q    = (document.getElementById("analySearch")||{value:""}).value.toLowerCase();
-  const fOwn = (document.getElementById("analyFilterOwner")||{value:""}).value || "";
   const fProb= (document.getElementById("analyFilterProb")||{value:""}).value || "";
   const fSts = (document.getElementById("analyFilterSts")||{value:""}).value || "";
   const fMon = (document.getElementById("analyFilterMon")||{value:""}).value || "";
+  const mFrom= (document.getElementById("analyFilterMonFrom")||{value:""}).value || "";
+  const mTo  = (document.getElementById("analyFilterMonTo")||{value:""}).value || "";
   const arr = (CASES||[]).filter(c=>{
     if(!c) return false;
     if(q && ![c.kenmei,c.kenmeiNo,c.owner].some(f=>(f||"").toLowerCase().includes(q))) return false;
-    if(fOwn){
-      if(fOwn.startsWith("g:")){ if(ownerGroupOf(c.owner)!==fOwn.slice(2)) return false; }
-      else if(c.owner!==fOwn) return false;
-    }
+    if(!ownerMatch(c.owner, analyOwnerFilters)) return false;
     if(fProb && c.prob !== fProb) return false;
     if(analyProbFilters.length && !analyProbFilters.includes(c.prob)) return false;
     if(fSts && !(c.details||[]).some(d=>d.sts===fSts)) return false;
-    if(!monMatch(c.mon,fMon)) return false;
+    if(mFrom || mTo){ if(!monInRange(c.mon, mFrom, mTo)) return false; }
+    else if(!monMatch(c.mon,fMon)) return false;
     return true;
   });
   return arr;
@@ -3614,21 +3778,7 @@ function renderPetRank(petMap){
 // ③分析ダッシュボード用ドロップダウンの生成（①件名一覧・②需要集計一覧表と同じ構成・同じデータ）
 // ③分析ダッシュボードの担当・受注確率・手配状況・納入予定月ドロップダウン（①②と同じ構成）
 function buildOwnerFilter(){
-  const sel = document.getElementById("analyFilterOwner");
-  if(sel){
-    const cur = sel.value;
-    const gOpts=(MASTER.groups||[]).filter(Boolean)
-      .map(g=>`<option value="g:${esc(g)}">${esc(g)}</option>`).join("");
-    sel.innerHTML = '<option value="">担当: すべて</option>'+
-      (gOpts?`<optgroup label="グループ">${gOpts}</optgroup>`:"")+
-      '<optgroup label="担当者">'+
-      MASTER.owners.filter(Boolean).map(o=>{
-        const g=ownerGroupOf(o);
-        return `<option value="${esc(o)}">${esc(o)}${g?'（'+esc(g)+'）':''}</option>`;
-      }).join("")+
-      "</optgroup>";
-    sel.value = cur;
-  }
+  buildOwnerMs("analyFilterOwner", analyOwnerFilters, renderAnaly);
   const fp = document.getElementById("analyFilterProb");
   if(fp){
     const cur = fp.value;
@@ -3774,10 +3924,20 @@ function renderAnaly(){
 document.addEventListener("DOMContentLoaded",function(){
   const r=document.getElementById("analyRefresh");
   if(r) r.addEventListener("click",renderAnaly);
-  const o=document.getElementById("analyFilterOwner");
-  if(o) o.addEventListener("change",renderAnaly);
   const m=document.getElementById("analyFilterMon");
-  if(m) m.addEventListener("change",renderAnaly);
+  if(m) m.addEventListener("change",function(){
+    ["analyFilterMonFrom","analyFilterMonTo"].forEach(function(id){ const el=document.getElementById(id); if(el) el.value=""; });
+    renderAnaly();
+  });
+  ["analyFilterMonFrom","analyFilterMonTo"].forEach(function(id){
+    const el=document.getElementById(id);
+    if(el) el.addEventListener("change",function(){
+      const from=(document.getElementById("analyFilterMonFrom")||{value:""}).value;
+      const to  =(document.getElementById("analyFilterMonTo")||{value:""}).value;
+      if(from || to){ const fm=document.getElementById("analyFilterMon"); if(fm) fm.value=""; }
+      renderAnaly();
+    });
+  });
   const s=document.getElementById("analySearch");
   if(s) s.addEventListener("input",renderAnaly);
   const p=document.getElementById("analyFilterProb");
@@ -3792,11 +3952,14 @@ document.addEventListener("DOMContentLoaded",function(){
 function exportAnalyPdf(){
   const q    = (document.getElementById("analySearch")||{value:""}).value;
   const fMonEl = document.getElementById("analyFilterMon");
-  const fOwnEl = document.getElementById("analyFilterOwner");
   const fProbEl= document.getElementById("analyFilterProb");
   const fStsEl = document.getElementById("analyFilterSts");
-  const fMonTx = fMonEl && fMonEl.selectedIndex>0 ? fMonEl.options[fMonEl.selectedIndex].textContent : "すべて";
-  const fOwnTx = fOwnEl && fOwnEl.selectedIndex>0 ? fOwnEl.options[fOwnEl.selectedIndex].textContent : "すべて";
+  const mFrom = (document.getElementById("analyFilterMonFrom")||{value:""}).value || "";
+  const mTo   = (document.getElementById("analyFilterMonTo")||{value:""}).value || "";
+  const fMonTx = (mFrom || mTo)
+    ? ("範囲: "+monRangeLabel(mFrom, mTo))
+    : (fMonEl && fMonEl.selectedIndex>0 ? fMonEl.options[fMonEl.selectedIndex].textContent : "すべて");
+  const fOwnTx = ownerFilterFull(analyOwnerFilters);
   const fProbTx= fProbEl && fProbEl.selectedIndex>0 ? fProbEl.options[fProbEl.selectedIndex].textContent : "すべて";
   const fStsTx = fStsEl && fStsEl.selectedIndex>0 ? fStsEl.options[fStsEl.selectedIndex].textContent : "すべて";
   const probTabTx = analyProbFilters.length ? analyProbFilters.join("・") : "すべて";
@@ -3840,6 +4003,11 @@ window.__ks7 = {
   initForm,
   renderList,
   renderMgCases,
+  getFilteredSortedCases,
+  demandData,
+  analyCases,
+  monInRange,
+  ownerMatch,
   todayYM,
   monthCandidates,
   validYM,
