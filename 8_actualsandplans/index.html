@@ -312,6 +312,8 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
 .snaptable tbody tr:nth-child(even) td { background: #f6f9fe; }
 .snaptable tbody tr.totalrow th, .snaptable tbody tr.totalrow td { background: #e6f0fd; font-weight: 700; }
 .snaptable td.zero { color: #9aa8bb; }
+.snapfy { position: sticky; left: 0; padding: 6px 10px; font-size: 13px; font-weight: 700; color: #0b53cf; background: #e9f1fd; border-bottom: 1px solid var(--line); }
+.snaptable + .snapfy, .petagg + .snapfy { border-top: 2px solid var(--line); }
 .snapnote { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
 .chartbox { margin-top: 4px; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; row-gap: 4px; font-size: 12.5px; color: var(--muted); }
@@ -484,11 +486,16 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sub">受注データ（計画）×生産仕入実績（実績）×型番とペットネーム対比表</div>
   </div>
   <div class="stamp">
-    <span class="rev">Rev.2.35</span>
-    <span class="stampdate">更新: 2026-12-15 13:49</span>
+    <span class="rev">Rev.2.40</span>
+    <span class="stampdate">更新: 2026-12-24 17:32</span>
     <details class="revlog">
       <summary>更新履歴</summary>
       <ul>
+        <li><b>Rev.2.40</b>2026-12-24 ダッシュボードの集計表（生産計画 現状集計表／5. ペットネーム群別生産計画数予実）を、対象期間が年度の途中から／途中まででも、対象期間に含まれる年度の全体（4〜3月、12ヶ月）で集計・表示するよう変更。画面・配布用HTMLレポート・Excelとも年度全体の表（Excelは年度ごとにシート／ブロック）</li>
+        <li><b>Rev.2.39</b>2026-12-24 「5. ペットネーム群別生産計画数予実」の年度選択欄を廃止し、「2. 集計条件」の対象期間に連動して月別列・小計を構成するよう変更。期間が複数年度にまたがる場合は現状集計表と同様に年度ごとの表（FY見出し付き）に分割し、Excelは年度ごとにシート分割、配布用HTMLレポートも年度ごとの表に</li>
+        <li><b>Rev.2.38</b>2026-12-24 ダッシュボード月別推移の累計目標／累計予算（赤）と累計実績＋計画（緑）を、表示期間の月だけでなく各年度の4月からその月までの全月（年度全体）を合算して描画するよう修正（期間が26年10月開始でも累計は4月からの通算、年度ごとにリセット）</li>
+        <li><b>Rev.2.37</b>2026-12-24 生産計画 現状集計表（画面・配布用HTMLレポート・Excel出力）を複数年度にまたがる期間で年度ごとの表に分割し、目標・予算・累計・達成率を年度単位で集計するよう修正。年度見出し（FY2026等）を追加</li>
+        <li><b>Rev.2.36</b>2026-12-24 ダッシュボード月別推移で期間が複数年度にまたがる場合、各年度の月別目標・月別予算を年度ごとに参照して描画するよう修正。月別目標（オレンジ）の線は年度の切替で分断し、累計目標／累計予算（赤）と累計実績＋計画（緑）は年度ごとに累計をリセットして年度単位のグラフに変更</li>
         <li><b>Rev.2.35</b>2026-12-15 配布用HTMLレポートのペットネーム群別3表を、改修前と同じ自動レイアウト（固定列幅なし）に修正。ブランド別1列の計画見出しの崩れを解消</li>
         <li><b>Rev.2.34</b>2026-12-15 配布用HTMLレポートの「5. ペットネーム群別生産計画数予実」を、ブランド選択に関わらず全社・IWASAKI・HAKKINの3表（この順）で出力。ブランド別の表は年度生産予定台数（計画）の見出し・数値を各ブランドのみに変更</li>
         <li><b>Rev.2.33</b>2026-12-15 設定値入力の生産数に生産比率（HAKKIN／IWASAKI＝年間目標÷合計）を追加。Excel生産数シートにもD2:E3へ数式（B2/B4・B3/B4）とパーセント書式で出力</li>
@@ -702,8 +709,8 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
           </div>
         </div>
         <div class="snapmeta" id="snapMeta"></div>
-        <div class="snapwrap"><table class="snaptable" id="snapTable"></table></div>
-        <p class="snapnote">「2. 集計条件」の集計値に連動し、生産数のときは数量表、金額（売価）のときは金額表を表示します（非常灯は数量表）。期間・データ区分・ブランド等も反映し、数量表はLED灯具、金額表は全種別を対象とします。Excel出力は数量・金額の2シートです。</p>
+        <div class="snapwrap"><div id="snapTable"></div></div>
+        <p class="snapnote">「2. 集計条件」の集計値に連動し、生産数のときは数量表、金額（売価）のときは金額表を表示します（非常灯は数量表）。期間・データ区分・ブランド等も反映し、数量表はLED灯具、金額表は全種別を対象とします。Excel出力は数量・金額の2シートです。対象期間が年度の途中から／途中までであっても、対象期間に含まれる年度の全体（4〜3月）を年度ごとの表で表示し、目標・予算・累計・達成率も年度全体で集計します。</p>
       </div>
       <div class="card">
         <h3>ブランド構成</h3>
@@ -723,14 +730,11 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sectionhead">
       <h2>5. ペットネーム群別生産計画数予実</h2>
       <div class="petheadright">
-        <div class="petmeta">年度: <b id="petFyLabel"></b>　／　集計日: <b id="petDate"></b></div>
+        <div class="petmeta">対象期間: <b id="petFyLabel"></b>　／　集計日: <b id="petDate"></b></div>
         <button type="button" id="btnPetXlsx" class="petxlsx-btn">Excel出力</button>
       </div>
     </div>
     <div class="pettoolbar">
-      <label for="petFySel">年度
-        <select id="petFySel"></select>
-      </label>
       <label for="petBrand">ブランド
         <select id="petBrand">
           <option value="">全社（すべて）</option>
@@ -739,10 +743,10 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
         </select>
       </label>
       <label class="petcheck"><input type="checkbox" id="petExcludePast" checked> この集計表で実績最終日以前の計画行を除外</label>
-      <p class="sethint petnote">「2. 集計条件」に関わらず、実績＋計画の生産数を年度（FY）単位で集計します（金額は集計しません）。<span id="petNote"></span>進捗率の分母は、選択した年度の設定にあるペットネーム群の年間目標（選択ブランド分、全社は合計）です。</p>
+      <p class="sethint petnote">「2. 集計条件」の対象期間に含まれる年度について、実績＋計画の生産数を年度全体（4〜3月）の表で年度（FY）ごとに集計します（金額は集計しません。対象期間が年度の途中から／途中まででも年度全体で表示）。<span id="petNote"></span>進捗率の分母は、その年度の設定にあるペットネーム群の年間目標（選択ブランド分、全社は合計）です。</p>
     </div>
     <div class="petaggwrap">
-      <table class="petagg" id="petAggTable"></table>
+      <div id="petAggTable"></div>
     </div>
   </section>
   </div>
@@ -783,13 +787,13 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
           <input type="text" id="setRatio" readonly tabindex="-1">
         </label>
       </div>
-      <p class="sethint">黄色のセルが入力欄です。実稼働日数＝出勤日−非稼働日数、月別生産目標数＝年間生産目標数量×実稼働日数÷年間実稼働日数の合計。月別生産目標数はHAKKIN・IWASAKIそれぞれの年間目標を同じ比率で按分し、合計はその合算です。設定は年度（FY）ごとに保存され、年度を切り替えるとその年度の値が表示されます。ダッシュボードの「月別 推移」は、表示期間の年度の目標を折れ線で重ねます（全社は合算、棒グラフはブランド別の積上げ）。生産比率（HAKKIN／IWASAKI＝年間目標÷合計）は画面上部に表示し、Excelの生産数シートにも出力します。生産数・金額・ペットネーム群のExcel入出力は、画面上部の「設定Excel出力／設定Excel読込」から1ファイル（4シート）で行えます。Excelもこの表と同じ並びで、黄色の入力セルのみを取り込み、実稼働日数・月別生産目標数・合計は内部で再計算します。</p>
+      <p class="sethint">黄色のセルが入力欄です。実稼働日数＝出勤日−非稼働日数、月別生産目標数＝年間生産目標数量×実稼働日数÷年間実稼働日数の合計。月別生産目標数はHAKKIN・IWASAKIそれぞれの年間目標を同じ比率で按分し、合計はその合算です。設定は年度（FY）ごとに保存され、年度を切り替えるとその年度の値が表示されます。ダッシュボードの「月別 推移」は、表示期間に含まれる各年度の目標を折れ線で重ねます（全社は合算、棒グラフはブランド別の積上げ）。期間が複数年度にまたがる場合は年度ごとに目標を参照し、月別目標線は年度の切替で分断、累計目標・累計実績＋計画は表示期間の月だけでなく各年度の4月からその月までの全月を合算し、年度ごとにリセットして描画します。現状集計表とペットネーム群別集計は、対象期間が年度の途中から／途中まででも、含まれる年度の全体（4〜3月）を年度ごとの表で集計します。生産比率（HAKKIN／IWASAKI＝年間目標÷合計）は画面上部に表示し、Excelの生産数シートにも出力します。生産数・金額・ペットネーム群のExcel入出力は、画面上部の「設定Excel出力／設定Excel読込」から1ファイル（4シート）で行えます。Excelもこの表と同じ並びで、黄色の入力セルのみを取り込み、実稼働日数・月別生産目標数・合計は内部で再計算します。</p>
       <div class="tablewrap">
         <table class="settable" id="setTable"></table>
       </div>
     </div>
     <div class="setpane" data-setpane="amt" hidden>
-      <p class="sethint">単位：千円。黄色のセルが予算の入力欄です。全体生産予算は伊東ブランド（HAKKIN）＋岩崎ブランド（IWASAKI）の月別合計、年間金額はその合計です。予算は年度（FY）ごとに保存され、ダッシュボードと現状集計表は表示期間の年度の予算を使います。Excel入出力は画面上部の「設定Excel出力／設定Excel読込」から行え、黄色の予算セルのみを取り込み、年間合計は内部で計算します。</p>
+      <p class="sethint">単位：千円。黄色のセルが予算の入力欄です。全体生産予算は伊東ブランド（HAKKIN）＋岩崎ブランド（IWASAKI）の月別合計、年間金額はその合計です。予算は年度（FY）ごとに保存され、ダッシュボードの月別推移と現状集計表は表示期間に含まれる各年度の予算を年度単位で使います（年度の切替で線を分断、累計は年度ごとにリセット）。現状集計表は対象期間に含まれる年度の全体（4〜3月）を年度ごとの表で集計します（対象期間が年度の途中から／途中まででも同様）。Excel入出力は画面上部の「設定Excel出力／設定Excel読込」から行え、黄色の予算セルのみを取り込み、年間合計は内部で計算します。</p>
       <div class="tablewrap">
         <table class="settable amttable" id="setTableAmt"></table>
       </div>
@@ -2003,7 +2007,7 @@ function updateAmountCalcCells() {
 
 const CIRCLED_KEYS = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 let petVer = 0;
-let petCache = { act: null, plan: null, fy: 0, ver: -1, excl: null, data: null };
+let petCache = { act: null, plan: null, from: '', to: '', ver: -1, excl: null, data: null };
 
 function bumpPetVer() {
   petVer++;
@@ -2019,78 +2023,48 @@ function petBrandFilter() {
   return el ? el.value : '';
 }
 
-function petFyValue() {
-  const el = $('#petFySel');
-  const v = el ? Math.round(+el.value) : NaN;
-  return Number.isFinite(v) && v > 0 ? v : settings.fy;
+function petPeriodText(cond = currentConditions()) {
+  return cond.from && cond.to ? `${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')}` : '';
 }
 
-function petFyChoices() {
-  const ys = new Set();
-  const add = (ym) => {
-    if (!ym) return;
-    const y = +String(ym).slice(0, 4);
-    const m = +String(ym).slice(5, 7);
-    if (y > 0 && m > 0) ys.add(m >= 4 ? y : y - 1);
-  };
-  for (const r of state.act) add(r.ym);
-  for (const r of state.plan) add(r.ym);
-  const t = new Date();
-  const cfy = t.getMonth() >= 3 ? t.getFullYear() : t.getFullYear() - 1;
-  for (let y = cfy - 1; y <= cfy + 1; y++) ys.add(y);
-  ys.add(settings.fy);
-  for (const k of Object.keys(settings.fyData)) {
-    const n = Math.round(+k);
-    if (Number.isFinite(n) && n > 0) ys.add(n);
-  }
-  ys.add(petFyValue());
-  return [...ys].sort((a, b) => a - b);
-}
-
-function syncPetFyOptions(cur) {
-  const el = $('#petFySel');
-  if (!el) return;
-  const list = petFyChoices();
-  const sig = list.join(',');
-  if (el.dataset.sig !== sig) {
-    el.innerHTML = list
-      .map((y) => `<option value="${y}">${y}年度（${y}/04〜${y + 1}/03）</option>`)
-      .join('');
-    el.dataset.sig = sig;
-  }
-  el.value = String(cur);
-}
-
-function petAggAll() {
+function petAggSections(cond = currentConditions()) {
   const excl = settings.petExcludePastPlan !== false;
-  const fy = petFyValue();
+  const from = cond.from || '';
+  const to = cond.to || '';
   if (
     petCache.act === state.act &&
     petCache.plan === state.plan &&
-    petCache.fy === fy &&
+    petCache.from === from &&
+    petCache.to === to &&
     petCache.ver === petVer &&
     petCache.excl === excl
   ) {
     return petCache.data;
   }
-  const months = fyMonths(fy).map((m) => m.key);
-  const idx = new Map(months.map((k, i) => [k, i]));
-  const byGroup = new Map();
-  for (const g of settings.petGroups) {
-    byGroup.set(g.key, { all: Array(12).fill(0), HAKKIN: Array(12).fill(0), IWASAKI: Array(12).fill(0) });
-  }
+  const allMonths = from && to ? monthRange(from, to) : [];
+  const fys = Array.from(new Set(allMonths.map((m) => fyOfYm(m)))).sort((a, b) => a - b);
   const byName = new Map();
   for (const p of settings.petNames) {
     const k = normKey(p.name);
     if (k) byName.set(k, p.group);
   }
+  const secs = fys.map((fy) => {
+    const months = fyMonths(fy).map((m) => m.key);
+    const byGroup = new Map();
+    for (const g of settings.petGroups) {
+      byGroup.set(g.key, { all: Array(months.length).fill(0), HAKKIN: Array(months.length).fill(0), IWASAKI: Array(months.length).fill(0) });
+    }
+    return { fy, months, byGroup, idx: new Map(months.map((k, i) => [k, i])) };
+  });
+  const fyMap = new Map(secs.map((s) => [s.fy, s]));
   const add = (r) => {
     if (!r.pet || !r.qty) return;
     const g = byName.get(normKey(r.pet));
-    const rec = g && byGroup.get(g);
-    if (!rec) return;
-    const i = idx.get(r.ym);
-    if (i == null) return;
+    const sec = fyMap.get(fyOfYm(r.ym));
+    if (!g || !sec) return;
+    const rec = sec.byGroup.get(g);
+    const i = sec.idx.get(r.ym);
+    if (!rec || i == null) return;
     rec.all[i] += r.qty;
     if (r.brand === 'HAKKIN') rec.HAKKIN[i] += r.qty;
     else if (r.brand === 'IWASAKI') rec.IWASAKI[i] += r.qty;
@@ -2100,8 +2074,8 @@ function petAggAll() {
     if (excl && state.actMaxDate && r.date <= state.actMaxDate) continue;
     add(r);
   }
-  const data = { months, byGroup };
-  petCache = { act: state.act, plan: state.plan, fy, ver: petVer, excl, data };
+  const data = secs.map((s) => ({ fy: s.fy, months: s.months, byGroup: s.byGroup }));
+  petCache = { act: state.act, plan: state.plan, from, to, ver: petVer, excl, data };
   return data;
 }
 
@@ -2166,6 +2140,7 @@ function renderPetSettings() {
 function petAggTableHtml(brand, fyVal, data, withColgroup = true) {
   const gs = settings.petGroups;
   const months = data.months;
+  const n = months.length;
   const byGroup = data.byGroup;
   const monthLabels = months.map((m) => Number(m.slice(5)) + '月');
   const planCols = brand ? 1 : 3;
@@ -2173,20 +2148,20 @@ function petAggTableHtml(brand, fyVal, data, withColgroup = true) {
   if (withColgroup) {
     html += '<colgroup><col style="width:54px"><col><col style="width:78px">';
     if (!brand) html += '<col style="width:78px"><col style="width:78px">';
-    html += '<col style="width:50px">'.repeat(12) + '<col style="width:78px"><col style="width:72px"></colgroup>';
+    html += '<col style="width:50px">'.repeat(n) + '<col style="width:78px"><col style="width:72px"></colgroup>';
   }
   html +=
     '<thead><tr><th rowspan="2">集計区分</th><th rowspan="2">ペットネーム群名称</th>' +
     `<th colspan="${planCols}" class="mhead">年度生産予定台数（計画）</th>` +
-    '<th colspan="12" class="mhead">月別 生産数（実績／計画）</th>' +
+    `<th colspan="${n}" class="mhead">月別 生産数（実績／計画）</th>` +
     '<th rowspan="2">小計</th><th rowspan="2">進捗率</th></tr><tr>' +
     (brand ? `<th>${brand}</th>` : '<th>IWASAKI</th><th>HAKKIN</th><th>小計</th>') +
     monthLabels.map((m) => `<th>${m}</th>`).join('') +
     '</tr></thead><tbody>';
-  const empty = Array(12).fill(0);
+  const empty = Array(n).fill(0);
   let sumD = 0;
   let sumE = 0;
-  const sumMonths = Array(12).fill(0);
+  const sumMonths = Array(n).fill(0);
   let sumTotal = 0;
   for (const g of gs) {
     const rec = byGroup.get(g.key) || { all: empty, HAKKIN: empty, IWASAKI: empty };
@@ -2224,14 +2199,13 @@ function petAggTableHtml(brand, fyVal, data, withColgroup = true) {
 }
 
 function renderPetAgg() {
-  const table = $('#petAggTable');
-  if (!table) return;
+  const box = $('#petAggTable');
+  if (!box) return;
   const brand = petBrandFilter();
-  const fyVal = petFyValue();
-  syncPetFyOptions(fyVal);
-  const data = petAggAll();
-  const fyLab = $('#petFyLabel');
-  if (fyLab) fyLab.textContent = `${fyVal}年度（${fyVal}/04〜${fyVal + 1}/03）`;
+  const cond = currentConditions();
+  const secs = petAggSections(cond);
+  const perLab = $('#petFyLabel');
+  if (perLab) perLab.textContent = petPeriodText(cond);
   const dt = $('#petDate');
   if (dt) dt.textContent = petToday();
   const chk = $('#petExcludePast');
@@ -2242,7 +2216,23 @@ function renderPetAgg() {
       ? '実績最終日以前の計画行も含めます。'
       : '実績最終日以前の計画行は除外。';
   }
-  table.innerHTML = petAggTableHtml(brand, fyVal, data, true);
+  if (!secs.length) {
+    box.innerHTML = '';
+    return;
+  }
+  const multi = secs.length > 1;
+  box.innerHTML = secs
+    .map((d) => {
+      const n = d.months.length;
+      const minW = 626 + n * 50;
+      return (
+        (multi
+          ? `<div class="snapfy">FY${d.fy}（${d.months[0].replace('-', '/')}〜${d.months[n - 1].replace('-', '/')}）</div>`
+          : '') +
+        `<table class="petagg" style="min-width:${minW}px">${petAggTableHtml(brand, d.fy, d, true)}</table>`
+      );
+    })
+    .join('');
 }
 
 let runTimer = null;
@@ -2336,10 +2326,11 @@ function monthlyLegendHtml(series) {
     .join('');
 }
 
-function chartMonthlySvg(months, d, targets, series, goal) {
+function chartMonthlySvg(months, d, targets, series, goal, cumSrc = null) {
   const gName = (goal && goal.name) || '目標';
   const gCum = (goal && goal.cum) || '累計目標';
   const gFmt = (goal && goal.fmt) || fmtQty;
+  const dc = cumSrc || d;
   const W = 780;
   const H = 280;
   const L = 62;
@@ -2349,28 +2340,33 @@ function chartMonthlySvg(months, d, targets, series, goal) {
   const B = 34;
   const pw = W - L - R;
   const ph = H - T - B;
+  const monthFy = months.map((m) => fyOfYm(m));
   const totals = months.map((m) => series.reduce((s, x) => s + (x.map.get(m) || 0), 0));
   const targetVals = targets ? months.map((m) => targets.get(m) || 0) : [];
   const top = niceMax(Math.max(1, ...totals, ...targetVals));
   const slot = pw / Math.max(1, months.length);
   const bw = Math.min(34, slot * 0.52);
   const midX = (i) => L + slot * i + slot / 2;
-  const cumOf = (map) => {
-    let s = 0;
-    return months.map((m) => (s += map.get(m) || 0));
-  };
+  const fyKeysTo = (m) => fyMonths(fyOfYm(m)).map((x) => x.key);
   let cumTarget = null;
   let cumActPlan = null;
   let topR = 1;
   if (hasCum) {
-    const cumAct = cumOf(d.act);
-    const cumPlan = cumOf(d.plan);
-    cumActPlan = months.map((_, i) => cumAct[i] + cumPlan[i]);
-    let s = 0;
+    cumActPlan = months.map((m) => {
+      let s = 0;
+      for (const k of fyKeysTo(m)) {
+        if (k > m) break;
+        s += (dc.act.get(k) || 0) + (dc.plan.get(k) || 0);
+      }
+      return s;
+    });
     cumTarget = months.map((m) => {
-      const t = targets.get(m);
-      if (!t) return null;
-      s += t;
+      if (!targets.get(m)) return null;
+      let s = 0;
+      for (const k of fyKeysTo(m)) {
+        if (k > m) break;
+        s += targets.get(k) || 0;
+      }
       return s;
     });
     topR = niceMax(Math.max(1, ...cumActPlan, ...cumTarget.filter((v) => v !== null)));
@@ -2412,10 +2408,11 @@ function chartMonthlySvg(months, d, targets, series, goal) {
     let cur = [];
     months.forEach((m, i) => {
       const t = targets.get(m);
-      if (!t) {
+      const fyBreak = i > 0 && monthFy[i] !== monthFy[i - 1];
+      if (fyBreak || !t) {
         if (cur.length) segs.push(cur);
         cur = [];
-        return;
+        if (!t) return;
       }
       cur.push({ x: midX(i), y: T + ph - (t / top) * ph, m, t });
     });
@@ -2432,10 +2429,11 @@ function chartMonthlySvg(months, d, targets, series, goal) {
       const csegs = [];
       let ccur = [];
       vals.forEach((v, i) => {
-        if (v === null) {
+        const fyBreak = i > 0 && monthFy[i] !== monthFy[i - 1];
+        if (v === null || fyBreak) {
           if (ccur.length) csegs.push(ccur);
           ccur = [];
-          return;
+          if (v === null) return;
         }
         ccur.push({ x: midX(i), y: T + ph - (v / topR) * ph, m: months[i], v });
       });
@@ -2598,6 +2596,18 @@ function snapData(cond) {
   };
 }
 
+function snapSections(cond) {
+  const months = monthRange(cond.from, cond.to);
+  const fys = Array.from(new Set(months.map((m) => fyOfYm(m)))).sort((a, b) => a - b);
+  if (!fys.length) return [];
+  return fys.map((fy) => {
+    const d = snapData({ ...cond, from: `${fy}-04`, to: `${fy + 1}-03` });
+    d.selFrom = cond.from;
+    d.selTo = cond.to;
+    return d;
+  });
+}
+
 function snapRows(d, view) {
   const n = d.months.length;
   const sum = (a) => a.reduce((s, v) => s + (v || 0), 0);
@@ -2692,26 +2702,55 @@ function snapTableMarkup(d, view, withCols = true, widths = null) {
   return html;
 }
 
-function snapMetaText(d, view) {
+function snapMetaText(d, view, list = null) {
   const base =
     view === 'qty'
       ? '防爆製品：ＬＥＤ照明器具 生産実績／計画数　現状'
       : '伊東電機・茨城工場 生産予算と実績／計画　現状';
-  return `${base}　／　年度: ${d.fy}　／　基準日: ${d.dateText}　／　期間: ${d.from.replace('-', '/')}〜${d.to.replace('-', '/')}` +
+  const secs = list && list.length ? list : [d];
+  const fyText = secs.map((x) => x.fy).join('・');
+  const first = secs[0];
+  const last = secs[secs.length - 1];
+  const pFrom = first.selFrom || first.from;
+  const pTo = last.selTo || last.to;
+  const fullFy = pFrom === first.from && pTo === last.to;
+  return `${base}　／　年度: ${fyText}　／　基準日: ${first.dateText}　／　期間: ${pFrom.replace('-', '/')}〜${pTo.replace('-', '/')}${fullFy ? '' : '（年度全体 4〜3月で集計）'}` +
     (view === 'amt' ? '　／　単位：千円' : '');
+}
+
+function snapReportHtml(list, view, gap = false) {
+  const secs = Array.isArray(list) ? list : [list];
+  const multi = secs.length > 1;
+  const widths = { item: 210, month: 56, total: 78 };
+  let html = `<p class="repmeta"${gap ? ' style="margin-top:14px"' : ''}>${escapeHtml(snapMetaText(secs[0], view, multi ? secs : null))}</p>`;
+  for (const d of secs) {
+    if (multi) {
+      html += `<p class="repmeta" style="font-weight:700;color:#1d3f73;margin-top:10px">FY${d.fy}（${d.from.replace('-', '/')}〜${d.to.replace('-', '/')}）</p>`;
+    }
+    html += `<div class="tblwrap"><table class="snaptable">${snapTableMarkup(d, view, true, widths)}</table></div>`;
+  }
+  return html;
 }
 
 function renderSnapTable() {
   const table = $('#snapTable');
   if (!table) return;
   const meta = $('#snapMeta');
-  if (!lastSnap) {
+  const list = Array.isArray(lastSnap) ? lastSnap : lastSnap ? [lastSnap] : [];
+  if (!list.length) {
     table.innerHTML = '';
     if (meta) meta.textContent = '';
     return;
   }
-  table.innerHTML = snapTableMarkup(lastSnap, snapView, true);
-  if (meta) meta.textContent = snapMetaText(lastSnap, snapView);
+  const multi = list.length > 1;
+  table.innerHTML = list
+    .map(
+      (d) =>
+        (multi ? `<div class="snapfy">FY${d.fy}（${d.from.replace('-', '/')}〜${d.to.replace('-', '/')}）</div>` : '') +
+        `<table class="snaptable">${snapTableMarkup(d, snapView, true)}</table>`
+    )
+    .join('');
+  if (meta) meta.textContent = snapMetaText(list[0], snapView, multi ? list : null);
   const kind = $('#snapKind');
   if (kind) kind.textContent = snapView === 'amt' ? '生産金額' : '生産数量';
 }
@@ -2731,13 +2770,19 @@ function renderDashboard(cond, agg, un) {
     <div class="kpi">計画<b>${fmt(planT)}</b></div>
     <div class="kpi">明細<b>${agg.count.toLocaleString()}件</b></div>
     <div class="kpi">未照合<b>${un ? un.length : 0}製品</b></div>`;
-  const goalFy = fyOfYm(cond.from) || settings.fy;
+  const goalFys = Array.from(new Set(agg.months.map((m) => fyOfYm(m)))).sort((a, b) => a - b);
+  const multiFyMap = (fn) => {
+    const m = new Map();
+    for (const fy of goalFys) for (const [k, v] of fn(cond.brand || '', fy)) m.set(k, v);
+    return m;
+  };
   const goal =
     cond.view === 'qty'
-      ? { map: targetMap(cond.brand || '', goalFy), name: '目標', cum: '累計目標', legend: '月別目標', fmt: fmtQty }
+      ? { map: multiFyMap(targetMap), name: '目標', cum: '累計目標', legend: '月別目標', fmt: fmtQty }
       : cond.view === 'amt'
-      ? { map: amountBudgetMap(cond.brand || '', goalFy), name: '予算', cum: '累計予算', legend: '月別予算', fmt: fmtAmt }
+      ? { map: multiFyMap(amountBudgetMap), name: '予算', cum: '累計予算', legend: '月別予算', fmt: fmtAmt }
       : null;
+  const goalFyText = goalFys.map((f) => `FY${f}`).join('・');
   const targets = goal ? goal.map : null;
   const hasCum = targets !== null;
   const hasTarget = !!(targets && targets.size);
@@ -2745,7 +2790,7 @@ function renderDashboard(cond, agg, un) {
   const brandNote = cond.brand ? `（${cond.brand}）` : '';
   $('#dashNote').textContent =
     `${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')} ・ ${viewLabel}` +
-    (hasCum ? ` ・ 累計（右軸）${hasTarget ? `・${goal.cum} FY${goalFy}${brandNote}` : ''}` : '');
+    (hasCum ? ` ・ 累計（右軸）${hasTarget ? `・${goal.cum} ${goalFyText}${brandNote}` : ''}` : '');
   $('#legendMonthly').innerHTML =
     monthlyLegendHtml(series) +
     (hasCum
@@ -2753,7 +2798,14 @@ function renderDashboard(cond, agg, un) {
         (hasTarget ? `<span><i class="lswatch" style="background:#c0392b"></i>${goal.cum}</span>` : '') +
         '<span><i class="lswatch" style="background:#0f7a4a"></i>累計実績＋計画</span>'
       : '');
-  $('#chartMonthly').innerHTML = chartMonthlySvg(agg.months, d, targets, series, goal);
+  const dCum = agg.months.length
+    ? dashData({
+        ...cond,
+        from: `${fyOfYm(agg.months[0])}-04`,
+        to: `${fyOfYm(agg.months[agg.months.length - 1]) + 1}-03`
+      })
+    : d;
+  $('#chartMonthly').innerHTML = chartMonthlySvg(agg.months, d, targets, series, goal, dCum);
   const brandParts = [
     { label: 'HAKKIN', value: d.brand.HAKKIN, color: BRAND_COLORS.HAKKIN },
     { label: 'IWASAKI', value: d.brand.IWASAKI, color: BRAND_COLORS.IWASAKI }
@@ -2768,7 +2820,7 @@ function renderDashboard(cond, agg, un) {
     chartDonutSvg(kindParts.length ? kindParts : [{ label: '該当なし', value: 1, color: '#e8eef8' }], fmtAxis(agg.grand, amt), '合計') +
     legendHtml(kindParts, amt);
   $('#chartTop').innerHTML = chartTopHtml(agg, amt);
-  lastSnap = snapData(cond);
+  lastSnap = snapSections(cond);
   snapView = cond.view === 'amt' ? 'amt' : 'qty';
   renderSnapTable();
 }
@@ -2845,6 +2897,7 @@ section h2 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var
 .petagg tbody tr.totalrow th, .petagg tbody tr.totalrow td { background: #d8e8fc; font-weight: 700; }
 .petagg td.zero { color: #9aa8bb; }
 .petbrandtitle { margin: 14px 0 6px; font-size: 12.5px; font-weight: 700; color: #23324a; }
+.petfy { margin: 8px 0 4px; font-size: 11px; font-weight: 700; color: #0b53cf; }
 .repmeta { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
 footer { margin-top: 18px; color: #7d8aa0; font-size: 11.5px; text-align: right; }
 @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } .kpis { gap: 16px; } }
@@ -2882,8 +2935,7 @@ function buildDashboardReport(cond, t = new Date()) {
   const dt = `${t.getFullYear()}/${pad2(t.getMonth() + 1)}/${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
   const eigyo = cond.eigyo ? Array.from(cond.eigyo).map((v) => v || '（空欄）').join('、') : 'すべて';
   const muki = cond.muki ? Array.from(cond.muki).map((v) => v || '（空欄）').join('、') : 'すべて';
-  const petFyVal = petFyValue();
-  const petData = petAggAll();
+  const petSecs = petAggSections(cond);
   const petTables = [
     ['全社', ''],
     ['IWASAKI', 'IWASAKI'],
@@ -2891,11 +2943,19 @@ function buildDashboardReport(cond, t = new Date()) {
   ]
     .map(
       ([label, brandKey]) =>
-        `<p class="petbrandtitle">${label}</p><div class="petwrap"><table class="petagg">` +
-        `${petAggTableHtml(brandKey, petFyVal, petData, false)}</table></div>`
+        `<p class="petbrandtitle">${label}</p>` +
+        petSecs
+          .map(
+            (d) =>
+              (petSecs.length > 1
+                ? `<p class="petfy">FY${d.fy}（${d.months[0].replace('-', '/')}〜${d.months[d.months.length - 1].replace('-', '/')}）</p>`
+                : '') +
+              `<div class="petwrap"><table class="petagg">${petAggTableHtml(brandKey, d.fy, d, false)}</table></div>`
+          )
+          .join('')
     )
     .join('');
-  const snapRep = snapData(cond);
+  const snapReps = snapSections(cond);
   const rows = [
     ['対象期間', `${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')}`],
     ['データ区分', SRC_LABELS[cond.src] || cond.src],
@@ -2906,7 +2966,7 @@ function buildDashboardReport(cond, t = new Date()) {
     ['向先名', muki],
     ['ブランド', cond.brand || '全社（すべて）'],
     ['実績最終日以前の計画行', cond.overlap ? '除外する' : '含める'],
-    ['ペットネーム群の年度', `FY${petFyVal}（${petFyVal}/04〜${petFyVal + 1}/03）`],
+    ['ペットネーム群の対象期間', `${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')}（対象期間に含まれる年度の全体4〜3月を年度ごとの表で集計）`],
     ['ペットネーム群ブランド', '全社／IWASAKI／HAKKIN（3表）'],
     ['ペットネーム群の実績最終日以前の計画行', settings.petExcludePastPlan === false ? '含める' : '除外する'],
     ['集計日', petToday()]
@@ -2944,11 +3004,9 @@ function buildDashboardReport(cond, t = new Date()) {
     </section>
     <section>
       <h2>生産計画 現状集計表</h2>
-      <p class="repmeta">数量表はLED灯具、金額表は全種別。期間・データ区分・ブランド等は集計条件に連動します（種別は固定）。</p>
-      <p class="repmeta">${esc(snapMetaText(snapRep, 'qty'))}</p>
-      <div class="tblwrap"><table class="snaptable">${snapTableMarkup(snapRep, 'qty', true, { item: 210, month: 56, total: 78 })}</table></div>
-      <p class="repmeta" style="margin-top:14px">${esc(snapMetaText(snapRep, 'amt'))}</p>
-      <div class="tblwrap"><table class="snaptable">${snapTableMarkup(snapRep, 'amt', true, { item: 210, month: 56, total: 78 })}</table></div>
+      <p class="repmeta">数量表はLED灯具、金額表は全種別。期間・データ区分・ブランド等は集計条件に連動します（種別は固定）。対象期間が年度の途中から／途中まででも、対象期間に含まれる年度の全体（4〜3月）を年度ごとの表で掲載します。</p>
+      ${snapReportHtml(snapReps, 'qty')}
+      ${snapReportHtml(snapReps, 'amt', true)}
     </section>
     <div class="duo">
       <section><h2>ブランド構成</h2>${inner('#chartBrand')}</section>
@@ -2957,7 +3015,7 @@ function buildDashboardReport(cond, t = new Date()) {
     <section><h2>上位10 ペットネーム</h2>${inner('#chartTop')}</section>
     <section>
       <h2>5. ペットネーム群別生産計画数予実</h2>
-      <p class="repmeta">FY${petFyVal}（${petFyVal}/04〜${petFyVal + 1}/03）　／　集計日: ${petToday()}　／　ブランド: 全社・IWASAKI・HAKKIN（上から3表）　／　「2. 集計条件」に関わらずFY単位で生産数のみ集計（${settings.petExcludePastPlan === false ? '実績最終日以前の計画行も含む' : '実績最終日以前の計画行は除外'}）</p>
+      <p class="repmeta">対象期間: ${cond.from.replace('-', '/')}〜${cond.to.replace('-', '/')}　／　集計日: ${petToday()}　／　ブランド: 全社・IWASAKI・HAKKIN（上から3表）　／　「2. 集計条件」の対象期間に含まれる年度を、年度全体（4〜3月）の表で年度ごとに集計し、実績＋計画の生産数のみ対象（${settings.petExcludePastPlan === false ? '実績最終日以前の計画行も含む' : '実績最終日以前の計画行は除外'}）</p>
       ${petTables}
     </section>
   </main>
@@ -3421,33 +3479,32 @@ function petBrandLabel() {
   return sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : '全社（すべて）';
 }
 
-function buildPetAggWorkbook() {
-  const brand = petBrandFilter();
-  const fy = petFyValue();
-  const brandLabel = petBrandLabel();
-  const { months, byGroup } = petAggAll();
+function petSheetAoa(sec, brand, brandLabel, periodText) {
+  const { fy, months, byGroup } = sec;
   const gs = settings.petGroups;
+  const n = months.length;
   const monthLabels = months.map((m) => Number(m.slice(5)) + '月');
   const title = 'ペットネーム群別 生産計画数予実';
   const meta =
-    `年度: ${fy}年度（${fy}/04〜${fy + 1}/03）　／　ブランド: ${brandLabel}　／　集計日: ${petToday()}　／　` +
+    `年度: ${fy}年度（${fy}/04〜${fy + 1}/03 の年度全体で集計）　／　対象期間: ${periodText}　／　ブランド: ${brandLabel}　／　集計日: ${petToday()}　／　` +
     (settings.petExcludePastPlan === false
       ? '実績最終日以前の計画行も含む'
       : '実績最終日以前の計画行は除外');
+  const lastCol = 6 + n;
   const aoa = [
     [title],
     [meta],
     [],
-    ['集計区分', 'ペットネーム群名称', '年度生産予定台数（計画）', '', '', '月別 生産数（実績／計画）', ...Array(11).fill(''), '小計', '進捗率'],
+    ['集計区分', 'ペットネーム群名称', '年度生産予定台数（計画）', '', '', '月別 生産数（実績／計画）', ...Array(n - 1).fill(''), '小計', '進捗率'],
     ['', '', 'IWASAKI', 'HAKKIN', '小計', ...monthLabels, '', '']
   ];
-  const empty = Array(12).fill(0);
+  const zero = Array(n).fill(0);
   let sumD = 0;
   let sumE = 0;
-  const sumMonths = Array(12).fill(0);
+  const sumMonths = Array(n).fill(0);
   let sumTotal = 0;
   for (const g of gs) {
-    const rec = byGroup.get(g.key) || { all: empty, HAKKIN: empty, IWASAKI: empty };
+    const rec = byGroup.get(g.key) || { all: zero, HAKKIN: zero, IWASAKI: zero };
     const vals = brand ? rec[brand] : rec.all;
     const total = vals.reduce((s, v) => s + v, 0);
     const t = groupTarget(g, fy);
@@ -3458,54 +3515,60 @@ function buildPetAggWorkbook() {
     vals.forEach((v, i) => {
       sumMonths[i] += v;
     });
-    aoa.push([
-      g.key,
-      g.name,
-      t.iwasaki,
-      t.hakkin,
-      t.iwasaki + t.hakkin,
-      ...vals,
-      total,
-      denom > 0 ? total / denom : ''
-    ]);
+    aoa.push([g.key, g.name, t.iwasaki, t.hakkin, t.iwasaki + t.hakkin, ...vals, total, denom > 0 ? total / denom : '']);
   }
   const denomAll = brand === 'HAKKIN' ? sumE : brand === 'IWASAKI' ? sumD : sumD + sumE;
   aoa.push(['合計', '', sumD, sumE, sumD + sumE, ...sumMonths, sumTotal, denomAll > 0 ? sumTotal / denomAll : '']);
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [
-    { wch: 8 },
-    { wch: 34 },
-    { wch: 13 },
-    { wch: 13 },
-    { wch: 13 },
-    ...Array(12).fill({ wch: 9 }),
-    { wch: 13 },
-    { wch: 9 }
-  ];
+  ws['!cols'] = [{ wch: 8 }, { wch: 34 }, { wch: 13 }, { wch: 13 }, { wch: 13 }, ...Array(n).fill({ wch: 9 }), { wch: 13 }, { wch: 9 }];
   ws['!rows'] = [{ hpt: 22 }, {}, {}, { hpt: 30 }, { hpt: 20 }];
   ws['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 18 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 18 } },
+    { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } },
     { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } },
     { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } },
     { s: { r: 3, c: 2 }, e: { r: 3, c: 4 } },
-    { s: { r: 3, c: 5 }, e: { r: 3, c: 16 } },
-    { s: { r: 3, c: 17 }, e: { r: 4, c: 17 } },
-    { s: { r: 3, c: 18 }, e: { r: 4, c: 18 } }
-  ];
+    { s: { r: 3, c: 5 }, e: { r: 3, c: 4 + n } },
+    { s: { r: 3, c: 5 + n }, e: { r: 4, c: 5 + n } },
+    { s: { r: 3, c: lastCol }, e: { r: 4, c: lastCol } }
+  ].filter((m) => m.e.r > m.s.r || m.e.c > m.s.c);
   for (let r = 5; r <= 5 + gs.length; r++) {
-    for (let c = 2; c <= 17; c++) {
+    for (let c = 2; c <= 4 + n; c++) {
       const cell = ws[XLSX.utils.encode_cell({ r, c })];
       if (cell && typeof cell.v === 'number') cell.z = '#,##0';
     }
-    const rate = ws[XLSX.utils.encode_cell({ r, c: 18 })];
+    const rate = ws[XLSX.utils.encode_cell({ r, c: lastCol })];
     if (rate && typeof rate.v === 'number') rate.z = '0.0%';
   }
-  const sheetName = `${fy}年度_${brand || '全社'}`.replace(/[\\/:*?"<>|\[\]]/g, '').slice(0, 31);
+  return { ws, total: sumTotal };
+}
+
+function buildPetAggWorkbook() {
+  const brand = petBrandFilter();
+  const brandLabel = petBrandLabel();
+  const cond = currentConditions();
+  const secs = petAggSections(cond);
+  const periodText = petPeriodText(cond);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, sheetName);
-  return { wb, fy, brand: brand || '全社', brandLabel, total: sumTotal, count: gs.length };
+  let total = 0;
+  for (const sec of secs) {
+    const { ws, total: t } = petSheetAoa(sec, brand, brandLabel, periodText);
+    total += t;
+    const sheetName = `${sec.fy}年度_${brand || '全社'}`.replace(/[\\/:*?"<>|\[\]]/g, '').slice(0, 31);
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  }
+  return {
+    wb,
+    from: cond.from,
+    to: cond.to,
+    fys: secs.map((s) => s.fy),
+    brand: brand || '全社',
+    brandLabel,
+    total,
+    count: settings.petGroups.length,
+    sheets: secs.length
+  };
 }
 
 async function downloadPetAggXlsx() {
@@ -3518,17 +3581,34 @@ async function downloadPetAggXlsx() {
     return;
   }
   try {
-    const { wb, fy, brand, brandLabel, total, count } = buildPetAggWorkbook();
-    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array', bookSST: true, compression: true });
-    const styled = await styleDetailXlsx(buf, { headerRows: [4, 5], freeze: 'A6' });
-    const blob = styled || new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const res = buildPetAggWorkbook();
+    if (!res.sheets) {
+      logLine('ペットネーム群別集計のExcel出力: 対象期間の集計がありません');
+      return;
+    }
+    const buf = XLSX.write(res.wb, { bookType: 'xlsx', type: 'array', bookSST: true, compression: true });
+    let cur = buf;
+    let styledOk = false;
+    for (let i = 0; i < res.sheets; i++) {
+      try {
+        const next = await styleDetailXlsx(cur, { headerRows: [4, 5], freeze: 'A6', sheet: `xl/worksheets/sheet${i + 1}.xml` });
+        if (next) {
+          cur = await next.arrayBuffer();
+          styledOk = true;
+        }
+      } catch (e) {}
+    }
+    const blob = styledOk
+      ? new Blob([cur], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      : new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const st = stampText();
+    const fyText = res.fys.join('-');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `ペットネーム群別生産計画数予実_${fy}年度_${brand}_${st.slice(0, 8)}-${st.slice(8)}.xlsx`;
+    a.download = `ペットネーム群別生産計画数予実_${fyText}年度_${res.brand}_${st.slice(0, 8)}-${st.slice(8)}.xlsx`;
     a.click();
     URL.revokeObjectURL(a.href);
-    logLine(`ペットネーム群別集計をエクセル出力: ${fy}年度 ${brandLabel} ${count}区分 合計${fmtQty(total)}`);
+    logLine(`ペットネーム群別集計をエクセル出力: ${res.fys.map((f) => 'FY' + f).join('・')} ${res.brandLabel} ${res.count}区分 合計${fmtQty(res.total)}`);
   } catch (e) {
     logLine('ペットネーム群別集計のExcel出力: ' + (e && e.message ? e.message : e));
   }
@@ -4067,39 +4147,57 @@ async function importSettingsFile(file) {
   }
 }
 
-function snapSheetAoa(d, view) {
-  const rows = snapRows(d, view);
-  const n = d.months.length;
-  const labels = d.months.map((m) => Number(m.slice(5)) + '月');
-  const annual = n === 12 ? (view === 'qty' ? '年間数量' : '年間金額') : '合計';
+function snapSheetAoa(secs, view) {
+  const list = Array.isArray(secs) ? secs : [secs];
+  const multi = list.length > 1;
   const title =
     view === 'qty'
       ? '防爆製品：ＬＥＤ照明器具 生産実績／計画数　現状'
       : '伊東電機・茨城工場 生産予算と実績／計画　現状';
+  const first = list[0];
+  const last = list[list.length - 1];
+  const pFrom = first.selFrom || first.from;
+  const pTo = last.selTo || last.to;
+  const fullFy = pFrom === first.from && pTo === last.to;
   const meta =
-    `年度: ${d.fy}　／　基準日: ${d.dateText}　／　期間: ${d.from.replace('-', '/')}〜${d.to.replace('-', '/')}` +
+    `年度: ${list.map((d) => d.fy).join('・')}　／　基準日: ${first.dateText}　／　期間: ${pFrom.replace('-', '/')}〜${pTo.replace('-', '/')}${fullFy ? '' : '（年度全体 4〜3月で集計）'}` +
     (view === 'amt' ? '　／　単位：千円' : '');
-  const aoa = [
-    [title],
-    [meta],
-    [],
-    ['項目', ...labels, annual]
-  ];
-  for (const row of rows) {
-    aoa.push([
-      row.label,
-      ...row.vals.map((v) => (v == null ? '' : v)),
-      row.total == null ? '' : row.total
-    ]);
-  }
-  return aoa;
+  const aoa = [[title], [meta], []];
+  const typeByRow = [];
+  const headerRows = [];
+  list.forEach((d, di) => {
+    if (multi) {
+      if (di > 0) aoa.push([]);
+      aoa.push([`FY${d.fy}（${d.from.replace('-', '/')}〜${d.to.replace('-', '/')}）`]);
+    }
+    const n = d.months.length;
+    const labels = d.months.map((m) => Number(m.slice(5)) + '月');
+    const annual = n === 12 ? (view === 'qty' ? '年間数量' : '年間金額') : '合計';
+    headerRows.push(aoa.length + 1);
+    aoa.push(['項目', ...labels, annual]);
+    for (const row of snapRows(d, view)) {
+      aoa.push([
+        row.label,
+        ...row.vals.map((v) => (v == null ? '' : v)),
+        row.total == null ? '' : row.total
+      ]);
+      typeByRow[aoa.length - 1] = row.type;
+    }
+  });
+  return { aoa, typeByRow, headerRows };
 }
 
-function snapSheetFromAoa(aoa) {
+function snapSheetFromAoa(sheet) {
+  const aoa = sheet.aoa;
+  const headerRows = sheet.headerRows;
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  const n = aoa[3].length - 2;
+  let maxCols = 0;
+  for (const hr of headerRows) maxCols = Math.max(maxCols, (aoa[hr - 1] || []).length);
+  const n = Math.max(0, maxCols - 2);
   ws['!cols'] = [{ wch: 32 }, ...Array(n).fill({ wch: 9 }), { wch: 11 }];
-  ws['!rows'] = [{ hpt: 22 }, { hpt: 18 }, {}, { hpt: 28 }];
+  ws['!rows'] = aoa.map((_, i) =>
+    i === 0 ? { hpt: 22 } : i === 1 ? { hpt: 18 } : headerRows.includes(i + 1) ? { hpt: 28 } : {}
+  );
   ws['!merges'] = [
     { s: { r: 0, c: 0 }, e: { r: 0, c: n + 1 } },
     { s: { r: 1, c: 0 }, e: { r: 1, c: n + 1 } }
@@ -4107,42 +4205,41 @@ function snapSheetFromAoa(aoa) {
   return ws;
 }
 
-function buildSnapWorkbook(d = snapData(currentConditions())) {
-  const qRows = snapRows(d, 'qty');
-  const aRows = snapRows(d, 'amt');
-  const qAoa = snapSheetAoa(d, 'qty');
-  const aAoa = snapSheetAoa(d, 'amt');
-  const qws = snapSheetFromAoa(qAoa);
-  const aws = snapSheetFromAoa(aAoa);
-  const n = d.months.length;
-  for (let r = 4; r < qAoa.length; r++) {
-    const type = qRows[r - 4].type;
-    const z = type === 'pct0' ? '0%' : type === 'pct1' ? '0.0%' : '#,##0';
-    for (let c = 1; c <= n + 1; c++) {
-      const cell = qws[XLSX.utils.encode_cell({ r, c })];
-      if (cell && typeof cell.v === 'number') cell.z = z;
-    }
-  }
-  for (let r = 4; r < aAoa.length; r++) {
-    const type = aRows[r - 4].type;
-    const z = type === 'pct1' ? '0.0%' : '#,##0';
-    for (let c = 1; c <= n + 1; c++) {
-      const cell = aws[XLSX.utils.encode_cell({ r, c })];
-      if (cell && typeof cell.v === 'number') cell.z = z;
-    }
-  }
+function buildSnapWorkbook(secs = snapSections(currentConditions())) {
+  const list = Array.isArray(secs) ? secs : [secs];
+  const qSheet = snapSheetAoa(list, 'qty');
+  const aSheet = snapSheetAoa(list, 'amt');
+  const qws = snapSheetFromAoa(qSheet);
+  const aws = snapSheetFromAoa(aSheet);
+  const fmtSheet = (ws, sh) => {
+    sh.aoa.forEach((row, r) => {
+      const type = sh.typeByRow[r];
+      if (!type) return;
+      const z = type === 'pct0' ? '0%' : type === 'pct1' ? '0.0%' : '#,##0';
+      for (let c = 1; c < row.length; c++) {
+        const cell = ws[XLSX.utils.encode_cell({ r, c })];
+        if (cell && typeof cell.v === 'number') cell.z = z;
+      }
+    });
+  };
+  fmtSheet(qws, qSheet);
+  fmtSheet(aws, aSheet);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, qws, '生産数量計画現状');
   XLSX.utils.book_append_sheet(wb, aws, '生産予算金額状況');
-  return { wb, d };
+  return { wb, d: list[0], list, qHdr: qSheet.headerRows, aHdr: aSheet.headerRows };
 }
 
-async function styleSnapWorkbook(buf) {
-  let styled = await styleDetailXlsx(buf, { headerRows: [4], freeze: 'B5' });
+async function styleSnapWorkbook(buf, qHdr = [4], aHdr = [4]) {
+  let styled = await styleDetailXlsx(buf, { headerRows: qHdr, freeze: `B${(qHdr[0] || 4) + 1}` });
   if (!styled) return null;
   try {
     const ab = await styled.arrayBuffer();
-    const styled2 = await styleDetailXlsx(ab, { headerRows: [4], freeze: 'B5', sheet: 'xl/worksheets/sheet2.xml' });
+    const styled2 = await styleDetailXlsx(ab, {
+      headerRows: aHdr,
+      freeze: `B${(aHdr[0] || 4) + 1}`,
+      sheet: 'xl/worksheets/sheet2.xml'
+    });
     return styled2 || styled;
   } catch (e) {
     return styled;
@@ -4159,20 +4256,25 @@ async function downloadSnapXlsx() {
     return;
   }
   try {
-    const d = snapData(currentConditions());
-    const { wb } = buildSnapWorkbook(d);
+    const list = snapSections(currentConditions());
+    const { wb, qHdr, aHdr } = buildSnapWorkbook(list);
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array', bookSST: true, compression: true });
-    const styled = await styleSnapWorkbook(buf);
+    const styled = await styleSnapWorkbook(buf, qHdr, aHdr);
     const blob = styled || new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const st = stampText();
+    const fyText = list.map((d) => d.fy).join('-');
+    const first = list[0];
+    const last = list[list.length - 1];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `生産計画_現状集計_${d.fy}年度_${st.slice(0, 8)}-${st.slice(8)}.xlsx`;
+    a.download = `生産計画_現状集計_${fyText}年度_${st.slice(0, 8)}-${st.slice(8)}.xlsx`;
     a.click();
     URL.revokeObjectURL(a.href);
+    const qtySum = list.reduce((s, d) => s + d.qty.total.reduce((x, v) => x + v, 0), 0);
+    const amtSum = list.reduce((s, d) => s + d.amt.total.reduce((x, v) => x + v, 0), 0);
     logLine(
-      `生産計画 現状集計表をエクセル出力: ${d.fy}年度 ${d.from.replace('-', '/')}〜${d.to.replace('-', '/')} ` +
-        `数量${fmtQty(d.qty.total.reduce((s, v) => s + v, 0))}／金額${fmtInt(d.amt.total.reduce((s, v) => s + v, 0) / 1000)}千円`
+      `生産計画 現状集計表をエクセル出力: ${fyText}年度 ${first.from.replace('-', '/')}〜${last.to.replace('-', '/')} ` +
+        `数量${fmtQty(qtySum)}／金額${fmtInt(amtSum / 1000)}千円`
     );
   } catch (e) {
     logLine('生産計画 現状集計表のExcel出力: ' + (e && e.message ? e.message : e));
@@ -4666,7 +4768,6 @@ function wire() {
       renderPetAgg();
     });
     $('#petBrand').addEventListener('change', renderPetAgg);
-    $('#petFySel').addEventListener('change', renderPetAgg);
     $('#petExcludePast').addEventListener('change', (e) => {
       settings.petExcludePastPlan = !!(e.target && e.target.checked);
       saveSettings();
