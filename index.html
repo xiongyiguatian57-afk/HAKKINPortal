@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 最終更新: 202612101525 (yyyymmddhhmm)。index.html を更新した際は、フッター左側の番号とこのコメントを同じ日時(更新日時)に揃えて更新すること。 -->
+<!-- 最終更新: 202612251514 (yyyymmddhhmm)。index.html を更新した際は、フッター左側の番号とこのコメントを同じ日時(更新日時)に揃えて更新すること。 -->
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -457,6 +457,52 @@
   }
   a.docs-launcher .dl-go svg { width: 11px; height: 11px; }
 
+  /* ---------- 起動時スプラッシュ ---------- */
+  body.splash-open { overflow: hidden; }
+  #splash {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgba(240, 249, 255, 0.72);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    transition: opacity .35s ease;
+  }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash img {
+    display: block;
+    width: auto; height: auto;
+    max-width: min(92vw, 920px);
+    max-height: 84vh;
+    border-radius: 16px;
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-2), 0 30px 70px -20px rgba(30, 58, 138, 0.45);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  #splash img:hover {
+    transform: translateY(-2px) scale(1.008);
+    box-shadow: var(--shadow-2), 0 36px 80px -20px rgba(30, 58, 138, 0.55);
+  }
+  #splash img:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.55); outline-offset: 4px; }
+  #splash-tip {
+    position: fixed; z-index: 1001;
+    left: 0; top: 0;
+    transform: translate(-50%, calc(-100% - 14px));
+    padding: 6px 12px; border-radius: 9999px;
+    background: rgba(30, 58, 138, 0.94);
+    color: #ffffff;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px -8px rgba(30, 58, 138, 0.80);
+    pointer-events: none;
+    opacity: 0; visibility: hidden;
+    transition: opacity .18s ease;
+  }
+  #splash-tip.show { opacity: 1; visibility: visible; }
+
   /* ---------- Footer ---------- */
   footer.bottom {
     border-top: 1px solid var(--line);
@@ -495,7 +541,12 @@
   }
 </style>
 </head>
-<body>
+<body class="splash-open">
+
+<div id="splash" role="dialog" aria-modal="true" aria-label="新年のご挨拶">
+  <img id="splash-img" src="./newyear2026.jpg" alt="2026年 本年も大変お世話になりました — 伊東電機株式会社" tabindex="0" draggable="false">
+</div>
+<div id="splash-tip" role="tooltip">クリックするとメニューを表示します</div>
 
 <header class="top">
   <div class="brand">
@@ -889,7 +940,7 @@
 </main>
 
 <footer class="bottom">
-  <div>© 2026 伊東電機株式会社 謹製 — 白金ブランド 製販連携 業務ポータル 202612101525</div>
+  <div>© 2026 伊東電機株式会社 謹製 — 白金ブランド 製販連携 業務ポータル 202612251514</div>
   <div class="doc-links">
     <a href="https://iwasaki365-my.sharepoint.com/:u:/g/personal/ogawa-takumi_eye_co_jp/IQBmgnsefEhkSJ0Mbrsu1kmWAfeFp1R540dQjLEcOqgI7TA?e=JIsx9J" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6 H16 M7 7.6 L11 16.4 M17 7.6 L13 16.4"/></svg>
@@ -927,6 +978,31 @@
     empty.classList.toggle('show', total === 0);
   }
   q.addEventListener('input', apply);
+
+  const splash = document.getElementById('splash');
+  const splashImg = document.getElementById('splash-img');
+  const splashTip = document.getElementById('splash-tip');
+  function moveTip(x, y) {
+    splashTip.style.left = x + 'px';
+    splashTip.style.top = y + 'px';
+    splashTip.style.transform = y < 90
+      ? 'translate(-50%, 18px)'
+      : 'translate(-50%, calc(-100% - 14px))';
+  }
+  splashImg.addEventListener('mouseenter', (e) => { moveTip(e.clientX, e.clientY); splashTip.classList.add('show'); });
+  splashImg.addEventListener('mousemove', (e) => { moveTip(e.clientX, e.clientY); });
+  splashImg.addEventListener('mouseleave', () => splashTip.classList.remove('show'));
+  function closeSplash() {
+    if (!splash || splash.classList.contains('hide')) return;
+    splashTip.classList.remove('show');
+    splash.classList.add('hide');
+    document.body.classList.remove('splash-open');
+    setTimeout(() => splash.remove(), 350);
+  }
+  splashImg.addEventListener('click', closeSplash);
+  splashImg.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSplash(); }
+  });
 </script>
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4bc70e2c01a94c73b74392e4234840661791215815920" integrity="sha512-L0ha0OXavK/8okipN9F8BtP84dg9DUhPERbBXzwI6dgTA55d2+yweo3pn5CSFYs45/r8md2+xvUPtTdvTNRfjA==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
