@@ -485,11 +485,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sub">受注データ（計画）×生産仕入実績（実績）×型番とペットネーム対比表</div>
   </div>
   <div class="stamp">
-    <span class="rev">Rev.2.44</span>
-    <span class="stampdate">更新: 2026-12-28 14:03</span>
+    <span class="rev">Rev.2.45</span>
+    <span class="stampdate">更新: 2026-12-28 14:11</span>
     <details class="revlog">
       <summary>更新履歴</summary>
       <ul>
+        <li><b>Rev.2.45</b>2026-12-28 集計データ詳細出力のExcel（28列）の最終列AB列に「ブランド種別」を追加。ブランド判定結果（HAKKIN／IWASAKI）を出力し、オートフィルタ範囲をAB列まで拡張</li>
         <li><b>Rev.2.44</b>2026-12-28 集計データ詳細出力のExcel「製造部門コード」（N列）に、実績行の部門コードも出力するよう変更（従来は計画行のみ出力し、実績行は空欄）</li>
         <li><b>Rev.2.43</b>2026-12-28 集計データ詳細出力のExcel（27列）の空欄だったAA列に「中品目」を追加。ヘッダー名を「中品目」とし、オートフィルタ範囲をAA列まで拡張（あわせて書式後処理でヘッダーセルの参照から行番号が欠ける不具合を修正）</li>
         <li><b>Rev.2.42</b>2026-12-28 「2. 集計条件」の中品目を複数選択（全選択／全解除付き）に変更。選択した中品目コードのいずれかに該当する明細で集計・ダッシュボード・現状集計表・詳細出力・配布用HTMLを絞り込み（全選択または未選択は「すべて」と同じ）</li>
@@ -3174,9 +3175,9 @@ const DETAIL_HEAD = [
   'ＮＯ', '担当', '製品コード', '製品名', '入庫日\n(オーダーステイタス)', '生産数', '残数',
   '登録日\n(キーイン日)', '希望日\n(希望納期)', '営Ｃ', '向先名', '受注ＮＯ', '完了\n数量',
   '製造部門コード', '代表入庫場所', '最新販売原価', '関連購入単価', '金額', '',
-  '関連購入単価\n金額', 'ライン名', '', '月', 'ペットネーム', '基本生産計画対象', 'LED灯具', '中品目'
+  '関連購入単価\n金額', 'ライン名', '', '月', 'ペットネーム', '基本生産計画対象', 'LED灯具', '中品目', 'ブランド種別'
 ];
-const DETAIL_WIDTHS = [9.13, 9.13, 14.63, 30.88, 15, 10.88, 9.13, 16.13, 14.13, 9.13, 13.25, 15, 9.13, 18.63, 16.63, 16.63, 16.63, 13.5, 4.88, 20.75, 12.75, 4.88, 9.25, 37.88, 20.88, 12.75, 8.5];
+const DETAIL_WIDTHS = [9.13, 9.13, 14.63, 30.88, 15, 10.88, 9.13, 16.13, 14.13, 9.13, 13.25, 15, 9.13, 18.63, 16.63, 16.63, 16.63, 13.5, 4.88, 20.75, 12.75, 4.88, 9.25, 37.88, 20.88, 12.75, 8.5, 12];
 const DETAIL_NUMFMT = '#,##0_);[Red](#,##0)';
 
 function pad2(n) {
@@ -3244,11 +3245,12 @@ function detailAoa(cond) {
       r.pet || r.name,
       r.hanbai || '#N/A',
       r.kind || '#N/A',
-      r.chuhinmoku || ''
+      r.chuhinmoku || '',
+      r.brand || ''
     ]);
   }
   aoa.push([]);
-  aoa.push(new Array(27).fill('EOL'));
+  aoa.push(new Array(28).fill('EOL'));
   return { aoa, actN, planN, total: rows.length };
 }
 
@@ -3257,7 +3259,7 @@ function buildDetailWorkbook(cond, stamp = stampText()) {
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = DETAIL_WIDTHS.map((w) => ({ wch: w }));
   ws['!rows'] = [{ hpt: 37.5 }];
-  ws['!autofilter'] = { ref: `A1:AA${aoa.length}` };
+  ws['!autofilter'] = { ref: `A1:AB${aoa.length}` };
   for (let i = 1; i < aoa.length; i++) {
     const r = i + 1;
     for (const c of ['F', 'G', 'M', 'P', 'Q', 'R', 'T']) {
