@@ -362,7 +362,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   <div class="app-version-bar">
     <span class="avb-item" title="このファイルを最後に更新した日時">
       <span class="avb-label">版（更新日時）</span>
-      <span class="avb-code" id="appVersionCode">202612281516</span>
+      <span class="avb-code" id="appVersionCode">202612281543</span>
     </span>
   </div>
 
@@ -609,7 +609,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
         <span class="demand-key-note">発注予定仕様見込品型番が空欄の明細は代表形式で集計</span>
         <span id="demandInfo"></span>
         <span id="demandMsg"></span>
-        <button id="btnExportDemandCsv" class="ghost">⬇ CSV出力（需要集計一覧表）</button>
+        <button id="btnExportDemandXlsx" class="ghost">⬇ Excel出力（需要集計一覧表）</button>
       </div>
       <div class="mon-range-note" id="demandRangeNote" role="status" hidden></div>
       <div class="case-table-wrap">
@@ -624,7 +624,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
         <div class="demand-toolbar">
           <span id="tsuriguInfo"></span>
           <span id="tsuriguMsg"></span>
-          <button id="btnExportTsuriguCsv" class="ghost">⬇ CSV出力（吊具名別集計）</button>
+          <button id="btnExportTsuriguXlsx" class="ghost">⬇ Excel出力（吊具名別集計）</button>
         </div>
         <div class="case-table-wrap">
           <table id="tsuriguTable">
@@ -2922,6 +2922,197 @@ function _blobDL(content,type,name){
   a.href=url;a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1500);
 }
+// ================================================================
+// Excel出力の共通装飾（SheetJS CEはセル書式・ウィンドウ枠固定を書き出せないため、
+// 生成した .xlsx(ZIP) 内の styles.xml / sheetXML を直接補正する）
+//   ・1行目（ヘッダー行）: 黄色地・太字・中央寄せ
+//   ・1行目を固定（ウィンドウ枠の固定）
+//   ・データフィルター（ws["!autofilter"] を設定した範囲）
+// ================================================================
+const XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const _crcTable=(function(){
+  const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){
+    let c=n;
+    for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+    t[n]=c>>>0;
+  }
+  return t;
+})();
+function _crc32(bytes){
+  let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++) c=_crcTable[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function _readZipEntries(buf){
+  const u8=(buf instanceof Uint8Array)?buf:new Uint8Array(buf);
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-22-65535);i--){
+    if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  }
+  if(eocd<0) throw new Error("ZIP形式を解析できません");
+  const count=dv.getUint16(eocd+10,true);
+  const cdOff=dv.getUint32(eocd+16,true);
+  const td=new TextDecoder();
+  const entries=[];
+  let p=cdOff;
+  for(let i=0;i<count;i++){
+    if(dv.getUint32(p,true)!==0x02014b50) throw new Error("ZIP中央ディレクトリを解析できません");
+    const method=dv.getUint16(p+10,true);
+    const time=dv.getUint16(p+12,true);
+    const date=dv.getUint16(p+14,true);
+    const crc=dv.getUint32(p+16,true);
+    const compSize=dv.getUint32(p+20,true);
+    const uncompSize=dv.getUint32(p+24,true);
+    const nameLen=dv.getUint16(p+28,true);
+    const extraLen=dv.getUint16(p+30,true);
+    const commentLen=dv.getUint16(p+32,true);
+    const localOff=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nameLen));
+    const lnameLen=dv.getUint16(localOff+26,true);
+    const lextraLen=dv.getUint16(localOff+28,true);
+    const dataStart=localOff+30+lnameLen+lextraLen;
+    entries.push({name,method,time,date,crc,compSize,uncompSize,data:u8.subarray(dataStart,dataStart+compSize)});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+async function _zipEntryText(entry){
+  if(entry.method===0) return new TextDecoder().decode(entry.data);
+  if(entry.method===8 && typeof DecompressionStream!=="undefined"){
+    const stream=new Blob([entry.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new TextDecoder().decode(await new Response(stream).arrayBuffer());
+  }
+  throw new Error("ZIPエントリを展開できません（method="+entry.method+"）");
+}
+function _zipEntryReplaceText(entry,text){
+  const bytes=new TextEncoder().encode(text);
+  entry.method=0;
+  entry.data=bytes;
+  entry.compSize=bytes.length;
+  entry.uncompSize=bytes.length;
+  entry.crc=_crc32(bytes);
+}
+function _buildZip(entries){
+  const enc=new TextEncoder();
+  const parts=[]; const central=[]; let offset=0;
+  for(const e of entries){
+    const nameBytes=enc.encode(e.name);
+    const data=e.data;
+    const local=new Uint8Array(30+nameBytes.length);
+    const lv=new DataView(local.buffer);
+    lv.setUint32(0,0x04034b50,true);
+    lv.setUint16(4,20,true);
+    lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,e.method,true);
+    lv.setUint16(10,e.time,true);
+    lv.setUint16(12,e.date,true);
+    lv.setUint32(14,e.crc>>>0,true);
+    lv.setUint32(18,data.length,true);
+    lv.setUint32(22,e.uncompSize,true);
+    lv.setUint16(26,nameBytes.length,true);
+    lv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    parts.push(local,data);
+    central.push({e,nameBytes,offset});
+    offset+=local.length+data.length;
+  }
+  const cdParts=[]; let cdSize=0;
+  for(const item of central){
+    const e=item.e;
+    const c=new Uint8Array(46+item.nameBytes.length);
+    const cv=new DataView(c.buffer);
+    cv.setUint32(0,0x02014b50,true);
+    cv.setUint16(4,20,true);
+    cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true);
+    cv.setUint16(10,e.method,true);
+    cv.setUint16(12,e.time,true);
+    cv.setUint16(14,e.date,true);
+    cv.setUint32(16,e.crc>>>0,true);
+    cv.setUint32(20,e.data.length,true);
+    cv.setUint32(24,e.uncompSize,true);
+    cv.setUint16(28,item.nameBytes.length,true);
+    cv.setUint16(30,0,true);
+    cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true);
+    cv.setUint16(36,0,true);
+    cv.setUint32(38,0,true);
+    cv.setUint32(42,item.offset,true);
+    c.set(item.nameBytes,46);
+    cdParts.push(c); cdSize+=c.length;
+  }
+  const eocd=new Uint8Array(22);
+  const ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);
+  ev.setUint16(8,central.length,true);
+  ev.setUint16(10,central.length,true);
+  ev.setUint32(12,cdSize,true);
+  ev.setUint32(16,offset,true);
+  const out=new Uint8Array(offset+cdSize+22);
+  let pos=0;
+  parts.forEach(p=>{ out.set(p,pos); pos+=p.length; });
+  cdParts.forEach(c=>{ out.set(c,pos); pos+=c.length; });
+  out.set(eocd,pos);
+  return out;
+}
+function _patchStylesForHeader(xml){
+  const fontsM=/<fonts\b[^>]*>([\s\S]*?)<\/fonts>/.exec(xml);
+  const fillsM=/<fills\b[^>]*>([\s\S]*?)<\/fills>/.exec(xml);
+  const xfsM=/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml);
+  if(!fontsM || !fillsM || !xfsM) throw new Error("Excelスタイル情報を解析できません");
+  const fontCount=(fontsM[1].match(/<font(?:\s|>)/g)||[]).length;
+  const fillCount=(fillsM[1].match(/<fill(?:\s|>)/g)||[]).length;
+  const xfCount=(xfsM[1].match(/<xf(?:\s|>)/g)||[]).length;
+  const fontTag='<font><b val="1"/><sz val="12"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font>';
+  const fillTag='<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>';
+  const xfTag='<xf numFmtId="0" fontId="'+fontCount+'" fillId="'+fillCount+'" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>';
+  let out=xml;
+  out=out.replace(/<fonts\b[^>]*>[\s\S]*?<\/fonts>/, m=>m.replace(/count="\d+"/,'count="'+(fontCount+1)+'"').replace('</fonts>',fontTag+'</fonts>'));
+  out=out.replace(/<fills\b[^>]*>[\s\S]*?<\/fills>/, m=>m.replace(/count="\d+"/,'count="'+(fillCount+1)+'"').replace('</fills>',fillTag+'</fills>'));
+  out=out.replace(/<cellXfs\b[^>]*>[\s\S]*?<\/cellXfs>/, m=>m.replace(/count="\d+"/,'count="'+(xfCount+1)+'"').replace('</cellXfs>',xfTag+'</cellXfs>'));
+  return {xml:out, styleIdx:xfCount};
+}
+function _patchSheetHeaderRow(xml, styleIdx){
+  return xml.replace(/<row\b[^>]*\br="1"[^>]*>[\s\S]*?<\/row>/, function(rowXml){
+    return rowXml.replace(/<c\b([^>]*?)(\/?)>/g, function(m, attrs, slash){
+      if(!/\br="[A-Z]+1"/.test(attrs)) return m;
+      if(/\bs="\d+"/.test(attrs)) attrs=attrs.replace(/\bs="\d+"/,'s="'+styleIdx+'"');
+      else attrs+=' s="'+styleIdx+'"';
+      return "<c"+attrs+slash+">";
+    });
+  });
+}
+function _patchSheetFreezeTopRow(xml){
+  const pane='<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/>';
+  return xml.replace(/<sheetViews\b[^>]*>([\s\S]*?)<\/sheetViews>/, function(block, inner){
+    if(/<pane\b/.test(inner)) return block;
+    const self=/<sheetView\b([^>]*?)\/>/.exec(inner);
+    if(self) return block.replace(self[0], '<sheetView'+self[1]+'>'+pane+'</sheetView>');
+    const open=/<sheetView\b([^>]*)>/.exec(inner);
+    if(open) return block.replace(open[0], open[0]+pane);
+    return block;
+  });
+}
+async function writeStyledXlsx(wb, filename){
+  if(typeof XLSX==="undefined") throw new Error("Excelライブラリ（js/xlsx.full.min.js）が読み込まれていません。ファイルの配置を確認してください。");
+  const raw=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+  const entries=_readZipEntries(raw);
+  const stylesEntry=entries.find(e=>e.name==="xl/styles.xml");
+  if(!stylesEntry) throw new Error("Excelのスタイル情報が見つかりません");
+  const stylesPatched=_patchStylesForHeader(await _zipEntryText(stylesEntry));
+  _zipEntryReplaceText(stylesEntry, stylesPatched.xml);
+  for(const entry of entries){
+    if(!/^xl\/worksheets\/sheet\d+\.xml$/.test(entry.name)) continue;
+    let xml=await _zipEntryText(entry);
+    xml=_patchSheetHeaderRow(xml, stylesPatched.styleIdx);
+    xml=_patchSheetFreezeTopRow(xml);
+    _zipEntryReplaceText(entry, xml);
+  }
+  const bytes=_buildZip(entries);
+  _blobDL(bytes, XLSX_MIME, filename);
+}
 // 書き出し用に件名データを正規化（納入予定月=YYYY-MM、最終更新日時=YYYY-MM-DD HH:mm:ss）
 // Excel書き出し・JSON書き出しで同じ形式に揃えるための共通処理。
 function casesForExport(){
@@ -3012,7 +3203,7 @@ function casesToDetailsAoa(casesArr){
   });
   return aoa;
 }
-function exportDetailsXlsx(filtered){
+async function exportDetailsXlsx(filtered){
   const m=document.getElementById("shareMsg");
   if(typeof XLSX==="undefined"){
     if(m){ m.className="share-msg err"; m.textContent="Excelライブラリ（js/xlsx.full.min.js）が読み込まれていません。ファイルの配置を確認してください。"; }
@@ -3035,10 +3226,11 @@ function exportDetailsXlsx(filtered){
       const mc=ws[XLSX.utils.encode_cell({r:r,c:8})];
       if(mc && typeof mc.v==="number"){ mc.t="n"; mc.z="yyyy-mm"; delete mc.w; }
     }
+    if(aoa.length>1) ws["!autofilter"]={ref:"A1:"+XLSX.utils.encode_col(CSV_DETAIL_HEAD.length-1)+aoa.length};
     XLSX.utils.book_append_sheet(wb, ws, "件名明細");
     const d=new Date(); const pad=n=>String(n).padStart(2,"0");
     const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
-    XLSX.writeFile(wb, `kenmei_details${filtered?"_filtered":""}_${stamp}.xlsx`);
+    await writeStyledXlsx(wb, `kenmei_details${filtered?"_filtered":""}_${stamp}.xlsx`);
     const totalDetails=list.reduce((s,c)=>s+((c.details&&c.details.length)?c.details.length:1),0);
     if(m){
       m.className="share-msg ok";
@@ -3610,46 +3802,59 @@ function demandMonths(rawMonths, from, to){
 // 需要集計一覧表のCSV出力（UTF-8 BOM付き・画面と同じ絞り込み。
 // ただし納入予定月ヘッダは「最古月～最新月」まで抜け無く連続表示し、
 // データが存在しない月は 0 を記載する）
-function exportDemandCsv(){
-  const { months, grid, petTotal, monTotal, grand, pets, rangeFrom, rangeTo, keyLabel } = demandData();
-  const fullMonths = demandMonths(months, rangeFrom, rangeTo);   // ★ CSVヘッダ用に連続した月レンジへ変換（範囲指定を反映）
-  const csvCell = v => { const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-  // ★ 納入予定月ヘッダ（"YYYY-MM"）をそのままCSVに書き込むとExcelが日付と自動解釈し、
-  //   「Apr-26」のような英語月表記に変わってしまうため、①のCSV出力と同じ方針で
-  //   「YYYY/MM/01」形式に変換してヘッダへ出力する（集計データ自体はfullMonths（元の"YYYY-MM"）で参照する）
-  const headerMonths = fullMonths.map(monToCsvDate);
-  const lines = [];
-  lines.push([keyLabel, ...headerMonths, "総計"].map(csvCell).join(","));
-  pets.forEach(pet=>{
-    lines.push([pet, ...fullMonths.map(m=>(grid[pet]&&grid[pet][m])||0), petTotal[pet]||0].map(csvCell).join(","));
+// ②集計表（需要集計一覧表／吊具名別）を共通形式のExcel(.xlsx)へ出力する
+// 1行目=ヘッダー（黄色地・太字・中央寄せ）、1行目固定、データフィルター付き。
+// 納入予定月ヘッダは従来CSVと同じ「YYYY/MM/01」形式の文字列で出力する。
+async function exportDemandTableXlsx(opt){
+  const msg=document.getElementById(opt.msgId);
+  if(typeof XLSX==="undefined"){
+    if(msg) msg.textContent="Excelライブラリ（js/xlsx.full.min.js）が読み込まれていません。ファイルの配置を確認してください。";
+    return;
+  }
+  try{
+    const fullMonths=demandMonths(opt.months, opt.rangeFrom, opt.rangeTo);
+    const headerMonths=fullMonths.map(monToCsvDate);
+    const aoa=[[opt.keyLabel, ...headerMonths, "総計"]];
+    opt.keys.forEach(k=>{
+      aoa.push([k, ...fullMonths.map(m=>(opt.grid[k]&&opt.grid[k][m])||0), opt.rowTotal[k]||0]);
+    });
+    aoa.push(["総計", ...fullMonths.map(m=>opt.monTotal[m]||0), opt.grand]);
+    const wb=XLSX.utils.book_new();
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"]=[{wch:Math.max(22, ...opt.keys.map(k=>String(k).length+4))}].concat(fullMonths.map(()=>({wch:12})),[{wch:12}]);
+    // データフィルター範囲: ヘッダー行＋集計行（総計行は除く。集計行が0件なら総計行まで）
+    const filterLastRow=1+(opt.keys.length?opt.keys.length:1);
+    ws["!autofilter"]={ref:"A1:"+XLSX.utils.encode_col(aoa[0].length-1)+filterLastRow};
+    XLSX.utils.book_append_sheet(wb, ws, opt.sheetName.slice(0,31));
+    const name=opt.fileBase+"_"+_ts()+".xlsx";
+    await writeStyledXlsx(wb, name);
+    if(msg) msg.textContent="Excelを出力しました（"+name+"）";
+  }catch(err){
+    if(msg) msg.textContent="Excel出力に失敗しました: "+err.message;
+  }
+}
+function exportDemandExcel(){
+  const d=demandData();
+  if(!document.getElementById("demandMsg")) return;
+  return exportDemandTableXlsx({
+    months:d.months, rangeFrom:d.rangeFrom, rangeTo:d.rangeTo,
+    keyLabel:d.keyLabel, keys:d.pets, grid:d.grid, rowTotal:d.petTotal, monTotal:d.monTotal, grand:d.grand,
+    msgId:"demandMsg", sheetName:"需要集計一覧表", fileBase:"需要集計一覧表"
   });
-  lines.push(["総計", ...fullMonths.map(m=>monTotal[m]||0), grand].map(csvCell).join(","));
-  const name = "需要集計一覧表_"+_ts()+".csv";
-  _blobDL("\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8",name);
-  const msg = document.getElementById("demandMsg");
-  if(msg){ msg.textContent = "CSVを出力しました（"+name+"）"; }
+}
+// 吊具名別 需要集計一覧のExcel出力（画面と同じ絞り込み・月軸）
+function exportTsuriguExcel(){
+  const d=demandData();
+  if(!document.getElementById("tsuriguMsg")) return;
+  return exportDemandTableXlsx({
+    months:d.tsurigu.months, rangeFrom:d.rangeFrom, rangeTo:d.rangeTo,
+    keyLabel:"吊具名", keys:d.tsurigu.keys, grid:d.tsurigu.grid, rowTotal:d.tsurigu.rowTotal, monTotal:d.tsurigu.monTotal, grand:d.tsurigu.grand,
+    msgId:"tsuriguMsg", sheetName:"吊具名別需要集計", fileBase:"吊具名別需要集計"
+  });
 }
 
-// 吊具名別 需要集計一覧のCSV出力（画面と同じ絞り込み・月軸）
-function exportTsuriguCsv(){
-  const { sel, rangeFrom, rangeTo, tsurigu } = demandData();
-  const fullMonths = demandMonths(tsurigu.months, rangeFrom, rangeTo);
-  const csvCell = v => { const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-  const headerMonths = fullMonths.map(monToCsvDate);
-  const lines = [];
-  lines.push(["吊具名", ...headerMonths, "総計"].map(csvCell).join(","));
-  tsurigu.keys.forEach(k=>{
-    lines.push([k, ...fullMonths.map(m=>(tsurigu.grid[k]&&tsurigu.grid[k][m])||0), tsurigu.rowTotal[k]||0].map(csvCell).join(","));
-  });
-  lines.push(["総計", ...fullMonths.map(m=>tsurigu.monTotal[m]||0), tsurigu.grand].map(csvCell).join(","));
-  const name = "吊具名別需要集計_"+_ts()+".csv";
-  _blobDL("\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8",name);
-  const msg = document.getElementById("tsuriguMsg");
-  if(msg){ msg.textContent = "CSVを出力しました（"+name+"）"; }
-}
-
-document.getElementById("btnExportDemandCsv").addEventListener("click",exportDemandCsv);
-document.getElementById("btnExportTsuriguCsv").addEventListener("click",exportTsuriguCsv);
+document.getElementById("btnExportDemandXlsx").addEventListener("click",exportDemandExcel);
+document.getElementById("btnExportTsuriguXlsx").addEventListener("click",exportTsuriguExcel);
 ["demSearch","demFilterProb","demFilterSts","demandKeySel"].forEach(id=>{
   const el = document.getElementById(id);
   if(el) el.addEventListener(id==="demSearch"?"input":"change", renderDemand);
