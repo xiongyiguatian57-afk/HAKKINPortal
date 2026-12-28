@@ -270,7 +270,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <ul class="chips"><li>所要 15分</li><li>画面キャプチャ付き</li><li>コピーして使えるチェックリスト付き</li></ul>
       <div class="covermeta">
         <div>対象<br><b>初めて操作する方・運用担当者</b></div>
-        <div>版数<br><b>Rev.2.42</b></div>
+        <div>版数<br><b>Rev.2.43</b></div>
         <div>更新日<br><b>2026年12月28日</b></div>
       </div>
     </div>
@@ -451,7 +451,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
             <tr><td>Excel出力</td><td>表示中の集計表（ペットネーム×月＋総計）。1シート。<br><span class="small">シート名：<code>開始月_終了月</code>／数値書式・固定ペイン付き</span></td><td>定例の集計表を保存・加工したいとき</td></tr>
             <tr><td>表をコピー</td><td>表をタブ区切りテキストとしてコピー。</td><td>既存のExcelシートへ貼り付けたいとき</td></tr>
             <tr><td>未照合リストCSV</td><td>対象期間の未照合製品ごとの件数・数量・初回／最終入庫日。</td><td>マスタ担当へ修正を依頼するとき</td></tr>
-            <tr><td>集計データ詳細出力</td><td>条件に合う明細を27列のExcelに出力。<br><span class="small">ファイル名：<code>(集計出力)防爆製品生産計画(実績)現状yyyymmddhhmm.xlsx</code></span></td><td>数字の内訳を検証したいとき、現行Excelと突合したいとき</td></tr>
+            <tr><td>集計データ詳細出力</td><td>条件に合う明細を27列のExcelに出力（AA列に中品目）。<br><span class="small">ファイル名：<code>(集計出力)防爆製品生産計画(実績)現状yyyymmddhhmm.xlsx</code></span></td><td>数字の内訳を検証したいとき、現行Excelと突合したいとき</td></tr>
           </tbody>
         </table>
       </div>
@@ -658,7 +658,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <thead><tr><th>出力</th><th>操作場所</th><th>ファイル・シート</th><th>内容</th></tr></thead>
         <tbody>
           <tr><td>集計表 Excel</td><td>集計結果の「Excel出力」</td><td><code>shukei_suuryo_開始-終了.xlsx</code><br>シート：<code>開始月_終了月</code></td><td>ペットネーム×月＋総計。数値書式・固定ペイン付き。</td></tr>
-          <tr><td>明細 Excel</td><td>集計条件の「集計データ詳細出力」</td><td><code>(集計出力)防爆製品生産計画(実績)現状yyyymmddhhmm.xlsx</code></td><td>条件に合う明細27列。実績行と計画行を入庫日順に収録。</td></tr>
+          <tr><td>明細 Excel</td><td>集計条件の「集計データ詳細出力」</td><td><code>(集計出力)防爆製品生産計画(実績)現状yyyymmddhhmm.xlsx</code></td><td>条件に合う明細27列。実績行と計画行を入庫日順に収録。AA列に中品目を付記（未照合は空欄）。</td></tr>
           <tr><td>現状集計 Excel</td><td>現状集計表の「Excel出力」</td><td><code>生産計画_現状集計_年度_日時.xlsx</code><br>2シート</td><td>生産数量計画現状／生産予算金額状況。期間が複数年度にまたがる場合は各シート内に年度ごとのブロック（FY見出し付き）で出力。</td></tr>
           <tr><td>ペット群 Excel</td><td>ペット群集計の「Excel出力」</td><td><code>ペットネーム群別生産計画数予実_年度_ブランド_日時.xlsx</code></td><td>年度計画・年度全体（4〜3月）の月別生産数・小計・進捗率。2段ヘッダー。対象期間に含まれる年度ごとにシート分割、各シートはその年度の12ヶ月の列。</td></tr>
           <tr><td>設定値入力 Excel</td><td>設定値入力の「設定Excel出力」</td><td><code>設定値入力_年度_yyyymmddhhmm.xlsx</code><br>4シート：<code>生産数</code>／<code>金額</code>／<code>集計区分</code>／<code>ペットネーム</code></td><td>生産数は年間目標→稼働日→実稼働→月別目標、金額は予算と合計のフォーム。生産比率付き。黄色セルのみ取込、計算欄は数式・計算結果付き。選択中年度の値と全年度共通のペットネーム登録。</td></tr>
@@ -723,7 +723,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
 
 <footer class="footer">
   <div class="wrap">
-    <div><strong>生産実績・工程計画 集計</strong><p>使い方ガイド / Rev.2.42 / 2026年12月28日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
+    <div><strong>生産実績・工程計画 集計</strong><p>使い方ガイド / Rev.2.43 / 2026年12月28日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
     <div style="text-align:right"><a class="btn" href="presentation.html">用途説明</a><br><a class="backtop" href="#prepare">▲ ページ上部へ</a></div>
   </div>
 </footer>
