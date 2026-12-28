@@ -98,7 +98,7 @@
     <div style="margin-top:40px; font-size:3em; color:var(--accent2);">
       <i class="fa-solid fa-clipboard-list"></i>
     </div>
-    <p class="company">件名（案件）情報の登録・需要集計・分析・複数人共有をまとめて行う業務支援ツール<br>版（更新日時）: 202612211127</p>
+    <p class="company">件名（案件）情報の登録・需要集計・分析・複数人共有をまとめて行う業務支援ツール<br>版（更新日時）: 202612281516</p>
   </section>
 
   <!-- 2. このシステムは何？ -->
@@ -132,13 +132,13 @@
     <h2><i class="fa-solid fa-table-columns"></i> 全体構成：5つのタブ</h2>
     <div class="grid5">
       <div class="tab-card"><i class="fa-solid fa-list-check"></i><div class="num">①</div><div class="ti">件名一覧<br>登録/修正</div><div class="de">案件・明細の登録と編集</div></div>
-      <div class="tab-card"><i class="fa-solid fa-table-cells"></i><div class="num">②</div><div class="ti">需要集計<br>一覧表</div><div class="de">ペット×月のクロス集計</div></div>
+      <div class="tab-card"><i class="fa-solid fa-table-cells"></i><div class="num">②</div><div class="ti">需要集計<br>一覧表</div><div class="de">集計キー切替・吊具別集計</div></div>
       <div class="tab-card"><i class="fa-solid fa-chart-pie"></i><div class="num">③</div><div class="ti">分析<br>ダッシュボード</div><div class="de">グラフ・KPI・要注意リスト</div></div>
       <div class="tab-card"><i class="fa-solid fa-cloud-arrow-up"></i><div class="num">④</div><div class="ti">サーバー<br>連携設定</div><div class="de">複数人共有（GAS）の設定</div></div>
       <div class="tab-card"><i class="fa-solid fa-screwdriver-wrench"></i><div class="num">⑤</div><div class="ti">メンテ<br>ナンス</div><div class="de">マスタ編集・削除・管理者設定</div></div>
     </div>
     <div class="note-box" style="margin-top:28px;">
-      <p><i class="fa-solid fa-lightbulb"></i> ①②③は同じ検索条件（担当・納入予定月・受注確率・手配状況）で絞り込み可能。納入予定月は開始月〜終了月の範囲指定、担当はチェックリストによる複数選択も可能です。同じデータを異なる切り口で見られます。</p>
+      <p><i class="fa-solid fa-lightbulb"></i> ①②③は同じ検索条件（担当・納入予定月・受注確率・手配状況）で絞り込み可能。納入予定月は開始月〜終了月の範囲指定、担当はチェックリストによる複数選択も可能です（開始月が終了月より後の場合は警告を表示し、逆範囲のままなら0件・②は理由も表示）。同じデータを異なる切り口で見られます。</p>
     </div>
   </section>
 
@@ -180,7 +180,8 @@
       <div class="card">
         <h3><i class="fa-solid fa-table-cells"></i> 何が見える？</h3>
         <ul>
-          <li>「ペットネーム × 納入予定月」でのクロス集計表</li>
+          <li>「ペットネーム × 納入予定月」でのクロス集計表。「集計キー」で「発注予定仕様見込品型番 × 納入予定月」に切替可能（発注予定仕様見込品型番が空欄の明細は代表形式で集計）</li>
+          <li>元の集計表の下に「吊具名 × 納入予定月」の吊具名別集計を表示（同じ絞り込み条件・同じ月軸、吊具未入力は「（吊具未設定）」）</li>
           <li>①と同じ絞り込み条件（納入予定月の範囲指定・担当の複数選択を含む）を適用可能</li>
           <li>年度・半期・月別の切替表示</li>
         </ul>
@@ -190,7 +191,8 @@
         <ul>
           <li>データが存在する月の<b>最古〜最新まで歯抜けなく</b>連続表示（範囲指定時は指定範囲全体）</li>
           <li>データのない月は「0」を表示（見た目の連続性を確保）</li>
-          <li>CSV出力時も同じ方針＋「yyyy/mm/dd」形式で統一</li>
+          <li>開始月が終了月より後の場合は警告を表示し、逆範囲のままなら0件（②は月列を出さず理由を表示）。片側範囲でデータ0件の場合も月列を出さず理由を表示</li>
+          <li>CSV出力は需要集計一覧表（先頭列は選択中の集計キー名）と吊具名別集計の2種類。月見出しは「yyyy/mm/01」形式で統一</li>
         </ul>
       </div>
     </div>

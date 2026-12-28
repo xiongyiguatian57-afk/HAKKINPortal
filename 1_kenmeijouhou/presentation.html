@@ -286,7 +286,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       日々の業務フロー、機能の詳細、運用ルールまでを初めての方にも分かる形で整理しています。
     </p>
     <div class="meta">
-      <span>対象版 <b>202612241849</b></span>
+      <span>対象版 <b>202612281516</b></span>
       <span>作成日 <b>2026-12-09</b></span>
       <span>構成 <b>単一HTML（サーバー不要）</b></span>
       <span>対象 <b>営業担当・管理者・チーム</b></span>
@@ -305,7 +305,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
     <a href="#operation">運用</a>
     <a href="#notes">注意点</a>
     <a href="#appendix">付録</a>
-    <span class="tag">版 202612241849</span>
+    <span class="tag">版 202612281516</span>
   </div>
 </nav>
 
@@ -335,7 +335,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
     <div class="point">
       <div class="ic">2</div>
       <h4>自動集計・分析</h4>
-      <p>ペットネーム×納入予定月の需要を自動集計し、受注確度・手配状況・納期超過をグラフ化します。</p>
+      <p>ペットネーム／発注予定仕様見込品型番×納入予定月、吊具名×納入予定月の需要を自動集計し、受注確度・手配状況・納期超過をグラフ化します。</p>
     </div>
     <div class="point">
       <div class="ic">3</div>
@@ -350,7 +350,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <thead><tr><th style="width:46%">よくある課題</th><th>本システムでの対応</th></tr></thead>
       <tbody>
         <tr><td>案件情報がExcel・メール・個人メモに分散している</td><td>件名（親）と製品明細（子）を1か所に登録し、キーワード・担当・月・受注確率で横断検索</td></tr>
-        <tr><td>月ごとの需要数量の集計が手作業で時間がかかる</td><td>「ペットネーム × 納入予定月」を自動集計（② 需要集計一覧表）</td></tr>
+        <tr><td>月ごとの需要数量の集計が手作業で時間がかかる</td><td>「ペットネーム／発注予定仕様見込品型番 × 納入予定月」「吊具名 × 納入予定月」を自動集計（② 需要集計一覧表）</td></tr>
         <tr><td>受注状況や納期遅延の全体像が見えにくい</td><td>KPIカード・グラフ・要注意リストで可視化（③ 分析ダッシュボード）</td></tr>
         <tr><td>担当者ごとの進捗や件数が分からない</td><td>担当・グループ別の絞込と担当別サマリー表</td></tr>
         <tr><td>複数人で同じデータを参照・更新したい</td><td>GAS連携でGoogleドライブ上のJSONを共有（④ サーバー連携設定）</td></tr>
@@ -362,7 +362,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <h3 class="sub">5つの画面（タブ）</h3>
   <div class="grid5">
     <div class="tabcard"><span class="pill-mini">入力</span><div class="num">01</div><div class="ti">件名一覧・登録/修正</div><div class="de">案件と明細の登録・検索・編集</div></div>
-    <div class="tabcard"><span class="pill-mini">集計</span><div class="num">02</div><div class="ti">需要集計一覧表</div><div class="de">ペット×月の数量マトリクス</div></div>
+    <div class="tabcard"><span class="pill-mini">集計</span><div class="num">02</div><div class="ti">需要集計一覧表</div><div class="de">集計キー切替・吊具別マトリクス</div></div>
     <div class="tabcard"><span class="pill-mini">分析</span><div class="num">03</div><div class="ti">分析ダッシュボード</div><div class="de">KPI・グラフ・要注意リスト</div></div>
     <div class="tabcard"><span class="pill-mini">共有</span><div class="num">04</div><div class="ti">サーバー連携設定</div><div class="de">GASによる複数人共有</div></div>
     <div class="tabcard"><span class="pill-mini">保守</span><div class="num">05</div><div class="ti">メンテナンス</div><div class="de">マスタ編集・削除・取込（管理者）</div></div>
@@ -630,7 +630,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   </div>
   <div class="box ok">
     <span class="bt">絞り込みの拡張（2026-12-24 追加）</span>
-    納入予定月はドロップダウン（年度・半期・月別）に加えて「範囲」（開始月〜終了月）を指定できます（片側のみも可。範囲指定中はドロップダウンより優先）。担当はチェックリストでグループ・担当者を複数選択できます（OR条件）。いずれも①②③共通で、①の「Excel書き出し（絞込結果のみ）」・②のCSV出力・③のPDF条件表示にも反映されます。
+    納入予定月はドロップダウン（年度・半期・月別）に加えて「範囲」（開始月〜終了月）を指定できます（片側のみも可。範囲指定中はドロップダウンより優先。開始月が終了月より後の場合は警告を表示し、逆範囲のままなら0件）。担当はチェックリストでグループ・担当者を複数選択できます（OR条件）。いずれも①②③共通で、①の「Excel書き出し（絞込結果のみ）」・②のCSV出力・③のPDF条件表示にも反映されます。②で逆範囲のまま／片側範囲＋データ0件のため月列を出せない場合は、その理由を画面に表示します。
   </div>
 
   <h4 class="mini">入力項目</h4>
@@ -681,9 +681,11 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <!-- 4-2 -->
   <h3 class="sub">4-2. ② 需要集計一覧表</h3>
   <p style="font-size:13.5px">
-    ①と同じ絞込条件で、<b>縦＝ペットネーム、横＝納入予定月、値＝数量</b> のクロス集計を表示します。
+    ①と同じ絞込条件で、<b>縦＝集計キー（ペットネーム／発注予定仕様見込品型番）、横＝納入予定月、値＝数量</b> のクロス集計を表示します。
+    集計キーを「発注予定仕様見込品型番」にしたとき、発注予定仕様見込品型番が空欄の明細は<b>代表形式</b>をキーに集計します。
     抽出結果に含まれる月の<b>最古〜最新までを連続表示</b>し、データのない月は「0」で埋めます。
-    納入予定月の「範囲」を指定した場合は、指定範囲全体を連続表示します。
+    納入予定月の「範囲」を指定した場合は、指定範囲全体を連続表示します。逆範囲のままの場合、または片側範囲のみでデータが0件の場合は月列を表示せず、理由を画面に表示します。
+    さらに元の集計表の下に、<b>同じ絞込条件・同じ月軸</b>で「吊具名別 需要集計一覧」（縦＝吊具名）を表示します（吊具未入力は「（吊具未設定）」）。
   </p>
   <div class="tbl-wrap tbl-sm" style="max-width:720px">
     <table class="matrix">
@@ -697,9 +699,11 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   </div>
   <p style="font-size:11.5px;color:var(--sub)">※ 表示イメージ（サンプル値）</p>
   <ul style="font-size:13px">
+    <li>集計キーを「ペットネーム」／「発注予定仕様見込品型番」で切替（品番が空欄の明細は代表形式で集計）</li>
+    <li>元の集計表の下に「吊具名別 需要集計一覧」を表示（同じ絞込条件・同じ月軸、吊具未入力は「（吊具未設定）」）</li>
     <li>年度・半期・月別の切替、または開始月〜終了月の範囲指定で絞り込み（範囲指定時は指定範囲全体を月軸に表示）</li>
     <li>担当はチェックリストで複数選択（OR条件）</li>
-    <li>「CSV出力（需要集計一覧表）」で現在の集計をCSV保存（月ヘッダは <code>YYYY/MM/01</code> 形式）</li>
+    <li>「CSV出力（需要集計一覧表）」で現在の集計をCSV保存（先頭列は選択中の集計キー名、月ヘッダは <code>YYYY/MM/01</code> 形式）。「CSV出力（吊具名別集計）」も追加</li>
   </ul>
 
   <!-- 4-3 -->
@@ -920,7 +924,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       <tbody>
         <tr><td>版表示</td><td>画面右上に <code>yyyymmddhhmm</code>（更新日時）を埋込。ファイルのタイムスタンプには依存しません。</td></tr>
         <tr><td>更新方法</td><td><code>stamp_version.ps1</code> を実行して版表示を更新。manual.html／presentation.html も同じ版・内容に同期</td></tr>
-        <tr><td>現在の版</td><td><b>202612241849</b>（2026-12-24 18:49）</td></tr>
+        <tr><td>現在の版</td><td><b>202612281516</b>（2026-12-28 15:16）</td></tr>
         <tr><td>再デプロイ</td><td>画面側（HTML/JS）だけの変更はGASの再デプロイ不要。公開URLで配信している場合は更新ファイルの再アップロードと、利用者の再読み込み（Ctrl+F5）が必要</td></tr>
       </tbody>
     </table>
@@ -929,7 +933,15 @@ table.tbl td.r,table.tbl th.r{text-align:right}
   <h3 class="sub">6-4. 更新履歴（抜粋）</h3>
   <div class="vflow">
     <div class="vstep">
-      <div class="vt">2026-12-24 <span class="actor">現行版 202612241849</span></div>
+      <div class="vt">2026-12-28 <span class="actor">現行版 202612281516</span></div>
+      <div class="vd">②需要集計一覧表に集計キー切替（ペットネーム／発注予定仕様見込品型番、発注予定仕様見込品型番が空欄の明細は代表形式で集計）を追加。元の需要集計一覧の下に、同じ検索・絞り込み条件と同じ月軸で「吊具名別 需要集計一覧」（吊具未入力は「（吊具未設定）」）と専用CSV出力を追加。GAS再デプロイ不要。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">2026-12-28 <span class="actor">202612281516</span></div>
+      <div class="vd">納入予定月の範囲指定で開始月が終了月より後の場合は、警告（アラート＋赤色表示）を表示し、自動では入れ替えず逆範囲のままの場合は絞り込み結果が0件になるように修正。②需要集計一覧表で逆範囲のまま／片側範囲のみ＋データ0件のため月列を表示できない場合は、その理由を画面に表示するように修正。①の絞込結果Excelの説明文・README・コード内コメントを現行仕様（12/18改行正規化・12/21保存時増殖修正・12/24範囲／担当複数選択）に同期。GAS再デプロイ不要。</div>
+    </div>
+    <div class="vstep">
+      <div class="vt">2026-12-24 <span class="actor">202612241849</span></div>
       <div class="vd">納入予定月の範囲指定（開始月〜終了月）と担当の複数選択（チェックリスト式・グループ／担当者・OR条件）を①件名一覧・登録/修正、②需要集計一覧表、③分析ダッシュボードの絞り込みに追加。範囲指定時は②の月軸を指定範囲全体（データのない月は0）とし、CSV出力・①の「Excel書き出し（絞込結果のみ）」・③のPDF条件表示にも反映。GAS再デプロイ不要。</div>
     </div>
     <div class="vstep">
@@ -1038,7 +1050,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
       最新の仕様は、実際のアプリ（index.html）および操作マニュアル（manual.html）をご確認ください。
     </p>
     <p style="font-size:12.5px;color:var(--sub);margin:8px 0 0">
-      対象版：202612241849 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
+      対象版：202612281516 ／ 作成日：2026-12-09 ／ 形式：単一HTML（オフライン閲覧可）
     </p>
   </div>
 </section>
@@ -1047,7 +1059,7 @@ table.tbl td.r,table.tbl th.r{text-align:right}
 
 <footer class="footer">
   <p><b>件名情報 登録・管理システム</b> ― 概要・業務フローガイド<br>
-  版 202612241849 ／ 伊東電機販売社 様<br>
+  版 202612281516 ／ 伊東電機販売社 様<br>
   ご不明点があれば開発担当までお気軽にお問い合わせください。</p>
 </footer>
 

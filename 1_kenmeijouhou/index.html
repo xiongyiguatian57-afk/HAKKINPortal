@@ -71,6 +71,12 @@ body{margin:0;background:var(--bg);color:var(--txt);font-family:"Hiragino Kaku G
 .mon-range input[type="month"]{padding:5px 6px;border:1px solid var(--line);border-radius:6px;
   font-size:12px;width:124px;min-width:0}
 .mon-range .tilde{font-size:12px;color:var(--sub)}
+.mon-range-warn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;
+  color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:4px 8px;line-height:1.4}
+.mon-range-warn[hidden]{display:none}
+.mon-range-note{margin:8px 0 10px;padding:8px 12px;border:1px solid #fde68a;background:#fffbeb;
+  color:#92400e;border-radius:8px;font-size:12.5px;line-height:1.6}
+.mon-range-note[hidden]{display:none}
 /* ======= 担当 複数選択（チェックリスト式ドロップダウン） ======= */
 .ms{position:relative;display:inline-block}
 .ms-btn{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;
@@ -123,13 +129,19 @@ thead th.sortable:hover{background:#e2eaf8}
 .empty{text-align:center;color:var(--sub);padding:40px!important}
 .ops{white-space:nowrap;text-align:center}
 /* ======= 需要集計一覧表 ======= */
-.demand-toolbar{display:flex;align-items:center;gap:12px;margin:10px 0}
-.demand-toolbar #demandInfo{font-size:12px;color:var(--sub)}
-.demand-toolbar #demandMsg{font-size:12px;color:var(--ok)}
-#demandTable th{text-align:center}
-#demandTable td.num{text-align:right}
-#demandTable td.total{font-weight:700;background:#f7fafc}
-#demandTable tr.demand-grand td{font-weight:700;background:#eef3fb}
+.demand-toolbar{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.demand-toolbar #demandInfo,.demand-toolbar #tsuriguInfo{font-size:12px;color:var(--sub)}
+.demand-toolbar #demandMsg,.demand-toolbar #tsuriguMsg{font-size:12px;color:var(--ok)}
+#demandTable th,#tsuriguTable th{text-align:center}
+#demandTable td.num,#tsuriguTable td.num{text-align:right}
+#demandTable td.total,#tsuriguTable td.total{font-weight:700;background:#f7fafc}
+#demandTable tr.demand-grand td,#tsuriguTable tr.demand-grand td{font-weight:700;background:#eef3fb}
+.demand-key-sel{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#334155}
+.demand-key-sel select{font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.demand-key-note{font-size:11px;color:var(--sub)}
+.demand-subsection{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.demand-subsection h2{font-size:17px;margin:0 0 4px;color:var(--txt)}
+.demand-subsection .demand-subdesc{margin:0;font-size:12px;color:var(--sub)}
 .ops button{margin:0 2px;padding:4px 10px;font-size:12px;border-radius:6px;cursor:pointer}
 .btn-edit-row{background:#eef3fb;border:1px solid #c6d6ef;color:var(--accent)}
 .btn-del-row,.btn-mg-del{background:#fef2f2;border:1px solid #fecaca;color:var(--err)}
@@ -350,7 +362,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
   <div class="app-version-bar">
     <span class="avb-item" title="このファイルを最後に更新した日時">
       <span class="avb-label">版（更新日時）</span>
-      <span class="avb-code" id="appVersionCode">202612241849</span>
+      <span class="avb-code" id="appVersionCode">202612281516</span>
     </span>
   </div>
 
@@ -405,6 +417,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
               <span class="tilde">〜</span>
               <input type="month" id="filterMonTo" aria-label="納入予定月（終了）">
             </span>
+            <span class="mon-range-warn" id="filterMonRangeWarn" role="alert" hidden></span>
             <div class="ms" id="filterOwnerWrap">
               <button type="button" class="ms-btn" id="filterOwnerBtn" aria-haspopup="true" aria-expanded="false">担当: すべて<span class="ms-caret">▾</span></button>
               <div class="ms-panel" id="filterOwnerPanel" hidden><div class="ms-list" id="filterOwnerList"></div></div>
@@ -453,7 +466,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
           <span class="share-msg" id="shareMsg"></span>
         </div>
         <p class="hint">※ データはこのブラウザ内（localStorage）に保存されます。複数人で共有する場合は書き出し／取込で集約してください。データ取込は「⑤ メンテナンス → 件名データ管理」から行えます（管理者のみ）。<br>
-        ※ 「絞込結果のみ」ボタンは、上の検索ボックス・各ドロップダウン（納入予定月／担当／受注確率／手配状況）・受注確率タブでの絞り込み中の件名のみを対象にExcelを書き出します（列見出しは「全件」と同じ形式です）。<br>
+        ※ 「絞込結果のみ」ボタンは、上の検索ボックス・納入予定月（ドロップダウン／範囲）・担当（チェックリストで複数選択）・受注確率・手配状況・受注確率タブでの絞り込み中の件名のみを対象にExcelを書き出します（列見出しは「全件」と同じ形式です）。<br>
         ※ 納入予定月は「範囲」（開始〜終了）でも絞り込めます（範囲指定中はドロップダウンより優先）。担当はボタン内のチェックリストで複数選択できます。</p>
       </div>
 
@@ -558,7 +571,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
       <div class="page-header" style="margin-bottom:14px">
         <div class="page-header-left">
           <h1>需要集計一覧表</h1>
-          <p>件名一覧・登録/修正画面と同じ検索条件で絞り込み、ペットネーム × 納入予定月の需要数量を集計します。</p>
+          <p>件名一覧・登録/修正画面と同じ検索条件で絞り込み、ペットネーム（または発注予定仕様見込品型番）× 納入予定月の需要数量と、吊具名 × 納入予定月の需要数量を集計します。</p>
         </div>
       </div>
       <div class="search-box">
@@ -573,6 +586,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
             <span class="tilde">〜</span>
             <input type="month" id="demFilterMonTo" aria-label="納入予定月（終了）">
           </span>
+          <span class="mon-range-warn" id="demFilterMonRangeWarn" role="alert" hidden></span>
           <div class="ms" id="demFilterOwnerWrap">
             <button type="button" class="ms-btn" id="demFilterOwnerBtn" aria-haspopup="true" aria-expanded="false">担当: すべて<span class="ms-caret">▾</span></button>
             <div class="ms-panel" id="demFilterOwnerPanel" hidden><div class="ms-list" id="demFilterOwnerList"></div></div>
@@ -586,15 +600,38 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
         </div>
       </div>
       <div class="demand-toolbar">
+        <label class="demand-key-sel" for="demandKeySel">集計キー
+          <select id="demandKeySel">
+            <option value="pet">ペットネーム</option>
+            <option value="form">発注予定仕様見込品型番</option>
+          </select>
+        </label>
+        <span class="demand-key-note">発注予定仕様見込品型番が空欄の明細は代表形式で集計</span>
         <span id="demandInfo"></span>
         <span id="demandMsg"></span>
         <button id="btnExportDemandCsv" class="ghost">⬇ CSV出力（需要集計一覧表）</button>
       </div>
+      <div class="mon-range-note" id="demandRangeNote" role="status" hidden></div>
       <div class="case-table-wrap">
         <table id="demandTable">
           <thead id="demandHead"></thead>
           <tbody id="demandRows"></tbody>
         </table>
+      </div>
+      <div class="demand-subsection" id="tsuriguSection">
+        <h2>吊具名別 需要集計一覧</h2>
+        <p class="demand-subdesc">上の検索条件・絞り込み条件をそのまま適用し、吊具名 × 納入予定月で需要数量を集計します（吊具が未入力の明細は「（吊具未設定）」として集計）。</p>
+        <div class="demand-toolbar">
+          <span id="tsuriguInfo"></span>
+          <span id="tsuriguMsg"></span>
+          <button id="btnExportTsuriguCsv" class="ghost">⬇ CSV出力（吊具名別集計）</button>
+        </div>
+        <div class="case-table-wrap">
+          <table id="tsuriguTable">
+            <thead id="tsuriguHead"></thead>
+            <tbody id="tsuriguRows"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -628,6 +665,7 @@ button.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
             <span class="tilde">〜</span>
             <input type="month" id="analyFilterMonTo" aria-label="納入予定月（終了）">
           </span>
+          <span class="mon-range-warn" id="analyFilterMonRangeWarn" role="alert" hidden></span>
           <div class="ms" id="analyFilterOwnerWrap">
             <button type="button" class="ms-btn" id="analyFilterOwnerBtn" aria-haspopup="true" aria-expanded="false">担当: すべて<span class="ms-caret">▾</span></button>
             <div class="ms-panel" id="analyFilterOwnerPanel" hidden><div class="ms-list" id="analyFilterOwnerList"></div></div>
@@ -1445,19 +1483,14 @@ function updateCount(){
   if(el) el.textContent=n+"行";
 }
 
-// 件名複製モードフラグ：「件名複製」ボタンを押した直後のtrue。この状態で登録（保存）を押すと、
-// 新しく作成されたIDをeditingIdにセットして「編集中」状態に切り替える（以降は通常の修正と同じように
-// 同じIDを上書き保存するだけになり、登録ボタンを押すたびに別レコードが増え続ける不具合を防ぐ）。
-// 通常の「＋ 新規件名を登録」フォーム（initForm）では引き続き連続登録を可能にする仕様を維持するため、
-// このフラグはinitForm/loadCase/キャンセル時に必ずリセットする。
-let isDuplicateSave = false;
+// 保存で新規レコードが作成された場合は、保存直後に editingId を新しいIDへ切り替えて
+// 「修正（上書き保存）」状態にする（連続新規登録は行わない。別の件名は「＋ 新規件名を登録」から）。
 
 // ================================================================
 // フォーム初期化
 // ================================================================
 function initForm(){
   document.getElementById("editingId").value="";
-  isDuplicateSave = false;   // 通常の新規登録モードに戻るため、複製モードフラグを必ずリセット
   document.getElementById("formTitle").textContent="新規登録";
   document.getElementById("btnDuplicate").style.display="none";   // 新規登録時は複製ボタンを表示しない（複製元が無いため）
   document.getElementById("kenmei").value="";
@@ -1483,7 +1516,6 @@ function initForm(){
 // ================================================================
 function loadCase(c){
   document.getElementById("editingId").value=c.id;
-  isDuplicateSave = false;   // 通常の修正モードなので複製モードフラグはリセット
   document.getElementById("formTitle").textContent="修正："+c.kenmei;
   document.getElementById("btnDuplicate").style.display="";   // 修正画面では複製ボタンを表示
   document.getElementById("kenmei").value=c.kenmei||"";
@@ -1691,7 +1723,6 @@ document.getElementById("btnSave").addEventListener("click",()=>{
     document.getElementById("editingId").value = newId;
     document.getElementById("formTitle").textContent = "修正："+c.kenmei;
     document.getElementById("btnDuplicate").style.display = "";
-    isDuplicateSave = false;
   }
   msg.className="ok";
   msg.textContent = "保存しました（"+c.kenmei+"）" +
@@ -1700,13 +1731,9 @@ document.getElementById("btnSave").addEventListener("click",()=>{
 
 document.getElementById("btnDuplicate").addEventListener("click",()=>{
   // 件名複製：①案件情報（親）・②納入明細（子）の現在の入力内容はそのまま保持しつつ、
-  // 編集対象IDだけをクリアする。これにより、この後「登録（保存）」を押すと、元の件名データは
-  // 変更せず、新しいID（新しい別件名）として保存される。件名No.・件名名称が元と同じでも構わない。
-  // （※ isDuplicateSave をtrueにすることで、次の「登録（保存）」が新規作成となった直後に
-  // 自動的に「編集中」状態（editingIdを新IDにセット）に切り替わり、以降は保存ボタンを
-  // 何度押しても同じレコードが上書き保存されるだけになり、押した回数分複製が作られる不具合を防ぐ）。
+  // 編集対象IDだけをクリアする。この後「登録（保存）」を押すと、元の件名データは変更せず、
+  // 新しいID（新しい別件名）として保存される（保存後は btnSave 側で新しいIDの修正状態へ切り替わる）。
   document.getElementById("editingId").value="";
-  isDuplicateSave = true;
   document.getElementById("formTitle").textContent="修正（複製）："+(document.getElementById("kenmei").value||"");
   document.getElementById("btnDuplicate").style.display="none";   // 複製後は「新規登録」相当の状態になるため非表示にする
   const msg=document.getElementById("msg");
@@ -1752,6 +1779,57 @@ function monInRange(mon, from, to){
 function monRangeLabel(from, to){
   if(!from && !to) return "";
   return (from||"")+"〜"+(to||"");
+}
+function setMonthRangeWarn(warnId, msg){
+  const el=document.getElementById(warnId);
+  if(!el) return;
+  el.textContent=msg||"";
+  el.hidden=!msg;
+}
+// 納入予定月の範囲入力（開始・終了）と月ドロップダウンの排他制御。
+// 開始月が終了月より後になっている場合は警告を表示し、自動では入れ替えない。
+// 逆範囲のままの場合は絞り込み結果が0件になる（②は月列を表示できない理由も別途表示）。
+function setupMonthRange(prefix, onChange, warnId){
+  const from=document.getElementById(prefix+"MonFrom");
+  const to=document.getElementById(prefix+"MonTo");
+  const mon=document.getElementById(prefix+"Mon");
+  if(!from || !to) return;
+  function handleRange(){
+    const f=from.value||"", t=to.value||"";
+    if(f && t && f>t){
+      const msg="⚠ 開始月（"+f+"）が終了月（"+t+"）より後のため、絞り込み結果は0件です。開始月と終了月を正しい順序で指定してください。";
+      setMonthRangeWarn(warnId, msg);
+      window.alert("開始月（"+f+"）が終了月（"+t+"）より後になっています。\nこのままでは範囲として成立しないため、絞り込み結果は0件になります。\n開始月と終了月を正しい順序で指定してください。");
+    } else {
+      setMonthRangeWarn(warnId, "");
+    }
+    if(mon && (from.value || to.value)) mon.value="";
+    onChange();
+  }
+  from.addEventListener("change", handleRange);
+  to.addEventListener("change", handleRange);
+  if(mon){
+    mon.addEventListener("change", function(){
+      from.value=""; to.value="";
+      setMonthRangeWarn(warnId, "");
+      onChange();
+    });
+  }
+}
+// ②需要集計で月列を表示できない場合の理由メッセージ
+function demandRangeNoteText(months, from, to){
+  if(!(from || to)) return "";
+  if((months||[]).length>0) return "";
+  if(from && to && from>to){
+    return "開始月（"+from+"）が終了月（"+to+"）より後のため、月列を表示できません。開始月と終了月を正しい順序で指定してください。";
+  }
+  if(from && !to){
+    return "開始月（"+from+"）のみ指定され、条件に一致するデータがないため終了月を決められず、月列を表示できません。終了月を指定するか、絞り込み条件を変更してください。";
+  }
+  if(!from && to){
+    return "終了月（"+to+"）のみ指定され、条件に一致するデータがないため開始月を決められず、月列を表示できません。開始月を指定するか、絞り込み条件を変更してください。";
+  }
+  return "";
 }
 // ---- 担当 複数選択（担当者 / グループの OR 条件） ----
 let listOwnerFilters  = [];
@@ -1925,19 +2003,7 @@ function updateSortIcons(){
 document.getElementById("search").addEventListener("input",renderList);
 document.getElementById("filterProb").addEventListener("change",renderList);
 document.getElementById("filterSts").addEventListener("change",renderList);
-document.getElementById("filterMon").addEventListener("change",function(){
-  ["filterMonFrom","filterMonTo"].forEach(function(id){ const el=document.getElementById(id); if(el) el.value=""; });
-  renderList();
-});
-["filterMonFrom","filterMonTo"].forEach(function(id){
-  const el=document.getElementById(id);
-  if(el) el.addEventListener("change",function(){
-    const from=(document.getElementById("filterMonFrom")||{value:""}).value;
-    const to  =(document.getElementById("filterMonTo")||{value:""}).value;
-    if(from || to){ const fm=document.getElementById("filterMon"); if(fm) fm.value=""; }
-    renderList();
-  });
-});
+setupMonthRange("filter", renderList, "filterMonRangeWarn");
 
 function stsCssClass(s){
   if(!s) return "";
@@ -3360,6 +3426,43 @@ function buildDemandFilters(){
   }
 }
 
+// ②集計のキー抽出
+// ペットネーム集計：未設定は「（ペット未設定）」
+function demandKeyPet(d){ return ((d&&d.pet)||"").trim() || "（ペット未設定）"; }
+// 発注予定仕様見込品型番集計：空欄の明細は代表形式をキーにする
+function demandKeyForm(d){
+  const f=stripNewlines((d&&d.form)||"").trim();
+  if(f) return f;
+  const r=stripNewlines((d&&d.rep)||"").trim();
+  if(r) return r;
+  return "（形式未設定）";
+}
+// 吊具名集計：未入力は「（吊具未設定）」
+function demandKeyTsurigu(d){ return stripNewlines((d&&d.tsurigu)||"").trim() || "（吊具未設定）"; }
+
+// ②集計の共通集計処理（キー関数ごとにクロス集計を作る）
+function demandAggregate(list, keyFn){
+  // 横軸 = 抽出された案件に存在する納入予定月（昇順）
+  const months=new Set();
+  list.forEach(c=>{ if(c.mon && /^\d{4}-\d{2}$/.test(c.mon)) months.add(c.mon); });
+  const monArr=[...months].sort();
+  const grid={}, rowTotal={}, monTotal={}; let grand=0;
+  list.forEach(c=>{
+    (c.details||[]).forEach(d=>{
+      const qq=Number(d.qty)||0;
+      const key=keyFn(d);
+      const mon=(c.mon||"").trim();
+      if(!grid[key]) grid[key]={};
+      grid[key][mon]=(grid[key][mon]||0)+qq;
+      rowTotal[key]=(rowTotal[key]||0)+qq;
+      if(mon) monTotal[mon]=(monTotal[mon]||0)+qq;
+      grand+=qq;
+    });
+  });
+  const keys=Object.keys(grid).sort((a,b)=>cmpJa(a,b));
+  return { months:monArr, grid, rowTotal, monTotal, grand, keys };
+}
+
 // ②集計データ算出（①と同じ絞り込み条件を適用し、横軸月も抽出後から決定）
 function demandData(){
   const q  = (document.getElementById("demSearch")||{value:""}).value.toLowerCase();
@@ -3379,25 +3482,16 @@ function demandData(){
     else if(!monMatch(c.mon,fMon)) return false;
     return true;
   });
-  // 横軸 = 抽出された案件に存在する納入予定月（昇順）
-  const months=new Set();
-  list.forEach(c=>{ if(c.mon && /^\d{4}-\d{2}$/.test(c.mon)) months.add(c.mon); });
-  const monArr=[...months].sort();
-  const grid={}, petTotal={}, monTotal={}; let grand=0;
-  list.forEach(c=>{
-    (c.details||[]).forEach(d=>{
-      const qq=Number(d.qty)||0;
-      const pet=(d.pet||"").trim() || "（ペット未設定）";
-      const mon=(c.mon||"").trim();
-      if(!grid[pet]) grid[pet]={};
-      grid[pet][mon]=(grid[pet][mon]||0)+qq;
-      petTotal[pet]=(petTotal[pet]||0)+qq;
-      if(mon) monTotal[mon]=(monTotal[mon]||0)+qq;
-      grand+=qq;
-    });
-  });
-  const pets=Object.keys(grid).sort((a,b)=>cmpJa(a,b));
-  return { months:monArr, grid, petTotal, monTotal, grand, pets, sel, rangeFrom:mFrom, rangeTo:mTo };
+  const keyMode=(document.getElementById("demandKeySel")||{}).value==="form" ? "form" : "pet";
+  const mainAgg=demandAggregate(list, keyMode==="form" ? demandKeyForm : demandKeyPet);
+  const tsuAgg =demandAggregate(list, demandKeyTsurigu);
+  return {
+    months:mainAgg.months, grid:mainAgg.grid, petTotal:mainAgg.rowTotal, monTotal:mainAgg.monTotal,
+    grand:mainAgg.grand, pets:mainAgg.keys, sel, rangeFrom:mFrom, rangeTo:mTo,
+    keyMode, keyLabel:keyMode==="form" ? "発注予定仕様見込品型番" : "ペットネーム",
+    keyUnit:keyMode==="form" ? "品番" : "ペット",
+    tsurigu:{ months:tsuAgg.months, grid:tsuAgg.grid, rowTotal:tsuAgg.rowTotal, monTotal:tsuAgg.monTotal, grand:tsuAgg.grand, keys:tsuAgg.keys }
+  };
 }
 
 // 受注確率チェックボタン（マスタ実値から生成）
@@ -3433,6 +3527,21 @@ function buildDemandProbTabs(){
   });
 }
 
+// 集計表（需要集計・吊具別集計で共用）の描画
+function renderDemandTable(headEl, bodyEl, months, grid, rowTotal, monTotal, grand, keys, keyLabel){
+  headEl.innerHTML = "<tr><th>"+esc(keyLabel)+"</th>" +
+    months.map(m=>`<th>${esc(m)}</th>`).join("") +
+    "<th>総計</th></tr>";
+  bodyEl.innerHTML = keys.map(key=>{
+    return "<tr><td>"+esc(key)+"</td>" +
+      months.map(m=>`<td class="num">${((grid[key]&&grid[key][m])||0).toLocaleString()}</td>`).join("") +
+      `<td class="num total">${(rowTotal[key]||0).toLocaleString()}</td></tr>`;
+  }).join("");
+  bodyEl.insertAdjacentHTML("beforeend", "<tr class=\"demand-grand\"><td>総計</td>" +
+    months.map(m=>`<td class="num">${(monTotal[m]||0).toLocaleString()}</td>`).join("") +
+    `<td class="num total">${grand.toLocaleString()}</td></tr>`);
+}
+
 // 集計表の描画
 function renderDemand(){
   buildDemandProbTabs();
@@ -3442,28 +3551,32 @@ function renderDemand(){
   const infoEl = document.getElementById("demandInfo");
   if(!headEl || !bodyEl) return;
 
-  const { months: rawMonths, grid, petTotal, monTotal, grand, pets, sel, rangeFrom, rangeTo } = demandData();
+  const { months: rawMonths, grid, petTotal, monTotal, grand, pets, sel, rangeFrom, rangeTo, keyLabel, keyUnit, tsurigu } = demandData();
   // 横軸 = 抽出後案件の納入予定月の「最古月～最新月」まで歯抜けなく連続した月レンジ
   // （範囲指定がある場合は指定範囲全体。データが無い月は0で表示）
   const months = demandMonths(rawMonths, rangeFrom, rangeTo);
-  // 見出し
-  headEl.innerHTML = "<tr><th>ペットネーム</th>" +
-    months.map(m=>`<th>${esc(m)}</th>`).join("") +
-    "<th>総計</th></tr>";
-  // 明細行
-  bodyEl.innerHTML = pets.map(pet=>{
-    return "<tr><td>"+esc(pet)+"</td>" +
-      months.map(m=>`<td class="num">${((grid[pet]&&grid[pet][m])||0).toLocaleString()}</td>`).join("") +
-      `<td class="num total">${(petTotal[pet]||0).toLocaleString()}</td></tr>`;
-  }).join("");
-  // 総計行
-  bodyEl.insertAdjacentHTML("beforeend", "<tr class=\"demand-grand\"><td>総計</td>" +
-    months.map(m=>`<td class="num">${(monTotal[m]||0).toLocaleString()}</td>`).join("") +
-    `<td class="num total">${grand.toLocaleString()}</td></tr>`);
-
+  const noteEl=document.getElementById("demandRangeNote");
+  if(noteEl){
+    const note=demandRangeNoteText(months, rangeFrom, rangeTo);
+    noteEl.textContent=note;
+    noteEl.hidden=!note;
+  }
+  renderDemandTable(headEl, bodyEl, months, grid, petTotal, monTotal, grand, pets, keyLabel);
   if(infoEl) infoEl.textContent = sel.length
-    ? `抽出: ${sel.join(" / ")}（${pets.length}ペット・${grand.toLocaleString()}台）`
-    : `全確率（${pets.length}ペット・${grand.toLocaleString()}台）`;
+    ? `抽出: ${sel.join(" / ")}（${pets.length}${keyUnit}・${grand.toLocaleString()}台）`
+    : `全確率（${pets.length}${keyUnit}・${grand.toLocaleString()}台）`;
+
+  // 吊具名別 需要集計一覧（同じ絞り込み条件・同じ月軸）
+  const tsuHead=document.getElementById("tsuriguHead");
+  const tsuRows=document.getElementById("tsuriguRows");
+  const tsuInfo=document.getElementById("tsuriguInfo");
+  if(tsuHead && tsuRows){
+    const tsuMonths=demandMonths(tsurigu.months, rangeFrom, rangeTo);
+    renderDemandTable(tsuHead, tsuRows, tsuMonths, tsurigu.grid, tsurigu.rowTotal, tsurigu.monTotal, tsurigu.grand, tsurigu.keys, "吊具名");
+    if(tsuInfo) tsuInfo.textContent = sel.length
+      ? `抽出: ${sel.join(" / ")}（${tsurigu.keys.length}吊具・${tsurigu.grand.toLocaleString()}台）`
+      : `全確率（${tsurigu.keys.length}吊具・${tsurigu.grand.toLocaleString()}台）`;
+  }
 }
 
 // 月レンジを「最古月～最新月」まで抜け無く連続した配列に変換するユーティリティ
@@ -3498,7 +3611,7 @@ function demandMonths(rawMonths, from, to){
 // ただし納入予定月ヘッダは「最古月～最新月」まで抜け無く連続表示し、
 // データが存在しない月は 0 を記載する）
 function exportDemandCsv(){
-  const { months, grid, petTotal, monTotal, grand, pets, rangeFrom, rangeTo } = demandData();
+  const { months, grid, petTotal, monTotal, grand, pets, rangeFrom, rangeTo, keyLabel } = demandData();
   const fullMonths = demandMonths(months, rangeFrom, rangeTo);   // ★ CSVヘッダ用に連続した月レンジへ変換（範囲指定を反映）
   const csvCell = v => { const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
   // ★ 納入予定月ヘッダ（"YYYY-MM"）をそのままCSVに書き込むとExcelが日付と自動解釈し、
@@ -3506,7 +3619,7 @@ function exportDemandCsv(){
   //   「YYYY/MM/01」形式に変換してヘッダへ出力する（集計データ自体はfullMonths（元の"YYYY-MM"）で参照する）
   const headerMonths = fullMonths.map(monToCsvDate);
   const lines = [];
-  lines.push(["ペットネーム", ...headerMonths, "総計"].map(csvCell).join(","));
+  lines.push([keyLabel, ...headerMonths, "総計"].map(csvCell).join(","));
   pets.forEach(pet=>{
     lines.push([pet, ...fullMonths.map(m=>(grid[pet]&&grid[pet][m])||0), petTotal[pet]||0].map(csvCell).join(","));
   });
@@ -3517,24 +3630,31 @@ function exportDemandCsv(){
   if(msg){ msg.textContent = "CSVを出力しました（"+name+"）"; }
 }
 
+// 吊具名別 需要集計一覧のCSV出力（画面と同じ絞り込み・月軸）
+function exportTsuriguCsv(){
+  const { sel, rangeFrom, rangeTo, tsurigu } = demandData();
+  const fullMonths = demandMonths(tsurigu.months, rangeFrom, rangeTo);
+  const csvCell = v => { const s=String(v==null?'':v); return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+  const headerMonths = fullMonths.map(monToCsvDate);
+  const lines = [];
+  lines.push(["吊具名", ...headerMonths, "総計"].map(csvCell).join(","));
+  tsurigu.keys.forEach(k=>{
+    lines.push([k, ...fullMonths.map(m=>(tsurigu.grid[k]&&tsurigu.grid[k][m])||0), tsurigu.rowTotal[k]||0].map(csvCell).join(","));
+  });
+  lines.push(["総計", ...fullMonths.map(m=>tsurigu.monTotal[m]||0), tsurigu.grand].map(csvCell).join(","));
+  const name = "吊具名別需要集計_"+_ts()+".csv";
+  _blobDL("\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8",name);
+  const msg = document.getElementById("tsuriguMsg");
+  if(msg){ msg.textContent = "CSVを出力しました（"+name+"）"; }
+}
+
 document.getElementById("btnExportDemandCsv").addEventListener("click",exportDemandCsv);
-["demSearch","demFilterProb","demFilterSts"].forEach(id=>{
-  const el=document.getElementById(id);
+document.getElementById("btnExportTsuriguCsv").addEventListener("click",exportTsuriguCsv);
+["demSearch","demFilterProb","demFilterSts","demandKeySel"].forEach(id=>{
+  const el = document.getElementById(id);
   if(el) el.addEventListener(id==="demSearch"?"input":"change", renderDemand);
 });
-document.getElementById("demFilterMon").addEventListener("change",function(){
-  ["demFilterMonFrom","demFilterMonTo"].forEach(function(id){ const el=document.getElementById(id); if(el) el.value=""; });
-  renderDemand();
-});
-["demFilterMonFrom","demFilterMonTo"].forEach(function(id){
-  const el=document.getElementById(id);
-  if(el) el.addEventListener("change",function(){
-    const from=(document.getElementById("demFilterMonFrom")||{value:""}).value;
-    const to  =(document.getElementById("demFilterMonTo")||{value:""}).value;
-    if(from || to){ const fm=document.getElementById("demFilterMon"); if(fm) fm.value=""; }
-    renderDemand();
-  });
-});
+setupMonthRange("demFilter", renderDemand, "demFilterMonRangeWarn");
 
 // ========================================================
 // ④ 分析ダッシュボード
@@ -3924,20 +4044,7 @@ function renderAnaly(){
 document.addEventListener("DOMContentLoaded",function(){
   const r=document.getElementById("analyRefresh");
   if(r) r.addEventListener("click",renderAnaly);
-  const m=document.getElementById("analyFilterMon");
-  if(m) m.addEventListener("change",function(){
-    ["analyFilterMonFrom","analyFilterMonTo"].forEach(function(id){ const el=document.getElementById(id); if(el) el.value=""; });
-    renderAnaly();
-  });
-  ["analyFilterMonFrom","analyFilterMonTo"].forEach(function(id){
-    const el=document.getElementById(id);
-    if(el) el.addEventListener("change",function(){
-      const from=(document.getElementById("analyFilterMonFrom")||{value:""}).value;
-      const to  =(document.getElementById("analyFilterMonTo")||{value:""}).value;
-      if(from || to){ const fm=document.getElementById("analyFilterMon"); if(fm) fm.value=""; }
-      renderAnaly();
-    });
-  });
+  setupMonthRange("analyFilter", renderAnaly, "analyFilterMonRangeWarn");
   const s=document.getElementById("analySearch");
   if(s) s.addEventListener("input",renderAnaly);
   const p=document.getElementById("analyFilterProb");
