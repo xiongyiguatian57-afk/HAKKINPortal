@@ -485,11 +485,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sub">受注データ（計画）×生産仕入実績（実績）×型番とペットネーム対比表</div>
   </div>
   <div class="stamp">
-    <span class="rev">Rev.2.43</span>
-    <span class="stampdate">更新: 2026-12-28 12:44</span>
+    <span class="rev">Rev.2.44</span>
+    <span class="stampdate">更新: 2026-12-28 14:03</span>
     <details class="revlog">
       <summary>更新履歴</summary>
       <ul>
+        <li><b>Rev.2.44</b>2026-12-28 集計データ詳細出力のExcel「製造部門コード」（N列）に、実績行の部門コードも出力するよう変更（従来は計画行のみ出力し、実績行は空欄）</li>
         <li><b>Rev.2.43</b>2026-12-28 集計データ詳細出力のExcel（27列）の空欄だったAA列に「中品目」を追加。ヘッダー名を「中品目」とし、オートフィルタ範囲をAA列まで拡張（あわせて書式後処理でヘッダーセルの参照から行番号が欠ける不具合を修正）</li>
         <li><b>Rev.2.42</b>2026-12-28 「2. 集計条件」の中品目を複数選択（全選択／全解除付き）に変更。選択した中品目コードのいずれかに該当する明細で集計・ダッシュボード・現状集計表・詳細出力・配布用HTMLを絞り込み（全選択または未選択は「すべて」と同じ）</li>
         <li><b>Rev.2.41</b>2026-12-28 「型番とペットネーム対比表」の「中品目」列を取り込み、「2. 集計条件」に中品目（すべて／各中品目コード）を追加。集計結果・ダッシュボード（月別推移・構成・現状集計表）・集計データ詳細出力・配布用HTMLレポートに中品目の絞り込みを反映</li>
@@ -3230,7 +3231,7 @@ function detailAoa(cond) {
       r.muki,
       r.juchu,
       done,
-      isAct ? '' : r.dept,
+      r.dept,
       r.place,
       costUnit,
       price,
