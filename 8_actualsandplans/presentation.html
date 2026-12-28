@@ -199,8 +199,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       </ul>
       <div class="covermeta">
         <div>対象読者<br><b>はじめて本システムを見る方・利用部門の責任者</b></div>
-        <div>版数<br><b>Rev.2.35</b></div>
-        <div>更新日<br><b>2026年12月15日</b></div>
+        <div>版数<br><b>Rev.2.41</b></div>
+        <div>更新日<br><b>2026年12月28日</b></div>
       </div>
     </div>
     <div class="heroart">
@@ -324,7 +324,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <ul class="checklist">
           <li>受注データ（計画）：今後生産する予定の数量・金額</li>
           <li>生産仕入実績（実績）：すでに生産した数量・金額</li>
-          <li>型番とペットネーム対比表：製品名をペットネーム・種別に変換</li>
+          <li>型番とペットネーム対比表：製品名をペットネーム・種別・中品目に変換</li>
         </ul>
       </div>
       <div class="info-card">
@@ -374,7 +374,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <rect x="36" y="294" width="7" height="84" rx="3.5" fill="#16a34a"/>
           <text x="61" y="324" font-family="Yu Gothic UI, sans-serif" font-size="15" font-weight="800" fill="#102b4b">型番とペットネーム対比表</text>
           <text x="61" y="347" font-family="Yu Gothic UI, sans-serif" font-size="11.5" fill="#65798e">XLSX（全型番とペットネーム）</text>
-          <text x="61" y="365" font-family="Yu Gothic UI, sans-serif" font-size="11.5" fill="#65798e">ペットネーム・種別を付与</text>
+          <text x="61" y="365" font-family="Yu Gothic UI, sans-serif" font-size="11.5" fill="#65798e">ペットネーム・種別・中品目を付与</text>
         </g>
         <g stroke="#7e9abb" stroke-width="1.8" fill="none" marker-end="url(#ar)">
           <path d="M310 104 C345 104 350 190 380 206"/>
@@ -392,7 +392,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <rect x="551" y="235" width="132" height="32" rx="8" fill="rgba(255,255,255,.16)"/>
           <text x="564" y="256" font-family="Yu Gothic UI, sans-serif" font-size="11" font-weight="700" fill="#fff">ブランド・種別</text>
           <rect x="411" y="274" width="132" height="32" rx="8" fill="rgba(255,255,255,.16)"/>
-          <text x="424" y="295" font-family="Yu Gothic UI, sans-serif" font-size="11" font-weight="700" fill="#fff">期間・未照合</text>
+          <text x="424" y="295" font-family="Yu Gothic UI, sans-serif" font-size="11" font-weight="700" fill="#fff">期間・未照合・中品目</text>
           <rect x="551" y="274" width="132" height="32" rx="8" fill="rgba(255,255,255,.16)"/>
           <text x="564" y="295" font-family="Yu Gothic UI, sans-serif" font-size="11" font-weight="700" fill="#fff">数量 / 金額 / 非常灯</text>
         </g>
@@ -430,7 +430,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <p class="blocklead">「見る」「比べる」「説明する」「配る」の4つの目的に合わせて、機能を整理しています。すべて同じ取込データと集計条件から一貫した数字を出します。</p>
     </div>
     <div class="feature-grid">
-      <div class="feature"><div class="tag">VIEW 01</div><h3>条件に応じた<br>ペットネーム集計</h3><p>期間、実績＋計画、数量／金額／非常灯、種別、未照合、営Ｃ・向先名、ブランドを組み合わせて集計します。</p><div class="out">主な出力：<b>集計表・Excel</b></div></div>
+      <div class="feature"><div class="tag">VIEW 01</div><h3>条件に応じた<br>ペットネーム集計</h3><p>期間、実績＋計画、数量／金額／非常灯、種別、中品目、未照合、営Ｃ・向先名、ブランドを組み合わせて集計します。</p><div class="out">主な出力：<b>集計表・Excel</b></div></div>
       <div class="feature"><div class="tag">VIEW 02</div><h3>一目でわかる<br>ダッシュボード</h3><p>合計・実績・計画・未照合のKPI、月別の積上げ棒グラフ、目標・予算の年度当初（4月）からの累計線、構成比、上位10を表示します。</p><div class="out">主な出力：<b>画面・配布用HTML</b></div></div>
       <div class="feature"><div class="tag">VIEW 03</div><h3>生産計画<br>現状集計表</h3><p>数量表と金額表を集計値に連動して自動切替。目標・ブランド別実績・負荷率・前年実績・予算累計・達成率を確認できます。対象期間が年度の途中でも、含まれる年度は4〜3月の年度全体の表で年度ごとに表示します。</p><div class="out">主な出力：<b>2シートExcel</b></div></div>
       <div class="feature"><div class="tag">VIEW 04</div><h3>ペットネーム群別<br>の予実管理</h3><p>10の集計区分ごとに、計画数・年度全体（4〜3月）の月別生産数・小計・進捗率を表示。「2. 集計条件」の対象期間に含まれる年度ごとの表になり、期間が年度の途中でも年度全体で表示します。ブランド・計画行の除外を切り替えられます。</p><div class="out">主な出力：<b>集計表・Excel</b></div></div>
@@ -467,7 +467,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <span class="label">TAB 01</span>
           <h3>集計：データを取り込み、条件を決めて数字を見る</h3>
           <p>3つのファイルを選ぶと、ペットネーム単位の集計表が表示されます。条件を変えると結果がすぐに更新され、Excel出力や明細出力もここから行います。</p>
-          <ul class="ticks"><li>ファイル選択とドラッグ＆ドロップの両方に対応</li><li>期間・データ区分・集計値・ブランドなどを細かく指定</li><li>未照合の製品と、その一覧CSVも確認できる</li></ul>
+          <ul class="ticks"><li>ファイル選択とドラッグ＆ドロップの両方に対応</li><li>期間・データ区分・集計値・中品目・ブランドなどを細かく指定</li><li>未照合の製品と、その一覧CSVも確認できる</li></ul>
         </div>
         <figure class="shot">
           <div class="bar"><i></i><i></i><i></i><b>集計画面 / データ取込・集計条件</b></div>
@@ -617,6 +617,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <tr><td>予実</td><td>予算・計画と実績の対比。金額（売価）を中心に確認する集計です。</td></tr>
           <tr><td>営Ｃ</td><td>営業窓口コード。集計条件の「営Ｃ」で絞り込む際に使用します。</td></tr>
           <tr><td>形式</td><td>受注データの製品名、生産仕入実績の品目名に相当する型番。マスタ照合のキーです。</td></tr>
+          <tr><td>中品目</td><td>型番とペットネーム対比表の分類コード。集計条件の「中品目」で絞り込み、集計表・ダッシュボード・現状集計表・配布用HTMLに反映します。</td></tr>
           <tr><td>マージ</td><td>生産仕入実績（実績）と受注データ（計画）を合わせて集計すること。</td></tr>
           <tr><td>未照合</td><td>型番とペットネーム対比表に該当がなく、ペットネームへ変換できなかった製品。製品名のまま集計されます。</td></tr>
           <tr><td>HAKKIN / IWASAKI</td><td>集計上のブランド区分。実績・計画とも、部門コード（受注は製造部門コード）・ライン№（受注は担当列）・品目名（受注は製品名）から判定します。</td></tr>
@@ -640,7 +641,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <p class="blocklead">運用前に、次の点をご確認ください。</p>
     </div>
     <div class="two-col">
-      <div class="info-card"><h3>データについて</h3><ul class="checklist warnlist"><li>受注データは列位置固定（16列）で読み取ります。列の順序を変えないでください。</li><li>生産仕入実績は33列未満の行をスキップします。</li><li>マスタに存在しない型番は「未照合」として集計されます。</li><li>元データの抽出時点が異なると、Excelの過去集計と差異が出ることがあります。</li></ul></div>
+      <div class="info-card"><h3>データについて</h3><ul class="checklist warnlist"><li>受注データは列位置固定（16列）で読み取ります。列の順序を変えないでください。</li><li>生産仕入実績は33列未満の行をスキップします。</li><li>型番とペットネーム対比表の「中品目」列は列見出しから取り込みます（中品目列がない旧マスタも読込可）。</li><li>マスタに存在しない型番は「未照合」として集計されます。</li><li>元データの抽出時点が異なると、Excelの過去集計と差異が出ることがあります。</li></ul></div>
       <div class="info-card"><h3>出力・保存について</h3><ul class="checklist warnlist"><li>Excel出力はブラウザのダウンロード機能を使用します。ブロックされている場合は許可してください。</li><li>保存データは同じブラウザ・同じPCに限られます。別PCには引き継がれません。</li><li>配布用HTMLは表示中の条件・数値を固定したスナップショットです。元データは含みません。</li><li>重要な資料は、出力後にExcelやPDFでも内容を確認してください。</li></ul></div>
     </div>
   </div>
@@ -658,7 +659,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
 
 <footer class="footer">
   <div class="wrap">
-    <div><strong>生産実績・工程計画 集計</strong><p>システム用途説明 / Rev.2.35 / 2026年12月15日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
+    <div><strong>生産実績・工程計画 集計</strong><p>システム用途説明 / Rev.2.41 / 2026年12月28日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
     <div style="text-align:right"><a class="btn" href="manual.html">操作ガイド</a><br><a class="backtop" href="#about">▲ ページ上部へ</a></div>
   </div>
 </footer>

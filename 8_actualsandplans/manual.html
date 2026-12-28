@@ -270,15 +270,15 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <ul class="chips"><li>所要 15分</li><li>画面キャプチャ付き</li><li>コピーして使えるチェックリスト付き</li></ul>
       <div class="covermeta">
         <div>対象<br><b>初めて操作する方・運用担当者</b></div>
-        <div>版数<br><b>Rev.2.35</b></div>
-        <div>更新日<br><b>2026年12月15日</b></div>
+        <div>版数<br><b>Rev.2.41</b></div>
+        <div>更新日<br><b>2026年12月28日</b></div>
       </div>
     </div>
     <div class="coverpanel">
       <div class="ph"><b>このガイドでできること</b><span>5 STEPS</span></div>
       <ol class="quicklist">
         <li><div><b>3つのファイルを取り込む</b>受注・実績・マスタを選択またはドロップ</div></li>
-        <li><div><b>集計条件を決める</b>期間・データ区分・数量／金額・ブランド</div></li>
+        <li><div><b>集計条件を決める</b>期間・データ区分・数量／金額・中品目・ブランド</div></li>
         <li><div><b>結果を確認して出力する</b>集計表・Excel・明細</div></li>
         <li><div><b>ダッシュボードで説明する</b>グラフ・現状集計表・配布用HTML</div></li>
         <li><div><b>目標と予算を更新する</b>設定値入力・ペットネーム群</div></li>
@@ -299,7 +299,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
     <div class="route">
       <div class="route-item"><div class="rn">STEP 0</div><h4>ファイルを準備</h4><p>受注・実績・マスタの3つを最新化する</p></div>
       <div class="route-item"><div class="rn">STEP 1</div><h4>データ取込</h4><p>選択またはドラッグ＆ドロップ</p></div>
-      <div class="route-item"><div class="rn">STEP 2</div><h4>集計条件</h4><p>期間・区分・集計値・ブランド</p></div>
+      <div class="route-item"><div class="rn">STEP 2</div><h4>集計条件</h4><p>期間・区分・集計値・中品目・ブランド</p></div>
       <div class="route-item"><div class="rn">STEP 3</div><h4>結果確認</h4><p>集計表・KPI・未照合</p></div>
       <div class="route-item"><div class="rn">STEP 4</div><h4>出力・共有</h4><p>Excel・ダッシュボード・HTML</p></div>
     </div>
@@ -316,7 +316,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <tbody>
           <tr><td><strong>受注データ（計画）</strong></td><td>今後生産する予定の数量・金額。入庫日、製品名、生産数、完了数、営Ｃ、単価など。</td><td>CSV / XLS / XLSX。16列の列位置固定。数量は「生産数 − 完了数」で計算。</td><td>受注・計画の更新時</td></tr>
           <tr><td><strong>生産仕入実績（実績）</strong></td><td>すでに生産した数量・金額。計上年月日、品目名、数量、金額など。</td><td>TXT（タブ区切り）/ CSV / XLS / XLSX。33列未満の行はスキップ。</td><td>日次または週次</td></tr>
-          <tr><td><strong>型番とペットネーム対比表</strong></td><td>形式（型番）をペットネーム・種別に変換するマスタ。</td><td>XLSX。シート「全型番とペットネーム」を使用。</td><td>新製品・型番追加時</td></tr>
+          <tr><td><strong>型番とペットネーム対比表</strong></td><td>形式（型番）をペットネーム・種別・中品目に変換するマスタ。</td><td>XLSX。シート「全型番とペットネーム」を使用（中品目は列見出しから取り込み、中品目列がない旧マスタも読込可）。</td><td>新製品・型番追加時</td></tr>
         </tbody>
       </table>
     </div>
@@ -385,6 +385,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
             <tr><td>データ区分</td><td>マージ（実績＋計画）／実績のみ／計画のみ。</td><td>通常は「マージ」。実績の確定分だけ見るときは「実績のみ」。</td></tr>
             <tr><td>集計値</td><td>生産数／金額（売価）／非常灯（生産数）。</td><td>数量の計画は「生産数」、予算・売上は「金額」、非常灯は専用の「非常灯」。</td></tr>
             <tr><td>種別</td><td>すべて／LED灯具／それ以外。マスタの種別で絞り込みます。</td><td>PNピボット相当は「LED灯具」。全製品は「すべて」。</td></tr>
+            <tr><td>中品目</td><td>すべて／マスタの「中品目」コード（例：229、650）。マスタの「中品目」列で絞り込みます。</td><td>特定の中品目だけを見たいときに選択。「すべて」は全中品目。</td></tr>
             <tr><td>マスタ未照合</td><td>含める／除く／未照合のみ。</td><td>通常は「含める」。未照合の影響を除いて見たいときは「除く」。</td></tr>
             <tr><td>営Ｃ</td><td>複数選択。未選択の場合はすべてが対象。</td><td>特定の営業窓口だけ見たいときに選択。「全選択」で戻せます。</td></tr>
             <tr><td>向先名</td><td>複数選択。未選択の場合はすべてが対象。</td><td>特定の向先だけ見たいときに選択。営Ｃと組み合わせ可能。</td></tr>
@@ -400,13 +401,13 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <table class="data">
         <thead><tr><th>ボタン</th><th>設定される内容</th></tr></thead>
         <tbody>
-          <tr><td><strong>PNピボット相当</strong></td><td>LED灯具／生産数／マージ／未照合を含める／営Ｃ・向先はすべて。対象期間は本日基準の年度12か月。</td></tr>
-          <tr><td><strong>予実ピボット相当</strong></td><td>全種別／金額（売価）／マージ。その他はPNと同様。</td></tr>
-          <tr><td><strong>条件クリア</strong></td><td>種別・営Ｃ・向先名・ブランド・データ区分・集計値を初期状態に戻します。</td></tr>
+          <tr><td><strong>PNピボット相当</strong></td><td>LED灯具／生産数／マージ／未照合を含める／営Ｃ・向先・中品目はすべて。対象期間は本日基準の年度12か月。</td></tr>
+          <tr><td><strong>予実ピボット相当</strong></td><td>全種別／金額（売価）／マージ。その他はPNと同様（中品目はすべて）。</td></tr>
+          <tr><td><strong>条件クリア</strong></td><td>種別・中品目・営Ｃ・向先名・ブランド・データ区分・集計値を初期状態に戻します。</td></tr>
         </tbody>
       </table>
       <div class="tip warn"><b>プリセット適用時の注意：</b>PN・予実プリセットでは「実績最終日以前の計画行を除外」がオフになります。二重計上を避けたい通常運用では、適用後にチェックをオンに戻してください。</div>
-      <div class="tip"><b>おすすめの初期設定：</b>期間=対象年度、データ区分=マージ、集計値=生産数、種別=LED灯具、マスタ未照合=含める、営Ｃ・向先=未選択（すべて）、二重計上除外=オン、ブランド=全社。</div>
+      <div class="tip"><b>おすすめの初期設定：</b>期間=対象年度、データ区分=マージ、集計値=生産数、種別=LED灯具、中品目=すべて、マスタ未照合=含める、営Ｃ・向先=未選択（すべて）、二重計上除外=オン、ブランド=全社。</div>
     </div>
   </div>
 </section>
@@ -454,8 +455,8 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           </tbody>
         </table>
       </div>
-      <div class="tip"><b>詳細出力のポイント：</b>集計値（生産数／金額／非常灯）を切り替えても、明細の抽出対象は変わりません。期間・データ区分・種別・未照合・営Ｃ・向先・ブランド・二重計上除外は反映されます。</div>
-      <div class="tip warn"><b>出力前に：</b>対象期間、データ区分、種別、ブランド、二重計上除外をもう一度確認してください。出力ファイルは条件を固定したスナップショットです。条件を変えた場合は再出力が必要です。</div>
+      <div class="tip"><b>詳細出力のポイント：</b>集計値（生産数／金額／非常灯）を切り替えても、明細の抽出対象は変わりません。期間・データ区分・種別・中品目・未照合・営Ｃ・向先・ブランド・二重計上除外は反映されます。</div>
+      <div class="tip warn"><b>出力前に：</b>対象期間、データ区分、種別、中品目、ブランド、二重計上除外をもう一度確認してください。出力ファイルは条件を固定したスナップショットです。条件を変えた場合は再出力が必要です。</div>
     </div>
   </div>
 </section>
@@ -519,7 +520,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
         <li>条件・KPI・グラフ・構成・上位10・現状集計表・ペットネーム群集計を含む、単一のHTMLファイルが保存されます。現状集計表は数量表・金額表の2つを、ダッシュボードと同じ罫線付きの表組で掲載します。</li>
         <li>メールに添付するか、ブラウザで開いて<b>印刷 → PDFに保存</b>を選びます。</li>
       </ol>
-      <div class="tip"><b>ファイル名の例：</b><code>ダッシュボード_生産数_マージ_全種別_全社_2026-04_2027-03_20261118-1045.html</code>。表示中の条件と出力日時が名前に残るため、いつの資料か分かりやすくなります。</div>
+      <div class="tip"><b>ファイル名の例：</b><code>ダッシュボード_生産数_マージ_全種別_全中品目_全社_2026-04_2027-03_20261118-1045.html</code>。表示中の条件と出力日時が名前に残るため、いつの資料か分かりやすくなります。</div>
       <div class="tip"><b>現状集計表の表組：</b>配布用HTMLでは「生産計画 現状集計表」を数量表・金額表の2表で掲載します。項目・月別・合計の列を持つ罫線付きの表として表示され、ダッシュボードと同じ内容を確認できます。表示期間が複数年度にまたがる場合は、数量表・金額表それぞれを年度ごとの表（FY2026／FY2027…）に分けて掲載します。対象期間が年度の途中から／途中まででも、対象期間に含まれる年度は4〜3月の年度全体の表で掲載します。</div>
       <div class="tip warn"><b>レポートは静止画です：</b>配布用HTMLは出力時点のスナップショットで、元データは含みません。グラフのホバー表示や再集計はできません。最新化するときは、元のアプリで再出力してください。</div>
     </div>
@@ -661,7 +662,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
           <tr><td>現状集計 Excel</td><td>現状集計表の「Excel出力」</td><td><code>生産計画_現状集計_年度_日時.xlsx</code><br>2シート</td><td>生産数量計画現状／生産予算金額状況。期間が複数年度にまたがる場合は各シート内に年度ごとのブロック（FY見出し付き）で出力。</td></tr>
           <tr><td>ペット群 Excel</td><td>ペット群集計の「Excel出力」</td><td><code>ペットネーム群別生産計画数予実_年度_ブランド_日時.xlsx</code></td><td>年度計画・年度全体（4〜3月）の月別生産数・小計・進捗率。2段ヘッダー。対象期間に含まれる年度ごとにシート分割、各シートはその年度の12ヶ月の列。</td></tr>
           <tr><td>設定値入力 Excel</td><td>設定値入力の「設定Excel出力」</td><td><code>設定値入力_年度_yyyymmddhhmm.xlsx</code><br>4シート：<code>生産数</code>／<code>金額</code>／<code>集計区分</code>／<code>ペットネーム</code></td><td>生産数は年間目標→稼働日→実稼働→月別目標、金額は予算と合計のフォーム。生産比率付き。黄色セルのみ取込、計算欄は数式・計算結果付き。選択中年度の値と全年度共通のペットネーム登録。</td></tr>
-          <tr><td>配布用HTML</td><td>ダッシュボードの「配布用HTMLレポート」</td><td><code>ダッシュボード_集計値_区分_種別_ブランド_期間_日時.html</code></td><td>CSS・グラフSVG・数量表／金額表（表組）を内蔵した単一HTML。印刷・PDF化可能。ペットネーム群別は全社・IWASAKI・HAKKINの3表。</td></tr>
+          <tr><td>配布用HTML</td><td>ダッシュボードの「配布用HTMLレポート」</td><td><code>ダッシュボード_集計値_区分_種別_中品目_ブランド_期間_日時.html</code></td><td>CSS・グラフSVG・数量表／金額表（表組）を内蔵した単一HTML。印刷・PDF化可能。ペットネーム群別は全社・IWASAKI・HAKKINの3表。集計条件には中品目も記載。</td></tr>
           <tr><td>未照合CSV</td><td>集計条件の「未照合リストCSV」</td><td><code>mishoui_開始-終了.csv</code></td><td>製品名ごとの件数・数量・初回／最終入庫日。</td></tr>
         </tbody>
       </table>
@@ -680,7 +681,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <p class="blocklead">操作中に迷いやすいポイントをQ＆Aでまとめました。まずは条件とデータの時点を確認してください。</p>
     </div>
     <div class="faq-grid">
-      <div class="faq"><div class="q"><span>Q</span>Excelの数字と合いません。</div><p class="a">データの抽出時点、完了数の控除、二重計上除外のオン／オフ、ブランド・種別・未照合の条件を確認してください。受注データは「生産数−完了数」で計上するため、元の生産数とは一致しません。</p></div>
+      <div class="faq"><div class="q"><span>Q</span>Excelの数字と合いません。</div><p class="a">データの抽出時点、完了数の控除、二重計上除外のオン／オフ、ブランド・種別・中品目・未照合の条件を確認してください。受注データは「生産数−完了数」で計上するため、元の生産数とは一致しません。</p></div>
       <div class="faq"><div class="q"><span>Q</span>未照合が多く出ます。</div><p class="a">マスタに形式が登録されていない製品です。表記ゆれ（全半角・空白）は自動で吸収しますが、末尾の「_」や型番自体が違う場合はマスタ更新が必要です。「未照合リストCSV」をマスタ担当へ渡してください。</p></div>
       <div class="faq"><div class="q"><span>Q</span>ダッシュボードが空です。</div><p class="a">3ファイルが読み込まれているか、対象期間にデータがあるかを確認してください。期間を大きく外すと表示されません。条件を変えた直後は、集計が完了するまで少し待ちます。</p></div>
       <div class="faq"><div class="q"><span>Q</span>Excel出力が始まりません。</div><p class="a">ブラウザのダウンロード許可を確認してください。ポップアップブロックや社内ポリシーで止められている場合があります。単一HTMLを別の場所に移動した場合は、ファイルを開き直してください。</p></div>
@@ -704,7 +705,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
       <p class="blocklead">慣れるまでは、このチェックリストを横に置いて操作してください。</p>
     </div>
     <div class="checklist-grid">
-      <div class="checkcard"><h3>取込・条件</h3><ul><li>3ファイルは同じ時点の組み合わせか</li><li>各欄が「読込済」になっているか</li><li>対象期間は意図した年度・月か</li><li>データ区分は「マージ」でよいか</li><li>集計値は生産数／金額のどちらを見るか</li><li>種別・ブランドの絞り込みは正しいか</li><li>二重計上除外はオンにしたか</li><li>未照合の件数を確認したか</li></ul></div>
+      <div class="checkcard"><h3>取込・条件</h3><ul><li>3ファイルは同じ時点の組み合わせか</li><li>各欄が「読込済」になっているか</li><li>対象期間は意図した年度・月か</li><li>データ区分は「マージ」でよいか</li><li>集計値は生産数／金額のどちらを見るか</li><li>種別・中品目・ブランドの絞り込みは正しいか</li><li>二重計上除外はオンにしたか</li><li>未照合の件数を確認したか</li></ul></div>
       <div class="checkcard"><h3>確認・出力</h3><ul><li>数量合計・明細件数は想定どおりか</li><li>月別の動きに不自然な空白はないか</li><li>Excelのシート名・条件は正しいか</li><li>配布HTMLに必要な表が入っているか</li><li>出力ファイルを一度開いて確認したか</li><li>共有前に機密情報の扱いを確認したか</li><li>共有PCではデータを削除したか</li><li>次回用に元データを保管したか</li></ul></div>
     </div>
   </div>
@@ -722,7 +723,7 @@ h2{font-size:clamp(28px,3.2vw,40px);line-height:1.35;margin:0 0 14px;color:var(-
 
 <footer class="footer">
   <div class="wrap">
-    <div><strong>生産実績・工程計画 集計</strong><p>使い方ガイド / Rev.2.35 / 2026年12月15日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
+    <div><strong>生産実績・工程計画 集計</strong><p>使い方ガイド / Rev.2.41 / 2026年12月28日</p><p>画面キャプチャは実データ取込時の表示例です。数値・名称は運用時点により変わります。</p></div>
     <div style="text-align:right"><a class="btn" href="presentation.html">用途説明</a><br><a class="backtop" href="#prepare">▲ ページ上部へ</a></div>
   </div>
 </footer>

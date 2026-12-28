@@ -187,7 +187,6 @@ body.dropping::after {
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field.wide { grid-column: span 2; }
 .field.presets-field { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; }
-.field.brand-field { grid-column: 4; }
 .field.presets-field > label { flex: 0 0 auto; }
 .field.presets-field .presets { justify-content: flex-start; }
 .field > label { font-size: 13px; font-weight: 700; color: var(--muted); }
@@ -486,11 +485,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sub">受注データ（計画）×生産仕入実績（実績）×型番とペットネーム対比表</div>
   </div>
   <div class="stamp">
-    <span class="rev">Rev.2.40</span>
-    <span class="stampdate">更新: 2026-12-24 17:32</span>
+    <span class="rev">Rev.2.41</span>
+    <span class="stampdate">更新: 2026-12-28 12:17</span>
     <details class="revlog">
       <summary>更新履歴</summary>
       <ul>
+        <li><b>Rev.2.41</b>2026-12-28 「型番とペットネーム対比表」の「中品目」列を取り込み、「2. 集計条件」に中品目（すべて／各中品目コード）を追加。集計結果・ダッシュボード（月別推移・構成・現状集計表）・集計データ詳細出力・配布用HTMLレポートに中品目の絞り込みを反映</li>
         <li><b>Rev.2.40</b>2026-12-24 ダッシュボードの集計表（生産計画 現状集計表／5. ペットネーム群別生産計画数予実）を、対象期間が年度の途中から／途中まででも、対象期間に含まれる年度の全体（4〜3月、12ヶ月）で集計・表示するよう変更。画面・配布用HTMLレポート・Excelとも年度全体の表（Excelは年度ごとにシート／ブロック）</li>
         <li><b>Rev.2.39</b>2026-12-24 「5. ペットネーム群別生産計画数予実」の年度選択欄を廃止し、「2. 集計条件」の対象期間に連動して月別列・小計を構成するよう変更。期間が複数年度にまたがる場合は現状集計表と同様に年度ごとの表（FY見出し付き）に分割し、Excelは年度ごとにシート分割、配布用HTMLレポートも年度ごとの表に</li>
         <li><b>Rev.2.38</b>2026-12-24 ダッシュボード月別推移の累計目標／累計予算（赤）と累計実績＋計画（緑）を、表示期間の月だけでなく各年度の4月からその月までの全月（年度全体）を合算して描画するよう修正（期間が26年10月開始でも累計は4月からの通算、年度ごとにリセット）</li>
@@ -613,6 +613,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
           <option value="">すべて</option>
           <option value="LED灯具">LED灯具</option>
           <option value="それ以外">それ以外</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="selChuhinmoku">中品目</label>
+        <select id="selChuhinmoku">
+          <option value="">すべて</option>
         </select>
       </div>
       <div class="field">
@@ -1056,32 +1062,54 @@ async function loadMaster(file) {
   const map = new Map();
   let headerIdx = -1;
   for (let i = 0; i < Math.min(rows.length, 10); i++) {
-    if (rows[i].some((c) => noSpace(c) === '形式')) { headerIdx = i; break; }
+    if (rows[i] && rows[i].some((c) => noSpace(c) === '形式')) { headerIdx = i; break; }
   }
+  const head = headerIdx >= 0 ? rows[headerIdx].map((c) => noSpace(c)) : [];
+  const colOf = (labels, fallback) => {
+    for (const lb of labels) {
+      const idx = head.findIndex((h) => h === lb);
+      if (idx >= 0) return idx;
+    }
+    for (const lb of labels) {
+      const idx = head.findIndex((h) => h.includes(lb));
+      if (idx >= 0) return idx;
+    }
+    return fallback;
+  };
+  const cForm = colOf(['形式'], 1);
+  const cPet = colOf(['ペットネーム'], 3);
+  const cKind = colOf(['種別'], 4);
+  const cHanbai = colOf(['販売区分', '販売見込'], 5);
+  const cChuhin = colOf(['中品目'], -1);
   const start = headerIdx >= 0 ? headerIdx + 1 : 1;
   let skipped = 0;
   let dup = 0;
+  let chuCount = 0;
   for (let i = start; i < rows.length; i++) {
     const r = rows[i];
     if (!r || r.length < 4) continue;
-    const key = normKey(r[1]);
+    const key = normKey(r[cForm]);
     if (!key) { skipped++; continue; }
     if (map.has(key)) { dup++; continue; }
-    const hanbai = noSpace(r[5]);
+    const hanbai = noSpace(r[cHanbai]);
+    const chuhinmoku = cChuhin >= 0 ? noSpace(r[cChuhin]) : '';
+    if (chuhinmoku) chuCount++;
     map.set(key, {
-      form: norm(r[1]),
-      pet: norm(r[3]),
-      kind: noSpace(r[4]),
-      hanbai: hanbai === '見込' ? '見込' : ''
+      form: norm(r[cForm]),
+      pet: norm(r[cPet]),
+      kind: noSpace(r[cKind]),
+      hanbai: hanbai === '見込' ? '見込' : '',
+      chuhinmoku
     });
   }
   state.master = map;
   state.masterCount = map.size;
   state.loaded.master = file.name;
   setStatus('#statusMaster', `${map.size.toLocaleString()}件 読込済`, 'ok');
-  logLine(`マスタ: ${map.size.toLocaleString()}形式を登録${skipped ? `（形式空欄 ${skipped}行をスキップ）` : ''}${dup ? `（表記ゆれの重複 ${dup}行をスキップ）` : ''}`);
+  logLine(`マスタ: ${map.size.toLocaleString()}形式を登録${skipped ? `（形式空欄 ${skipped}行をスキップ）` : ''}${dup ? `（表記ゆれの重複 ${dup}行をスキップ）` : ''}${cChuhin >= 0 ? `（中品目 ${chuCount.toLocaleString()}件）` : ''}`);
   applyMaster();
   refreshMonthOptions();
+  refreshDimensionOptions();
   run();
   void persistFile('master', file);
 }
@@ -1147,6 +1175,7 @@ async function loadPlan(file) {
       kind: '',
       pet: '',
       hanbai: '',
+      chuhinmoku: '',
       unmatched: false
     });
   }
@@ -1220,6 +1249,7 @@ async function loadAct(file) {
       kind: '',
       pet: '',
       hanbai: '',
+      chuhinmoku: '',
       unmatched: false
     });
   }
@@ -1251,11 +1281,13 @@ function applyMaster() {
       row.pet = hit.pet || row.name;
       row.kind = hit.kind;
       row.hanbai = hit.hanbai;
+      row.chuhinmoku = hit.chuhinmoku || '';
       row.unmatched = false;
     } else {
       row.pet = row.name;
       row.kind = '';
       row.hanbai = '';
+      row.chuhinmoku = '';
       row.unmatched = true;
       unmatched++;
     }
@@ -1320,6 +1352,18 @@ function refreshDimensionOptions() {
     `<option value="${v}"${prevE.has(v) ? ' selected' : ''}>${v === '' ? '（空欄）' : v}</option>`).join('');
   mukiSel.innerHTML = [...mukis].sort(sortJa).map((v) =>
     `<option value="${v}"${prevM.has(v) ? ' selected' : ''}>${v === '' ? '（空欄）' : v}</option>`).join('');
+  const chuSel = $('#selChuhinmoku');
+  if (chuSel) {
+    const chus = new Set();
+    for (const g of state.master.values()) if (g.chuhinmoku) chus.add(g.chuhinmoku);
+    for (const r of rows) if (r.chuhinmoku) chus.add(r.chuhinmoku);
+    const prevC = chuSel.value;
+    const list = [...chus].sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
+    chuSel.innerHTML =
+      '<option value="">すべて</option>' +
+      list.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    chuSel.value = list.includes(prevC) ? prevC : '';
+  }
 }
 
 function sourceRows() {
@@ -1334,12 +1378,13 @@ function currentConditions() {
   const from = $('#selFrom').value;
   const to = $('#selTo').value;
   const kind = $('#selKind').value;
+  const chuhinmoku = $('#selChuhinmoku') ? $('#selChuhinmoku').value : '';
   const unmatched = $('#selUnmatched').value;
   const brand = $('#selBrand').value;
   const eigyoSel = Array.from($('#selEigyo').selectedOptions).map((o) => o.value);
   const mukiSel = Array.from($('#selMuki').selectedOptions).map((o) => o.value);
   return {
-    view, from, to, kind, unmatched, brand,
+    view, from, to, kind, chuhinmoku, unmatched, brand,
     eigyo: eigyoSel.length ? new Set(eigyoSel) : null,
     muki: mukiSel.length ? new Set(mukiSel) : null,
     overlap: $('#chkOverlap').checked,
@@ -1364,6 +1409,7 @@ function rowsFor(cond) {
     if (cond.eigyo && !cond.eigyo.has(r.eigyo)) continue;
     if (cond.muki && !cond.muki.has(r.muki)) continue;
     if (cond.kind && r.kind !== cond.kind) continue;
+    if (cond.chuhinmoku && r.chuhinmoku !== cond.chuhinmoku) continue;
     if (cond.brand && r.brand !== cond.brand) continue;
     if (cond.unmatched === 'exclude' && r.unmatched) continue;
     if (cond.unmatched === 'only' && !r.unmatched) continue;
@@ -2513,6 +2559,7 @@ function snapAllowed(r, cond) {
   if (cond.eigyo && !cond.eigyo.has(r.eigyo)) return false;
   if (cond.muki && !cond.muki.has(r.muki)) return false;
   if (cond.kind && r.kind !== cond.kind) return false;
+  if (cond.chuhinmoku && r.chuhinmoku !== cond.chuhinmoku) return false;
   if (cond.brand && r.brand !== cond.brand) return false;
   if (cond.unmatched === 'exclude' && r.unmatched) return false;
   if (cond.unmatched === 'only' && !r.unmatched) return false;
@@ -2916,6 +2963,7 @@ function dashReportFileName(cond, t = new Date()) {
     VIEW_LABELS[cond.view] || cond.view,
     SRC_SHORT[cond.src] || cond.src,
     cond.kind || '全種別',
+    cond.chuhinmoku || '全中品目',
     cond.brand || '全社',
     `${cond.from}_${cond.to}`,
     `${st.slice(0, 8)}-${st.slice(8)}`
@@ -2961,6 +3009,7 @@ function buildDashboardReport(cond, t = new Date()) {
     ['データ区分', SRC_LABELS[cond.src] || cond.src],
     ['集計値', VIEW_LABELS[cond.view] || cond.view],
     ['種別', cond.kind || 'すべて'],
+    ['中品目', cond.chuhinmoku || 'すべて'],
     ['マスタ未照合', UNMATCHED_LABELS[cond.unmatched] || cond.unmatched],
     ['営Ｃ', eigyo],
     ['向先名', muki],
@@ -3136,6 +3185,7 @@ function detailRows(cond) {
     if (cond.eigyo && !cond.eigyo.has(r.eigyo)) continue;
     if (cond.muki && !cond.muki.has(r.muki)) continue;
     if (cond.kind && r.kind !== cond.kind) continue;
+    if (cond.chuhinmoku && r.chuhinmoku !== cond.chuhinmoku) continue;
     if (cond.brand && r.brand !== cond.brand) continue;
     if (cond.unmatched === 'exclude' && r.unmatched) continue;
     if (cond.unmatched === 'only' && !r.unmatched) continue;
@@ -4312,6 +4362,7 @@ function applyPreset(name) {
     setSelectValues('#selMuki', []);
     $('#chkOverlap').checked = true;
     $('#selBrand').value = '';
+    $('#selChuhinmoku').value = '';
     document.querySelector('input[name=src][value=both]').checked = true;
     document.querySelector('input[name=view][value=qty]').checked = true;
     run();
@@ -4321,6 +4372,7 @@ function applyPreset(name) {
   $('#selUnmatched').value = 'include';
   $('#chkOverlap').checked = false;
   $('#selBrand').value = '';
+  $('#selChuhinmoku').value = '';
   if (name === 'pn') {
     document.querySelector('input[name=view][value=qty]').checked = true;
     $('#selKind').value = 'LED灯具';
@@ -4409,7 +4461,7 @@ function resetDataState() {
     const el = $(id);
     if (el) el.value = '';
   }
-  for (const id of ['#selFrom', '#selTo', '#selEigyo', '#selMuki']) {
+  for (const id of ['#selFrom', '#selTo', '#selEigyo', '#selMuki', '#selChuhinmoku']) {
     const el = $(id);
     if (el) el.innerHTML = '';
   }
@@ -4792,7 +4844,7 @@ function wire() {
   bindFile('#fileAct', '#statusAct', loadAct);
   bindFile('#fileMaster', '#statusMaster', loadMaster);
   bindGlobalDrop();
-  for (const sel of ['#selFrom', '#selTo', '#selKind', '#selUnmatched', '#selBrand', '#selEigyo', '#selMuki']) {
+  for (const sel of ['#selFrom', '#selTo', '#selKind', '#selChuhinmoku', '#selUnmatched', '#selBrand', '#selEigyo', '#selMuki']) {
     $(sel).addEventListener('change', run);
   }
   for (const btn of $$('[data-select-all]')) {
