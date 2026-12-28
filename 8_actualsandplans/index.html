@@ -485,11 +485,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
     <div class="sub">受注データ（計画）×生産仕入実績（実績）×型番とペットネーム対比表</div>
   </div>
   <div class="stamp">
-    <span class="rev">Rev.2.41</span>
-    <span class="stampdate">更新: 2026-12-28 12:17</span>
+    <span class="rev">Rev.2.42</span>
+    <span class="stampdate">更新: 2026-12-28 12:32</span>
     <details class="revlog">
       <summary>更新履歴</summary>
       <ul>
+        <li><b>Rev.2.42</b>2026-12-28 「2. 集計条件」の中品目を複数選択（全選択／全解除付き）に変更。選択した中品目コードのいずれかに該当する明細で集計・ダッシュボード・現状集計表・詳細出力・配布用HTMLを絞り込み（全選択または未選択は「すべて」と同じ）</li>
         <li><b>Rev.2.41</b>2026-12-28 「型番とペットネーム対比表」の「中品目」列を取り込み、「2. 集計条件」に中品目（すべて／各中品目コード）を追加。集計結果・ダッシュボード（月別推移・構成・現状集計表）・集計データ詳細出力・配布用HTMLレポートに中品目の絞り込みを反映</li>
         <li><b>Rev.2.40</b>2026-12-24 ダッシュボードの集計表（生産計画 現状集計表／5. ペットネーム群別生産計画数予実）を、対象期間が年度の途中から／途中まででも、対象期間に含まれる年度の全体（4〜3月、12ヶ月）で集計・表示するよう変更。画面・配布用HTMLレポート・Excelとも年度全体の表（Excelは年度ごとにシート／ブロック）</li>
         <li><b>Rev.2.39</b>2026-12-24 「5. ペットネーム群別生産計画数予実」の年度選択欄を廃止し、「2. 集計条件」の対象期間に連動して月別列・小計を構成するよう変更。期間が複数年度にまたがる場合は現状集計表と同様に年度ごとの表（FY見出し付き）に分割し、Excelは年度ごとにシート分割、配布用HTMLレポートも年度ごとの表に</li>
@@ -616,10 +617,12 @@ td.totalcol, th.totalcol { border-left: 1px solid var(--line); }
         </select>
       </div>
       <div class="field">
-        <label for="selChuhinmoku">中品目</label>
-        <select id="selChuhinmoku">
-          <option value="">すべて</option>
-        </select>
+        <div class="fieldhead">
+          <label for="selChuhinmoku">中品目（複数選択）</label>
+          <button type="button" class="mini tiny" data-select-all="selChuhinmoku">全選択</button>
+          <button type="button" class="mini tiny" data-select-none="selChuhinmoku">全解除</button>
+        </div>
+        <select id="selChuhinmoku" multiple size="5"></select>
       </div>
       <div class="field">
         <label for="selUnmatched">マスタ未照合</label>
@@ -1357,12 +1360,11 @@ function refreshDimensionOptions() {
     const chus = new Set();
     for (const g of state.master.values()) if (g.chuhinmoku) chus.add(g.chuhinmoku);
     for (const r of rows) if (r.chuhinmoku) chus.add(r.chuhinmoku);
-    const prevC = chuSel.value;
+    const prevC = new Set(Array.from(chuSel.selectedOptions).map((o) => o.value));
     const list = [...chus].sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
-    chuSel.innerHTML =
-      '<option value="">すべて</option>' +
-      list.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-    chuSel.value = list.includes(prevC) ? prevC : '';
+    chuSel.innerHTML = list
+      .map((v) => `<option value="${escapeHtml(v)}"${prevC.has(v) ? ' selected' : ''}>${escapeHtml(v)}</option>`)
+      .join('');
   }
 }
 
@@ -1378,13 +1380,17 @@ function currentConditions() {
   const from = $('#selFrom').value;
   const to = $('#selTo').value;
   const kind = $('#selKind').value;
-  const chuhinmoku = $('#selChuhinmoku') ? $('#selChuhinmoku').value : '';
+  const chuSel = $('#selChuhinmoku');
+  const chuVals = chuSel ? Array.from(chuSel.selectedOptions).map((o) => o.value) : [];
+  const chuAll = chuSel && chuSel.options.length > 0 && chuVals.length === chuSel.options.length;
   const unmatched = $('#selUnmatched').value;
   const brand = $('#selBrand').value;
   const eigyoSel = Array.from($('#selEigyo').selectedOptions).map((o) => o.value);
   const mukiSel = Array.from($('#selMuki').selectedOptions).map((o) => o.value);
   return {
-    view, from, to, kind, chuhinmoku, unmatched, brand,
+    view, from, to, kind,
+    chuhinmoku: chuVals.length && !chuAll ? new Set(chuVals) : null,
+    unmatched, brand,
     eigyo: eigyoSel.length ? new Set(eigyoSel) : null,
     muki: mukiSel.length ? new Set(mukiSel) : null,
     overlap: $('#chkOverlap').checked,
@@ -1409,7 +1415,7 @@ function rowsFor(cond) {
     if (cond.eigyo && !cond.eigyo.has(r.eigyo)) continue;
     if (cond.muki && !cond.muki.has(r.muki)) continue;
     if (cond.kind && r.kind !== cond.kind) continue;
-    if (cond.chuhinmoku && r.chuhinmoku !== cond.chuhinmoku) continue;
+    if (cond.chuhinmoku && !cond.chuhinmoku.has(r.chuhinmoku)) continue;
     if (cond.brand && r.brand !== cond.brand) continue;
     if (cond.unmatched === 'exclude' && r.unmatched) continue;
     if (cond.unmatched === 'only' && !r.unmatched) continue;
@@ -2559,7 +2565,7 @@ function snapAllowed(r, cond) {
   if (cond.eigyo && !cond.eigyo.has(r.eigyo)) return false;
   if (cond.muki && !cond.muki.has(r.muki)) return false;
   if (cond.kind && r.kind !== cond.kind) return false;
-  if (cond.chuhinmoku && r.chuhinmoku !== cond.chuhinmoku) return false;
+  if (cond.chuhinmoku && !cond.chuhinmoku.has(r.chuhinmoku)) return false;
   if (cond.brand && r.brand !== cond.brand) return false;
   if (cond.unmatched === 'exclude' && r.unmatched) return false;
   if (cond.unmatched === 'only' && !r.unmatched) return false;
@@ -2963,7 +2969,7 @@ function dashReportFileName(cond, t = new Date()) {
     VIEW_LABELS[cond.view] || cond.view,
     SRC_SHORT[cond.src] || cond.src,
     cond.kind || '全種別',
-    cond.chuhinmoku || '全中品目',
+    cond.chuhinmoku ? Array.from(cond.chuhinmoku).join('-') : '全中品目',
     cond.brand || '全社',
     `${cond.from}_${cond.to}`,
     `${st.slice(0, 8)}-${st.slice(8)}`
@@ -3009,7 +3015,7 @@ function buildDashboardReport(cond, t = new Date()) {
     ['データ区分', SRC_LABELS[cond.src] || cond.src],
     ['集計値', VIEW_LABELS[cond.view] || cond.view],
     ['種別', cond.kind || 'すべて'],
-    ['中品目', cond.chuhinmoku || 'すべて'],
+    ['中品目', cond.chuhinmoku ? Array.from(cond.chuhinmoku).join('、') : 'すべて'],
     ['マスタ未照合', UNMATCHED_LABELS[cond.unmatched] || cond.unmatched],
     ['営Ｃ', eigyo],
     ['向先名', muki],
@@ -3185,7 +3191,7 @@ function detailRows(cond) {
     if (cond.eigyo && !cond.eigyo.has(r.eigyo)) continue;
     if (cond.muki && !cond.muki.has(r.muki)) continue;
     if (cond.kind && r.kind !== cond.kind) continue;
-    if (cond.chuhinmoku && r.chuhinmoku !== cond.chuhinmoku) continue;
+    if (cond.chuhinmoku && !cond.chuhinmoku.has(r.chuhinmoku)) continue;
     if (cond.brand && r.brand !== cond.brand) continue;
     if (cond.unmatched === 'exclude' && r.unmatched) continue;
     if (cond.unmatched === 'only' && !r.unmatched) continue;
@@ -4362,7 +4368,7 @@ function applyPreset(name) {
     setSelectValues('#selMuki', []);
     $('#chkOverlap').checked = true;
     $('#selBrand').value = '';
-    $('#selChuhinmoku').value = '';
+    setSelectValues('#selChuhinmoku', []);
     document.querySelector('input[name=src][value=both]').checked = true;
     document.querySelector('input[name=view][value=qty]').checked = true;
     run();
@@ -4372,7 +4378,7 @@ function applyPreset(name) {
   $('#selUnmatched').value = 'include';
   $('#chkOverlap').checked = false;
   $('#selBrand').value = '';
-  $('#selChuhinmoku').value = '';
+  setSelectValues('#selChuhinmoku', []);
   if (name === 'pn') {
     document.querySelector('input[name=view][value=qty]').checked = true;
     $('#selKind').value = 'LED灯具';
